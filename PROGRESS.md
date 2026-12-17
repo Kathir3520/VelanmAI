@@ -15,3 +15,7 @@
 ## Phase 1 — Skeleton & design system (done)
 - React+Vite+TS+Tailwind PWA (frontend/) and FastAPI (backend/) skeleton; language screen, Tamil/English i18n (key-parity test), 4-tab bottom nav, red Disaster Claim pill, UI kit (BigButton, Card, ListenButton, MicButton, StepProgress, OfflineBanner, badges).
 - Tested in the browser at 390 px: all 4 tabs navigable in Tamil and English. shadcn/ui CLI not used — equivalent small components written by hand to avoid extra downloads.
+
+## Phase 2 — Data layer (done)
+- All section-9 tables (SQLModel/SQLite) + `RefRow` read-only reference table; `import_all` validates types, required fields, allowed values and positive doses, then prints loaded/rejected/unverified per file (tested: 4 bad rows rejected, 1 good loaded).
+- Empty header-only templates for every CSV in `data/`, `data/README.md`, and SAMPLE placeholders in `data/sample/*_sample.*` (all verified=no, used automatically until real files have rows). Sample mandi generator. `GET /data/status` drives the Sample/Unverified badges.
