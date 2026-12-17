@@ -1,6 +1,6 @@
 district,village,village_ta,lat,lon,n,p,k,ph,ec,oc,n_rating,p_rating,k_rating,year,source_url,verified
 Thanjavur,Thiruvaiyaru,திருவையாறு,10.8833,79.1000,230,14,190,7.2,0.6,0.45,L,M,M,2023,https://soilhealth.dac.gov.in,no
-Thanjavur,Orathanadu,ஒரத்தநாடு,10.6300,79.2500,250,11,160,8.1,1.1,0.40,L,M,M,2023,https://soilhealth.dac.gov.in,no
+Thanjavur,Orathanadu,ஒரத்தநாடு,10.6300,79.2500,250,11,160,7.9,1.1,0.40,L,M,M,2023,https://soilhealth.dac.gov.in,no
 Thanjavur,Pattukkottai,பட்டுக்கோட்டை,10.4230,79.3190,210,9,140,7.9,3.6,0.38,L,L,M,2023,https://soilhealth.dac.gov.in,no
 Thanjavur,Papanasam,பாபநாசம்,10.9260,79.2710,280,22,250,7.0,0.5,0.55,L,M,M,2023,https://soilhealth.dac.gov.in,no
 Tirunelveli,Ambasamudram,அம்பாசமுத்திரம்,8.7100,77.4530,260,18,210,6.8,0.4,0.50,L,M,M,2023,https://soilhealth.dac.gov.in,no

@@ -33,7 +33,12 @@
     "perKg": "per kg",
     "perQuintal": "per quintal"
   },
-  "nav": { "farm": "My Farm", "ask": "Ask", "weather": "Weather", "mandi": "Mandi" },
+  "nav": {
+    "farm": "My Farm",
+    "ask": "Ask",
+    "weather": "Weather",
+    "mandi": "Mandi"
+  },
   "claim": {
     "button": "Disaster Claim",
     "title": "Crop loss claim",
@@ -78,7 +83,10 @@
     "field_insured": "Insured (PMFBY)",
     "field_loanee": "Crop loan"
   },
-  "lang": { "title": "Which language?", "subtitle": "You can change it any time from the top corner." },
+  "lang": {
+    "title": "Which language?",
+    "subtitle": "You can change it any time from the top corner."
+  },
   "farm": {
     "title": "My Farm",
     "setupTitle": "Set up your farm",
@@ -114,7 +122,7 @@
     "seeds": "Seeds",
     "fertiliser": "Fertiliser",
     "organic": "Organic manure / bio-fertiliser",
-    "bags": "{{n}} bags",
+    "bags": "{{count}} bags",
     "schedule": "Your schedule",
     "startSchedule": "Start my schedule",
     "day": "Day {{n}}",
@@ -150,7 +158,9 @@
     "waitDays": "Wait {{n}} days before harvest",
     "measuringCup": "Use a measuring cup. Never use the bottle cap.",
     "noMixing": "Do not mix with other chemicals.",
-    "ipmFirst": "Try this first (no chemical)"
+    "ipmFirst": "Try this first (no chemical)",
+    "bags_one": "{{count}} bag",
+    "bags_other": "{{count}} bags"
   },
   "schemes": {
     "title": "Government schemes",
@@ -242,5 +252,107 @@
     "skipTo": "Skip to Day",
     "reset": "Reset demo",
     "currentDay": "Demo date: {{date}}"
+  },
+  "stage": {
+    "nursery": "Nursery",
+    "land_prep": "Field preparation",
+    "transplanting": "Transplanting",
+    "sowing": "Sowing",
+    "tillering": "Tillering",
+    "panicle_initiation": "Panicle initiation",
+    "booting": "Booting",
+    "flowering": "Flowering",
+    "maturity": "Grain filling",
+    "harvest": "Harvest"
+  },
+  "months": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  "rating": {
+    "L": "low",
+    "M": "medium",
+    "H": "high"
+  },
+  "suit": {
+    "check_ph": "Soil pH",
+    "check_ec": "Salt (EC)",
+    "check_soil": "Soil type",
+    "check_water": "Water",
+    "check_season": "Season",
+    "check_npk": "Nutrients",
+    "ph_ok_ok": "pH {{value}} is right (needs {{min}}–{{max}})",
+    "ph_low_warn": "pH {{value}} is a little low (needs {{min}}–{{max}})",
+    "ph_low_fail": "pH {{value}} is too low (needs {{min}}–{{max}})",
+    "ph_high_warn": "pH {{value}} is a little high (needs {{min}}–{{max}})",
+    "ph_high_fail": "pH {{value}} is too high (needs {{min}}–{{max}})",
+    "ec_ok_ok": "Salt level EC {{value}} is fine (limit {{limit}})",
+    "ec_high_warn": "Salt level EC {{value}} is a little high (limit {{limit}})",
+    "ec_too_high_fail": "Salt level EC {{value}} is too high (limit {{limit}})",
+    "soil_ok_ok": "Soil type suits this crop",
+    "soil_diff_warn": "Soil type is not the best for this crop",
+    "water_ok_ok": "Your water source is enough",
+    "water_rain_fail_fail": "This crop needs a lot of water. Rain alone is not enough.",
+    "water_rain_warn_warn": "Rain alone may not be enough. Plan one backup irrigation.",
+    "water_rain_ok_ok": "Rain is enough for this crop",
+    "season_ok_ok": "Good month to sow",
+    "season_off_warn": "Best sown in: {{months}}",
+    "npk_info_info": "Nitrogen {{N}}, phosphorus {{P}}, potassium {{K}} — fertiliser amount is adjusted for this",
+    "no_data_unknown": "Data not loaded",
+    "fix_gypsum": "Apply gypsum to lower the pH (ask the agriculture office for the amount)",
+    "fix_lime": "Apply lime to raise the pH (ask the agriculture office for the amount)",
+    "fix_drainage_gypsum": "Improve drainage and apply gypsum to wash out salt",
+    "texture": {
+      "clay": "clay",
+      "clay_loam": "clay loam",
+      "silty_clay": "silty clay",
+      "loam": "loam",
+      "sandy_loam": "sandy loam",
+      "red": "red soil",
+      "black": "black soil"
+    }
+  },
+  "schemeReason": {
+    "owner_yes": "You own the land",
+    "tenant_ok": "Tenants can apply",
+    "crop_covered": "Your crop is covered",
+    "district_covered": "Your district is covered",
+    "acres_max_ok": "Your land size is within the limit",
+    "acres_min_ok": "Your land size meets the minimum",
+    "all_farmers": "Open to all farmers"
+  },
+  "farm2": {
+    "seeTask": "See all tasks",
+    "hideTasks": "Hide",
+    "fullSchedule": "Full schedule",
+    "acresUnit": "acres",
+    "tankSize": "Your tank size?",
+    "litres": "{{n}} L",
+    "chooseVillage": "Choose your village",
+    "chooseVariety": "Choose variety",
+    "notSure": "Not sure",
+    "daysAgoUnit": "days ago",
+    "today": "Today",
+    "photoOptional": "Add a photo of your crop (optional)",
+    "status": "Crop status",
+    "dayStage": "Day {{day}} · {{stage}}",
+    "deleteCrop": "Remove this crop",
+    "planTitle": "Your plan",
+    "doseHeading": "If damage is above the limit, spray one of these",
+    "threshold": "Spray only if",
+    "notApprovedWarn": "SAMPLE dose — not yet checked by an expert. Do not use in the field.",
+    "heard": "I heard: “{{text}}”",
+    "notMatched": "Sorry, I did not catch that. Please tap your answer.",
+    "willAlert": "The app will remind you on the right day."
   }
 }

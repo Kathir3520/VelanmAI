@@ -19,3 +19,8 @@
 ## Phase 2 — Data layer (done)
 - All section-9 tables (SQLModel/SQLite) + `RefRow` read-only reference table; `import_all` validates types, required fields, allowed values and positive doses, then prints loaded/rejected/unverified per file (tested: 4 bad rows rejected, 1 good loaded).
 - Empty header-only templates for every CSV in `data/`, `data/README.md`, and SAMPLE placeholders in `data/sample/*_sample.*` (all verified=no, used automatically until real files have rows). Sample mandi generator. `GET /data/status` drives the Sample/Unverified badges.
+
+## Phase 3 — My Farm (done)
+- Engines with unit tests (14 passing): dose 8.1, fertiliser 8.2 (bags, splits match season total), suitability 8.3 (green/yellow/red + alternatives), schedule + catch-up 8.4, scheme matcher 8.7.
+- Screens: 4-step setup (with hold-to-speak voice matching), new-farmer path (suitability card → shopping list → start schedule), existing-farmer path (days ago, method, done tasks → crop status: day/stage/progress, missed, next 7 days, watch-out, still needed, soil card, price chip), check tasks with Problem found → dose sheet (IPM first, tank size, SAMPLE warning), schemes card (all + for you with owner question).
+- Browser-tested both flows at 390 px in English and Tamil. Demo village Orathanadu (pH 7.9 SAMPLE) gives the yellow card.

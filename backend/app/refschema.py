@@ -24,7 +24,7 @@ DATASETS = {
         "columns": {"crop_id": "str", "method": "str", "task_id": "str", "task_en": "str", "task_ta": "str",
                     "due_from_day": "str", "due_until_day": "str", "late_until_day": "str", "if_missed": "str",
                     "weather_condition": "str", "input_id": "str", "qty_per_acre": "float", "unit": "str",
-                    "is_check_task": "yesno", "pest_id": "str", "stage": "str", **SOURCE},
+                    "is_check_task": "yesno", "pest_id": "str", "stage": "str", "split_n_pct": "float", "split_p_pct": "float", "split_k_pct": "float", **SOURCE},
         "required": ["crop_id", "method", "task_id", "task_en", "task_ta", "due_from_day", "due_until_day", "late_until_day"],
         "enums": {"method": {"transplanted", "direct"}, "if_missed": {"skip", "do_late", ""},
                   "weather_condition": {"spray", "fertiliser", "irrigation", "harvest", "none", ""}},

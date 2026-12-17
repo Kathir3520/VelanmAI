@@ -1,6 +1,16 @@
-import { useTranslation } from 'react-i18next'
+import { Route, Routes } from 'react-router-dom'
+import { FarmHome } from './FarmHome'
+import { SetupFlow } from './SetupFlow'
+import { PlanScreen } from './PlanScreen'
+import { CropStatus } from './CropStatus'
 
 export function MyFarmScreen() {
-  const { t } = useTranslation()
-  return <h1 className="text-2xl font-bold text-primary mt-3">{t('farm.title')}</h1>
+  return (
+    <Routes>
+      <Route index element={<FarmHome />} />
+      <Route path="setup" element={<SetupFlow />} />
+      <Route path="crop/:id" element={<CropStatus />} />
+      <Route path="crop/:id/plan" element={<PlanScreen />} />
+    </Routes>
+  )
 }

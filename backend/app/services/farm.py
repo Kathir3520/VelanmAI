@@ -1,0 +1,205 @@
+"""My Farm logic that glues reference data + engines together."""
+import json
+from datetime import date, timedelta
+from sqlmodel import Session, select
+from .. import refdata, clock
+from ..db import engine
+from ..models.tables import Profile, FarmCrop, TaskInstance
+from ..engines import fertiliser, suitability, schedule
+
+# Display names for fixed inputs referenced by crop_calendar.input_id (names only, never quantities).
+INPUT_NAMES = {
+    "pseudomonas": ("Pseudomonas fluorescens (bio)", "சூடோமோனாஸ் (உயிர் மருந்து)"),
+    "dap": ("DAP", "டிஏபி"),  # same name as fertilisers.csv so bags are counted
+    "fym": ("Farmyard manure", "தொழு உரம்"),
+    "azos": ("Azospirillum + Phosphobacteria", "அசோஸ்பைரில்லம் + பாஸ்போபாக்டீரியா"),
+}
+UNIT_TA = {"kg": "கிலோ", "g": "கிராம்", "ml": "மி.லி", "l": "லிட்டர்"}
+
+
+def get_profile(s: Session) -> Profile | None:
+    return s.get(Profile, 1)
+
+
+def crop_row(crop_id, variety=None):
+    rows = refdata.where("crops", crop_id=crop_id)
+    if variety:
+        rows = [r for r in rows if r["variety"] == variety] or rows
+    return rows[0] if rows else None
+
+
+def soil_rows(district, village):
+    return refdata.one("soil_village", district=district, village=village), refdata.one("district_soil", district=district)
+
+
+def ratings(soil):
+    return {"N": soil.get("n_rating"), "P": soil.get("p_rating"), "K": soil.get("k_rating")} if soil else {}
+
+
+def calendar(crop_id, method):
+    return [r for r in refdata.rows("crop_calendar") if r["crop_id"] == crop_id and r["method"] == method]
+
+
+def fert_plan(fc: FarmCrop, profile: Profile):
+    crop = crop_row(fc.crop_id, fc.variety)
+    soil, _ = soil_rows(profile.district, profile.village)
+    factors = fertiliser.soil_factors(refdata.rows("soil_adjustment"), ratings(soil))
+    splits = [{"task_id": r["task_id"], "n": r.get("split_n_pct") or 0, "p": r.get("split_p_pct") or 0, "k": r.get("split_k_pct") or 0}
+              for r in calendar(fc.crop_id, fc.method) if (r.get("input_id") or "").startswith("fert_")]
+    ferts = refdata.rows("fertilisers")
+    if not crop or not ferts:
+        return None
+    return fertiliser.calc_splits(crop, fc.acres, factors, splits, ferts)
+
+
+def merge_inputs(items):
+    """Add up the same input across tasks; fertiliser bags from fertilisers.csv; big kg -> tonnes."""
+    import math
+    bag = {f["product"]: f["bag_kg"] for f in refdata.rows("fertilisers")}
+    need = {}
+    for i in items:
+        cur = need.setdefault(i["name_en"], {k: v for k, v in i.items() if k not in ("bags", "bag_kg")} | {"qty": 0})
+        cur["qty"] += i["qty"] * (1000 if i["unit"] == "t" else 1)
+        if i["unit"] == "t":
+            cur["unit"] = "kg"
+    for v in need.values():
+        if v["name_en"] in bag and v["unit"] == "kg":
+            v["bag_kg"] = bag[v["name_en"]]
+            v["bags"] = math.ceil(round(v["qty"] / v["bag_kg"], 6))
+        if v["unit"] == "kg" and v["qty"] >= 1000 and "bags" not in v:
+            v["qty"], v["unit"] = v["qty"] / 1000, "t"
+        v["qty"] = round(v["qty"], 2 if v["unit"] == "t" else 1)
+    return list(need.values())
+
+
+def task_inputs(row, fc: FarmCrop, crop, plan):
+    iid = row.get("input_id")
+    if not iid:
+        return []
+    if iid.startswith("fert_"):
+        return [{"name_en": p["product"], "name_ta": p["name_ta"], "qty": p["kg"], "unit": "kg", "bags": p["bags"], "bag_kg": p["bag_kg"]}
+                for p in (plan or {}).get("per_task", {}).get(row["task_id"], [])]
+    qty, unit = row.get("qty_per_acre"), row.get("unit") or ""
+    if qty is None:
+        return []
+    if unit == "g_per_kg_seed":
+        seed_kg = (crop.get("seed_rate_kg_per_acre") or 0) * fc.acres
+        total, unit = qty * seed_kg, "g"
+    else:
+        total = qty * fc.acres
+    en, ta = INPUT_NAMES.get(iid, (iid, iid))
+    return [{"name_en": en, "name_ta": ta, "qty": round(total, 1), "unit": unit}]
+
+
+def create_tasks(s: Session, fc: FarmCrop, done_ids=()):
+    for t in s.exec(select(TaskInstance).where(TaskInstance.farm_crop_id == fc.id)):
+        s.delete(t)
+    crop = crop_row(fc.crop_id, fc.variety)
+    for t in schedule.build_tasks(calendar(fc.crop_id, fc.method), fc.crop_id, fc.method, crop["duration_days"], fc.sowing_date):
+        s.add(TaskInstance(farm_crop_id=fc.id, task_id=t["task_id"], due_date=t["due_date"], due_until=t["due_until"],
+                           late_until=t["late_until"], status="done" if t["task_id"] in done_ids else "pending"))
+    s.commit()
+
+
+def task_view(ti: TaskInstance, fc: FarmCrop, crop, plan, today):
+    row = next((r for r in calendar(fc.crop_id, fc.method) if r["task_id"] == ti.task_id), None)
+    if not row:
+        return None
+    st = schedule.classify(ti.due_date, ti.due_until, ti.late_until, row.get("if_missed"), today,
+                           "pending" if ti.status == "moved" else ti.status)
+    v = {"id": ti.id, "task_id": ti.task_id, "text_en": row["task_en"], "text_ta": row["task_ta"], "status": st,
+         "stored_status": ti.status, "moved_reason": ti.moved_reason, "due_date": ti.due_date.isoformat(),
+         "due_until": ti.due_until.isoformat(), "late_until": ti.late_until.isoformat(),
+         "day": (ti.due_date - fc.sowing_date).days, "weather_condition": row.get("weather_condition") or "none",
+         "is_check": row.get("is_check_task") == "yes", "inputs": task_inputs(row, fc, crop, plan),
+         "stage": row.get("stage"), **refdata.meta(row)}
+    if v["is_check"] and row.get("pest_id"):
+        pest = refdata.one("pests", pest_id=row["pest_id"])
+        if pest:
+            v["pest"] = pest_view(pest)
+    return v
+
+
+def pest_view(p):
+    return {"pest_id": p["pest_id"], "name_en": p["name_en"], "name_ta": p["name_ta"], "threshold_en": p.get("threshold_text"),
+            "threshold_ta": p.get("threshold_text_ta"), "ipm_en": p.get("ipm_bio_options"), "ipm_ta": p.get("ipm_bio_options_ta"),
+            "symptoms_en": p.get("symptoms_en"), "symptoms_ta": p.get("symptoms_ta"), **refdata.meta(p)}
+
+
+def crop_summary(s: Session, fc: FarmCrop, profile: Profile, full=False):
+    crop = crop_row(fc.crop_id, fc.variety)
+    today = clock.today()
+    plan = fert_plan(fc, profile)
+    tis = s.exec(select(TaskInstance).where(TaskInstance.farm_crop_id == fc.id).order_by(TaskInstance.due_date)).all()
+    tasks = [v for v in (task_view(t, fc, crop, plan, today) for t in tis) if v]
+    built = schedule.build_tasks(calendar(fc.crop_id, fc.method), fc.crop_id, fc.method, crop["duration_days"], fc.sowing_date)
+    prog = schedule.progress(fc.sowing_date, crop["duration_days"], today)
+    stage = schedule.stage_for_day(built, prog["day"], crop["duration_days"])
+    in7 = today + timedelta(days=7)
+    out = {
+        "id": fc.id, "crop_id": fc.crop_id, "variety": fc.variety, "acres": fc.acres, "method": fc.method, "path": fc.path,
+        "status": fc.status, "water_source": fc.water_source, "sowing_date": fc.sowing_date.isoformat(), "today": today.isoformat(),
+        "name_en": crop["name_en"], "name_ta": crop["name_ta"], **prog, "stage": stage,
+        "today_tasks": [t for t in tasks if t["status"] in ("do_now", "late_ok")],
+        # missed = recently late tasks only (older skipped ones are just noise for the farmer)
+        "missed": [t for t in tasks if (t["status"] == "late_ok") or (t["status"] == "skipped" and t["stored_status"] != "skipped"
+                   and date.fromisoformat(t["late_until"]) >= today - timedelta(days=7))],
+        "next7": [t for t in tasks if t["status"] in ("upcoming", "do_now", "problem") and date.fromisoformat(t["due_date"]) <= in7],
+    }
+    if full:
+        out["tasks"] = tasks
+        active_checks = [t["pest"]["pest_id"] for t in tasks if t.get("pest") and t["status"] in ("do_now", "late_ok", "upcoming")
+                         and date.fromisoformat(t["due_date"]) <= today + timedelta(days=14)]
+        watch = [p for p in refdata.where("pests", crop_id=fc.crop_id)
+                 if p["type"] != "healthy" and (p.get("stage_days_from") or 0) <= prog["day"] <= (p.get("stage_days_to") or 999)]
+        watch.sort(key=lambda p: (p["pest_id"] not in active_checks, active_checks.index(p["pest_id"]) if p["pest_id"] in active_checks else 0))
+        out["watch_out"] = [pest_view(p) for p in watch[:4]]
+        out["still_needed"] = merge_inputs([i for t in tasks if t["status"] in ("upcoming", "do_now", "late_ok") for i in t["inputs"]])
+    return out
+
+
+def shopping(fc: FarmCrop, profile: Profile):
+    crop = crop_row(fc.crop_id, fc.variety)
+    plan = fert_plan(fc, profile)
+    items = []
+    seed = (crop.get("seed_rate_kg_per_acre") or 0) * fc.acres
+    items.append({"group": "seeds", "name_en": f"{crop['name_en']} seed ({crop['variety']})", "name_ta": f"{crop['name_ta']} விதை ({crop['variety']})",
+                  "qty": round(seed, 1), "unit": "kg", **refdata.meta(crop)})
+    fert_names = {f["product"] for f in refdata.rows("fertilisers")}
+    fert_items = [{"name_en": p["product"], "name_ta": p["name_ta"], "qty": p["kg"], "unit": "kg"} for p in (plan or {}).get("total", [])]
+    for row in calendar(fc.crop_id, fc.method):
+        fert_items += [i for i in task_inputs(row, fc, crop, plan) if i["name_en"] in fert_names and not (row.get("input_id") or "").startswith("fert_")]
+    for i in merge_inputs(fert_items):
+        items.append({"group": "fertiliser", **i, "verified": False, "sample": refdata.is_sample("fertilisers")})
+    for part in (crop.get("organic_inputs") or "").split(";"):
+        bits = part.split("|")
+        if len(bits) == 4:
+            try:
+                q = float(bits[2]) * fc.acres
+            except ValueError:
+                continue
+            unit = bits[3]
+            if unit == "kg" and q >= 1000:
+                q, unit = q / 1000, "t"
+            items.append({"group": "organic", "name_en": bits[0], "name_ta": bits[1], "qty": round(q, 2), "unit": unit, **refdata.meta(crop)})
+    for row in calendar(fc.crop_id, fc.method):
+        if row.get("input_id") == "pseudomonas":
+            for i in task_inputs(row, fc, crop, plan):
+                items.append({"group": "organic", **i, **refdata.meta(row)})
+    return {"items": items, "need_kg": (plan or {}).get("need_kg"), "factors": (plan or {}).get("factors"),
+            "sample": refdata.is_sample("crops")}
+
+
+def suitability_for(fc_like: dict, profile: Profile):
+    crop = crop_row(fc_like["crop_id"], fc_like.get("variety"))
+    soil, dsoil = soil_rows(profile.district, profile.village)
+    month = clock.today().month
+    texture = dsoil.get("dominant_texture") if dsoil else None
+    ev = suitability.evaluate(crop, soil, texture, fc_like.get("water_source"), month)
+    ev["alternatives"] = suitability.alternatives(refdata.rows("crops"), crop["crop_id"], soil, texture, fc_like.get("water_source"), month) \
+        if ev["colour"] == "red" else []
+    ev["soil"] = {k: soil.get(k) for k in ("n", "p", "k", "ph", "ec", "oc", "n_rating", "p_rating", "k_rating", "year")} if soil else None
+    ev["soil_meta"] = refdata.meta(soil) if soil else None
+    ev["texture"] = texture
+    ev["crop"] = {"name_en": crop["name_en"], "name_ta": crop["name_ta"], "variety": crop["variety"]}
+    return ev

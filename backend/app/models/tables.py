@@ -2,6 +2,7 @@
 from datetime import datetime, date
 from typing import Optional
 from sqlmodel import SQLModel, Field
+from pydantic import NaiveDatetime
 
 
 def now():
@@ -13,7 +14,7 @@ class Profile(SQLModel, table=True):
     language: str = "ta"
     district: Optional[str] = None
     village: Optional[str] = None
-    created_at: datetime = Field(default_factory=now)
+    created_at: NaiveDatetime = Field(default_factory=now)
 
 
 class FarmCrop(SQLModel, table=True):
@@ -38,7 +39,7 @@ class TaskInstance(SQLModel, table=True):
     late_until: date
     status: str = "pending"  # pending / done / skipped / moved / problem / no_problem
     moved_reason: Optional[str] = None
-    done_at: Optional[datetime] = None
+    done_at: Optional[NaiveDatetime] = None
 
 
 class Alert(SQLModel, table=True):
@@ -49,14 +50,14 @@ class Alert(SQLModel, table=True):
     data_json: str = "{}"
     audio_path_ta: Optional[str] = None
     audio_path_en: Optional[str] = None
-    created_at: datetime = Field(default_factory=now)
+    created_at: NaiveDatetime = Field(default_factory=now)
     for_date: Optional[date] = None
     status: str = "new"  # new / ok / later
 
 
 class Chat(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
-    created_at: datetime = Field(default_factory=now)
+    created_at: NaiveDatetime = Field(default_factory=now)
     state_json: str = "{}"  # slots remembered across the chat
 
 
@@ -69,7 +70,7 @@ class Message(SQLModel, table=True):
     audio_paths_json: str = "[]"
     sources_json: str = "[]"
     extra_json: str = "{}"  # dose cards, read-back, photo request, steps
-    created_at: datetime = Field(default_factory=now)
+    created_at: NaiveDatetime = Field(default_factory=now)
 
 
 class Photo(SQLModel, table=True):
@@ -77,7 +78,7 @@ class Photo(SQLModel, table=True):
     path: str
     lat: Optional[float] = None
     lon: Optional[float] = None
-    taken_at: datetime = Field(default_factory=now)
+    taken_at: NaiveDatetime = Field(default_factory=now)
     quality_ok: bool = True
     quality_json: str = "{}"
     purpose: str = "ask"  # ask / label / claim_<slot>
@@ -98,7 +99,7 @@ class Claim(SQLModel, table=True):
     crop: Optional[str] = None
     acres: Optional[float] = None
     cause: Optional[str] = None
-    event_at: Optional[datetime] = None
+    event_at: Optional[NaiveDatetime] = None
     district: Optional[str] = None
     village: Optional[str] = None
     survey_no: Optional[str] = None
@@ -110,7 +111,7 @@ class Claim(SQLModel, table=True):
     status: str = "collecting"      # collecting / photos / report / todo
     lang: str = "ta"
     spoke: bool = False
-    created_at: datetime = Field(default_factory=now)
+    created_at: NaiveDatetime = Field(default_factory=now)
 
 
 class ClaimMessage(SQLModel, table=True):
@@ -120,7 +121,7 @@ class ClaimMessage(SQLModel, table=True):
     text: str
     audio_paths_json: str = "[]"
     extra_json: str = "{}"
-    created_at: datetime = Field(default_factory=now)
+    created_at: NaiveDatetime = Field(default_factory=now)
 
 
 class ClaimTask(SQLModel, table=True):
@@ -134,8 +135,8 @@ class ClaimTask(SQLModel, table=True):
     kind: str = "action"
     status: str = "pending"  # pending / done
     sort: int = 0
-    completed_at: Optional[datetime] = None
-    reminder_at: Optional[datetime] = None
+    completed_at: Optional[NaiveDatetime] = None
+    reminder_at: Optional[NaiveDatetime] = None
 
 
 class GlossaryCorrection(SQLModel, table=True):
@@ -143,12 +144,12 @@ class GlossaryCorrection(SQLModel, table=True):
     heard: str
     meant: str
     region: Optional[str] = None
-    created_at: datetime = Field(default_factory=now)
+    created_at: NaiveDatetime = Field(default_factory=now)
 
 
 class WeatherCache(SQLModel, table=True):
     village_key: str = Field(primary_key=True)
-    fetched_at: datetime
+    fetched_at: NaiveDatetime
     json_text: str
 
 
