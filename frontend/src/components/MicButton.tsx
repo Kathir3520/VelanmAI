@@ -7,7 +7,7 @@ import { API } from '../lib/api'
 export interface Transcript { lang: string; text: string; normalized?: string; fields?: Record<string, any> }
 
 /** Hold-to-speak mic. Sends audio to the backend and returns the transcript. */
-export function MicButton({ onText, hint, size = 'md', interpret = false }: { onText: (t: Transcript) => void; hint?: string; size?: 'md' | 'lg'; interpret?: boolean }) {
+export function MicButton({ onText, hint, size = 'md', interpret = false, compact = false }: { onText: (t: Transcript) => void; hint?: string; size?: 'md' | 'lg'; interpret?: boolean; compact?: boolean }) {
   const { t, i18n } = useTranslation()
   const rec = useRef<Recorder | null>(null)
   const [state, setState] = useState<'idle' | 'rec' | 'busy'>('idle')
@@ -37,13 +37,13 @@ export function MicButton({ onText, hint, size = 'md', interpret = false }: { on
   }
   const big = size === 'lg'
   return (
-    <div className="flex flex-col items-center gap-1 select-none">
+    <div className="relative flex flex-col items-center gap-1 select-none">
       <button onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onContextMenu={(e) => e.preventDefault()} aria-label={t('app.holdToSpeak')}
-        className={`rounded-full flex items-center justify-center text-white touch-none ${state === 'rec' ? 'bg-danger mic-pulse' : 'bg-primary'} ${big ? 'w-20 h-20' : 'w-14 h-14'}`}>
+        className={`rounded-full flex items-center justify-center text-white touch-none ${state === 'rec' ? 'bg-danger mic-pulse' : 'bg-primary'} ${big ? 'w-20 h-20' : compact ? 'w-12 h-12' : 'w-14 h-14'}`}>
         {state === 'busy' ? <Loader2 className="animate-spin" /> : <Mic size={big ? 34 : 26} />}
       </button>
-      <span className="text-xs text-muted text-center">{state === 'rec' ? t('app.listening') : t('app.holdToSpeak')}</span>
-      {err && <span className="text-xs text-danger">{err}</span>}
+      {(!compact || state === 'rec') && <span className={`text-xs text-center ${compact ? 'absolute -top-6 bg-danger text-white rounded-full px-2 py-0.5 whitespace-nowrap' : 'text-muted'}`}>{state === 'rec' ? t('app.listening') : t('app.holdToSpeak')}</span>}
+      {err && <span className={`text-xs text-danger ${compact ? 'absolute -top-6 right-0 whitespace-nowrap bg-white rounded px-1' : ''}`}>{err}</span>}
     </div>
   )
 }

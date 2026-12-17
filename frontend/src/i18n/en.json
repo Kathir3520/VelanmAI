@@ -191,7 +191,7 @@
     "photo": "Add photo",
     "newChat": "New chat",
     "thinking": "Thinking",
-    "readBackTitle": "You asked:",
+    "readBackTitle": "Is this correct?",
     "readBackOk": "Yes, correct",
     "readBackFix": "Fix",
     "mute": "Mute voice",
@@ -206,7 +206,11 @@
     "step_photo": "Checked photo",
     "step_search": "Searched TNAU",
     "step_dose": "Calculated dose",
-    "step_weather": "Checked weather"
+    "step_weather": "Checked weather",
+    "ex4": "Can I spray today?",
+    "step_understand": "Understood",
+    "step_guard": "Checked numbers",
+    "photoFailed": "Could not send the photo. Please try again or type your question."
   },
   "weather": {
     "title": "Weather",

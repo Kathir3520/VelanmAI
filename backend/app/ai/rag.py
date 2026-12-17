@@ -1,0 +1,107 @@
+"""Keyword search (BM25) over knowledge/*.md, contingency/*.md and data rows (pests, calendar, schemes).
+Results carry Tamil + English text and the source_url."""
+import json, re
+from functools import lru_cache
+from rank_bm25 import BM25Okapi
+from ..config import settings
+from .. import refdata
+
+INDEX = settings.data_dir / "indexes" / "search.json"
+STOP = set("the a an of in to for and or is are be it on with what how when which my i do does should can at by from this that".split())
+
+
+def tokens(text: str):
+    out = []
+    for w in re.findall(r"[\w஀-௿]+", (text or "").lower()):
+        if w in STOP:
+            continue
+        out.append(w)
+        if re.search(r"[஀-௿]", w) and len(w) > 4:
+            out.append(w[:4])  # Tamil words carry suffixes; a prefix token helps matching
+        elif len(w) > 5:
+            out.append(w[:5])
+    return out
+
+
+def _front_matter(txt):
+    meta = {}
+    if txt.startswith("---"):
+        _, fm, body = txt.split("---", 2)
+        for line in fm.strip().splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                meta[k.strip()] = v.strip()
+        return meta, body
+    return meta, txt
+
+
+def build_docs():
+    docs = []
+    for folder in ("knowledge", "contingency"):
+        for p in sorted((settings.data_dir / folder).glob("*.md")):
+            meta, body = _front_matter(p.read_text(encoding="utf-8"))
+            paras, cur = [], ""
+            for para in re.split(r"\n\s*\n", body):
+                cur = (cur + "\n" + para).strip()
+                if len(cur.split()) > 120:
+                    paras.append(cur); cur = ""
+            if cur:
+                paras.append(cur)
+            for i, chunk in enumerate(paras):
+                lang = meta.get("lang", "en")
+                docs.append({"id": f"{p.stem}#{i}", "title": meta.get("title", p.stem), "text_en": chunk if lang == "en" else "",
+                             "text_ta": chunk if lang == "ta" else "", "source_url": meta.get("source_url"), "kind": folder,
+                             "verified": meta.get("verified", "no") == "yes", "sample": False})
+    for r in refdata.rows("pests"):
+        if r["type"] == "healthy":
+            continue
+        en = (f"{r['name_en']} in {r['crop_id']}. Also called: {', '.join(r.get('local_names') or [])}. Symptoms: {r.get('symptoms_en')}. "
+              f"Spray only when: {r.get('threshold_text')}. Non-chemical / bio options: {r.get('ipm_bio_options')}. Seen from day "
+              f"{r.get('stage_days_from')} to {r.get('stage_days_to')} after sowing.")
+        ta = f"{r['name_ta']}. அறிகுறிகள்: {r.get('symptoms_ta')}. தெளிக்க வேண்டியது: {r.get('threshold_text_ta')}. மருந்தில்லா வழிகள்: {r.get('ipm_bio_options_ta')}."
+        docs.append({"id": f"pest:{r['pest_id']}", "title": r["name_en"], "text_en": en, "text_ta": ta, "source_url": r.get("source_url"),
+                     "kind": "pest", "pest_id": r["pest_id"], "crop": r["crop_id"], "verified": bool(r["_verified"]), "sample": bool(r["_sample"])})
+    by_stage = {}
+    for r in refdata.rows("crop_calendar"):
+        by_stage.setdefault((r["crop_id"], r["method"], r.get("stage")), []).append(r)
+    for (crop, method, stage), rows in by_stage.items():
+        en = f"{crop} ({method}) {stage} stage tasks: " + "; ".join(f"day {r['due_from_day']}-{r['due_until_day']}: {r['task_en']}" for r in rows)
+        ta = "; ".join(f"நாள் {r['due_from_day']}-{r['due_until_day']}: {r['task_ta']}" for r in rows)
+        docs.append({"id": f"cal:{crop}:{method}:{stage}", "title": f"{crop} {stage}", "text_en": en, "text_ta": ta, "kind": "calendar",
+                     "source_url": rows[0].get("source_url"), "crop": crop, "verified": all(r["_verified"] for r in rows), "sample": bool(rows[0]["_sample"])})
+    for r in refdata.rows("schemes"):
+        en = f"Scheme {r['name_en']} ({r['category']}): {r.get('benefit_en')}. Who: {r.get('who_en')}. Documents: {r.get('documents')}. Apply at: {r.get('where_to_apply')}."
+        ta = f"{r['name_ta']}: {r.get('benefit_ta')}. யார்: {r.get('who_ta')}. ஆவணங்கள்: {r.get('documents_ta')}. எங்கே: {r.get('where_to_apply_ta')}."
+        docs.append({"id": f"scheme:{r['scheme_id']}", "title": r["name_en"], "text_en": en, "text_ta": ta, "kind": "scheme",
+                     "source_url": r.get("official_url"), "verified": bool(r["_verified"]), "sample": bool(r["_sample"])})
+    return docs
+
+
+def save_index():
+    docs = build_docs()
+    INDEX.parent.mkdir(parents=True, exist_ok=True)
+    INDEX.write_text(json.dumps(docs, ensure_ascii=False))
+    _index.cache_clear()
+    return len(docs)
+
+
+@lru_cache(maxsize=1)
+def _index():
+    docs = json.loads(INDEX.read_text()) if INDEX.exists() else build_docs()
+    corpus = [tokens(f"{d['title']} {d['text_en']} {d['text_ta']} {d.get('pest_id', '')}") for d in docs]
+    return docs, BM25Okapi(corpus)
+
+
+def search(query: str, k=4, pest_id=None, crop=None):
+    docs, bm = _index()
+    scores = bm.get_scores(tokens(query))
+    ranked = []
+    for d, s in zip(docs, scores):
+        if pest_id and d.get("pest_id") == pest_id:
+            s += 5
+        if crop and d.get("crop") and d["crop"] != crop:
+            s -= 2
+        if s > 0:
+            ranked.append((s, d))
+    ranked.sort(key=lambda x: -x[0])
+    return [{**d, "score": round(float(s), 2)} for s, d in ranked[:k]]

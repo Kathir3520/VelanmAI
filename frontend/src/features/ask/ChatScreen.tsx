@@ -1,6 +1,283 @@
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
+import { Camera, Send, Plus, Volume2, VolumeX, Check, Pencil, Loader2, AlertTriangle, ImageIcon } from 'lucide-react'
+import { api, audioUrl, postSSE, API } from '../../lib/api'
+import { player } from '../../lib/audio'
+import { useApp } from '../../lib/store'
+import { MicButton, type Transcript } from '../../components/MicButton'
+import { ListenButton } from '../../components/ListenButton'
+import { DoseCard, type Dose } from '../../components/DoseCard'
+import { SourceLink, UnverifiedBadge, Badge } from '../../components/ui'
+
+interface Src { url: string; title?: string; verified?: boolean | string; sample?: boolean }
+interface Opt { label: string; value: string }
+interface Msg {
+  id?: number; role: 'user' | 'assistant'; text: string; lang?: string; audio: string[]; sources: Src[]
+  steps: string[]; doses: Dose[]; question?: { options: Opt[]; photo: boolean; slot?: string }
+  readback?: { summary: string; message_id: number; answered?: 'yes' | 'fix' }
+  photoRequest?: boolean; matches?: { photos: any[]; final?: string; seen?: string }
+  imageUrl?: string; streaming?: boolean; error?: boolean; notSure?: boolean
+}
+
+const blank = (role: Msg['role'], text = ''): Msg => ({ role, text, audio: [], sources: [], steps: [], doses: [] })
+
+function fromServer(m: any): Msg {
+  const x = m.extra || {}
+  return {
+    ...blank(m.role, m.text), id: m.id, lang: m.lang, audio: m.audio || [], sources: m.sources || [],
+    doses: x.dose_cards || [], question: x.question, imageUrl: x.image_url,
+    readback: x.readback ? { summary: x.readback.summary, message_id: m.id, answered: x.readback_answer } : undefined,
+    photoRequest: !!x.photo_request, notSure: !!x.not_sure,
+    matches: x.diagnosis?.matches?.length ? { photos: x.diagnosis.matches, final: x.diagnosis.final, seen: x.diagnosis.seen } : undefined,
+  }
+}
 
 export function ChatScreen() {
-  const { t } = useTranslation()
-  return <h1 className="text-2xl font-bold text-primary mt-3">{t('ask.title')}</h1>
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const [params, setParams] = useSearchParams()
+  const { muted, setMuted } = useApp()
+  const [chatId, setChatId] = useState<number | null>(null)
+  const [msgs, setMsgs] = useState<Msg[]>([])
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const endRef = useRef<HTMLDivElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  const spokeRef = useRef(false)
+
+  useEffect(() => { player.onChange = setSpeaking; return () => { player.onChange = null } }, [])
+  useEffect(() => { api('/speech/warm', { method: 'POST' }).catch(() => {}) }, [])  // load voice models while the farmer reads the screen
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs])
+
+  const start = async (alertId?: number) => {
+    abortRef.current?.abort(); player.stop()
+    const r = await api<{ id: number; messages: any[] }>('/ask/chats', { method: 'POST', json: { alert_id: alertId ?? null, lang } })
+    setChatId(r.id)
+    setMsgs(r.messages.map(fromServer))
+    sessionStorage.setItem('chatId', String(r.id))
+    return r.id
+  }
+
+  // open: alert preload (?alert=), photo prompt (?photo=1), or continue the last chat
+  useEffect(() => {
+    const alert = params.get('alert')
+    const photo = params.get('photo')
+    ;(async () => {
+      try {
+        if (alert) { await start(Number(alert)); setParams({}, { replace: true }); return }
+        const saved = Number(sessionStorage.getItem('chatId') || 0)
+        if (saved && !photo) {
+          try { const r = await api<{ id: number; messages: any[] }>(`/ask/chats/${saved}`); setChatId(r.id); setMsgs(r.messages.map(fromServer)); return } catch {}
+        }
+        await start()
+        if (photo) { setParams({}, { replace: true }); setTimeout(() => fileRef.current?.click(), 300) }
+      } catch { setMsgs([{ ...blank('assistant', t('app.errorGeneric')), error: true }]) }
+    })()
+  }, [])
+
+  const patchLast = (fn: (m: Msg) => Msg) => setMsgs((ms) => { const c = [...ms]; c[c.length - 1] = fn(c[c.length - 1]); return c })
+
+  const runStream = async (path: string, body: unknown, spoke: boolean) => {
+    setBusy(true); player.stop()
+    const ctrl = new AbortController(); abortRef.current = ctrl
+    setMsgs((ms) => [...ms, { ...blank('assistant'), streaming: true }])
+    const autoVoice = spoke && !useApp.getState().muted
+    try {
+      await postSSE(path, body, (type, d) => {
+        if (type === 'step') patchLast((m) => ({ ...m, steps: m.steps.includes(d.key) ? m.steps : [...m.steps, d.key] }))
+        else if (type === 'token') patchLast((m) => ({ ...m, text: m.text + d.text }))
+        else if (type === 'audio') { patchLast((m) => ({ ...m, audio: [...m.audio, d.url] })); if (autoVoice) player.push(audioUrl(d.url)!) }
+        else if (type === 'question') patchLast((m) => ({ ...m, question: { options: d.options || [], photo: d.photo, slot: d.slot } }))
+        else if (type === 'readback') patchLast((m) => ({ ...m, readback: { summary: d.summary, message_id: d.message_id } }))
+        else if (type === 'dose') patchLast((m) => ({ ...m, doses: d.cards }))
+        else if (type === 'matches') patchLast((m) => ({ ...m, matches: d }))
+        else if (type === 'photo_request') patchLast((m) => ({ ...m, photoRequest: true }))
+        else if (type === 'sources') patchLast((m) => ({ ...m, sources: d.sources || [] }))
+        else if (type === 'error') patchLast((m) => ({ ...m, error: true, text: m.text || t('app.errorGeneric') }))
+        else if (type === 'done') patchLast((m) => ({ ...m, id: d.message_id, streaming: false }))
+      }, ctrl.signal)
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') patchLast((m) => ({ ...m, error: true, text: m.text || t('app.errorGeneric') }))
+    } finally {
+      patchLast((m) => ({ ...m, streaming: false, text: m.text.trim() }))
+      setBusy(false)
+    }
+  }
+
+  const send = async (text: string, opts: { spoke?: boolean; imageId?: number; imageUrl?: string } = {}) => {
+    text = text.trim()
+    if ((!text && !opts.imageId) || busy) return
+    const id = chatId ?? (await start())
+    spokeRef.current = !!opts.spoke
+    setMsgs((ms) => [...ms.map((m) => ({ ...m, question: undefined })), { ...blank('user', text), imageUrl: opts.imageUrl }])
+    setInput('')
+    await runStream(`/ask/chats/${id}/messages`, { text, spoke: !!opts.spoke, image_id: opts.imageId ?? null }, !!opts.spoke)
+  }
+
+  const answerReadback = async (m: Msg, ok: boolean) => {
+    if (!m.readback || busy) return
+    setMsgs((ms) => ms.map((x) => (x === m ? { ...x, readback: { ...x.readback!, answered: ok ? 'yes' : 'fix' } } : x)))
+    setMsgs((ms) => [...ms, blank('user', ok ? t('ask.readBackOk') : t('ask.readBackFix'))])
+    await runStream(`/ask/readback/${m.readback.message_id}/confirm`, { ok }, spokeRef.current)
+  }
+
+  const onPhoto = async (f?: File) => {
+    if (!f) return
+    const local = URL.createObjectURL(f)
+    try {
+      const fd = new FormData(); fd.append('file', f)
+      const r = await fetch(`${API}/photos`, { method: 'POST', body: fd })
+      if (!r.ok) throw new Error(String(r.status))
+      const d = await r.json()
+      await send(input, { imageId: d.id, imageUrl: local })
+    } catch {
+      setMsgs((ms) => [...ms, { ...blank('user', ''), imageUrl: local }, { ...blank('assistant', t('ask.photoFailed')), error: true }])
+    }
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  const onVoice = (tr: Transcript) => send(tr.text, { spoke: true })
+  const last = msgs[msgs.length - 1]
+  const empty = msgs.length === 0 || (msgs.length === 1 && msgs[0].role === 'assistant' && !busy && !msgs[0].text)
+
+  return (
+    <div className="flex flex-col flex-1 min-h-0">
+      <div className="flex items-center gap-2 py-2">
+        <h1 className="text-xl font-bold text-primary flex-1 truncate">{t('ask.title')}</h1>
+        <button onClick={() => { setMuted(!muted); if (!muted) player.stop() }} aria-label={muted ? t('ask.unmute') : t('ask.mute')}
+          className="min-w-12 min-h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center">{muted ? <VolumeX /> : <Volume2 />}</button>
+        <button onClick={() => start()} aria-label={t('ask.newChat')} className="min-w-12 min-h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center">
+          <Plus size={22} /></button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto min-h-0 space-y-3 pb-3" aria-live="polite">
+        {empty && (
+          <div className="mt-4">
+            <div className="text-muted font-semibold mb-2">{t('ask.examples')}</div>
+            <div className="flex flex-col gap-2">
+              {['ex1', 'ex2', 'ex3', 'ex4'].map((k) => (
+                <button key={k} onClick={() => send(t(`ask.${k}`))} className="text-left bg-white border-2 border-primary/20 rounded-2xl p-3 text-base active:scale-[0.99]">💬 {t(`ask.${k}`)}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {msgs.map((m, i) => m.role === 'user'
+          ? <UserBubble key={i} m={m} />
+          : <BotBubble key={i} m={m} isLast={m === last} busy={busy} onOption={(v) => send(v, { spoke: spokeRef.current })}
+              onPhoto={() => fileRef.current?.click()} onReadback={(ok) => answerReadback(m, ok)} />)}
+        <div ref={endRef} />
+      </div>
+
+      {speaking && (
+        <button onClick={() => player.stop()} className="mb-2 self-center bg-ink text-white rounded-full px-4 min-h-11 flex items-center gap-2 text-sm">
+          <VolumeX size={18} /> {t('app.stop')}</button>
+      )}
+
+      <div className="border-t border-gray-200 pt-2 pb-1 bg-bg">
+        <div className="flex items-end gap-2">
+          <button onClick={() => fileRef.current?.click()} disabled={busy} aria-label={t('ask.photo')}
+            className="min-w-12 min-h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center disabled:opacity-50"><Camera /></button>
+          <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={1} placeholder={t('ask.placeholder')} maxLength={1000}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input) } }}
+            className="flex-1 min-h-12 max-h-28 resize-none rounded-xl border-2 border-gray-300 px-3 py-2.5 text-lg focus:border-primary outline-none" />
+          {input.trim()
+            ? <button onClick={() => send(input)} disabled={busy} aria-label={t('ask.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50">
+                {busy ? <Loader2 className="animate-spin" /> : <Send />}</button>
+            : <MicButton onText={onVoice} compact />}
+        </div>
+        <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
+      </div>
+    </div>
+  )
+}
+
+function UserBubble({ m }: { m: Msg }) {
+  return (
+    <div className="flex justify-end">
+      <div className="max-w-[85%] bg-primary text-white rounded-2xl rounded-br-sm px-4 py-2.5 text-lg break-words [overflow-wrap:anywhere]">
+        {m.imageUrl && <img src={m.imageUrl} alt="" className="rounded-xl mb-1 max-h-48 object-cover" />}
+        {m.text}
+      </div>
+    </div>
+  )
+}
+
+const STEP_ORDER = ['understand', 'photo', 'search', 'weather', 'dose', 'guard']
+
+function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
+  m: Msg; isLast: boolean; busy: boolean; onOption: (v: string) => void; onPhoto: () => void; onReadback: (ok: boolean) => void
+}) {
+  const { t, i18n } = useTranslation()
+  const steps = STEP_ORDER.filter((s) => m.steps.includes(s))
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {steps.length > 0 && (m.streaming || !m.text) && (
+        <div className="flex flex-wrap gap-1.5">
+          {steps.map((s) => <span key={s} className="text-xs bg-primary-light text-primary rounded-full px-2 py-1 flex items-center gap-1"><Check size={12} /> {t(`ask.step_${s}`)}</span>)}
+        </div>
+      )}
+      <div className={`max-w-[92%] rounded-2xl rounded-bl-sm px-4 py-3 text-lg leading-relaxed break-words [overflow-wrap:anywhere] ${m.error ? 'bg-danger-light text-danger' : 'bg-white border border-gray-200'}`}>
+        {m.text ? m.text : m.streaming ? <TypingDots /> : null}
+        {m.error && <div className="mt-1 text-base flex items-center gap-1"><AlertTriangle size={16} /> {t('ask.notSure')}</div>}
+        {!m.streaming && m.text && !m.error && (
+          <div className="mt-2 flex items-center gap-2 flex-wrap">
+            <ListenButton text={m.text} lang={m.lang || i18n.language} urls={m.audio} compact />
+          </div>
+        )}
+      </div>
+
+      {m.readback && (
+        <div className="w-full max-w-[92%] bg-gold-light border-2 border-gold rounded-2xl p-3">
+          <div className="font-bold mb-2">{t('ask.readBackTitle')}</div>
+          {m.readback.answered
+            ? <Badge tone={m.readback.answered === 'yes' ? 'green' : 'gray'}>{m.readback.answered === 'yes' ? '✓ ' + t('ask.readBackOk') : '✎ ' + t('ask.readBackFix')}</Badge>
+            : <div className="flex gap-2">
+                <button disabled={busy} onClick={() => onReadback(true)} className="flex-1 min-h-14 rounded-xl bg-primary text-white text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"><Check /> {t('ask.readBackOk')}</button>
+                <button disabled={busy} onClick={() => onReadback(false)} className="flex-1 min-h-14 rounded-xl bg-white border-2 border-primary text-primary text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"><Pencil size={20} /> {t('ask.readBackFix')}</button>
+              </div>}
+        </div>
+      )}
+
+      {m.doses.length > 0 && <div className="w-full space-y-2">{m.doses.map((d, i) => <DoseCard key={i} d={d} />)}</div>}
+
+      {m.matches && m.matches.photos?.length > 0 && (
+        <div className="w-full max-w-[92%]">
+          <div className="text-sm text-muted mb-1 flex items-center gap-1"><ImageIcon size={16} /> {t('ask.matched')}</div>
+          <div className="flex gap-2 overflow-x-auto">
+            {m.matches.photos.map((p: any, i: number) => (
+              <figure key={i} className="shrink-0 w-24"><img src={p.url} alt="" className="w-24 h-24 object-cover rounded-xl border" />
+                <figcaption className="text-xs text-center">{p.label}</figcaption></figure>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {isLast && !busy && (m.question?.options?.length || m.question?.photo || m.photoRequest) ? (
+        <div className="flex flex-wrap gap-2 max-w-full">
+          {m.question?.options?.map((o) => (
+            <button key={o.value} onClick={() => onOption(o.value)} className="min-h-12 px-4 rounded-full bg-white border-2 border-primary text-primary font-semibold text-base active:scale-95">{o.label}</button>
+          ))}
+          {(m.question?.photo || m.photoRequest) && (
+            <button onClick={onPhoto} className="min-h-12 px-4 rounded-full bg-primary text-white font-semibold text-base flex items-center gap-2"><Camera size={18} /> {t('ask.photoAsk')}</button>
+          )}
+        </div>
+      ) : null}
+
+      {m.sources.length > 0 && !m.streaming && (
+        <div className="flex flex-col gap-1 max-w-[92%]">
+          {m.sources.map((s, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-2"><SourceLink url={s.url} label={s.title} />
+              {s.sample ? <Badge tone="gold">{t('app.sample')}</Badge> : <UnverifiedBadge verified={s.verified} />}</div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TypingDots() {
+  return <span className="inline-flex gap-1 py-2" aria-label="…">{[0, 1, 2].map((i) => <span key={i} className="w-2.5 h-2.5 rounded-full bg-muted animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>
 }

@@ -54,13 +54,13 @@ export function Layout() {
   const loc = useLocation()
   const fullHeight = loc.pathname.startsWith('/ask') || loc.pathname.startsWith('/claim')
   return (
-    <div className="max-w-[480px] mx-auto min-h-full flex flex-col bg-bg relative">
+    <div className={`max-w-[480px] mx-auto flex flex-col bg-bg relative ${fullHeight ? 'h-[100dvh]' : 'min-h-full'}`}>
       <header className="sticky top-0 z-20 bg-bg/95 backdrop-blur border-b border-gray-200 px-3 py-2 flex items-center justify-between gap-2 no-print">
         <Logo />
         <div className="flex items-center gap-2"><LangToggle /><ClaimButton /></div>
       </header>
       <OfflineBanner />
-      <main className={`flex-1 px-4 ${fullHeight ? 'pb-20' : 'pb-28 pt-3'}`}><Outlet /></main>
+      <main className={`flex-1 px-4 ${fullHeight ? 'pb-[84px] min-h-0 flex flex-col' : 'pb-28 pt-3'}`}><Outlet /></main>
       <nav className="fixed bottom-0 left-0 right-0 z-20 no-print">
         <div className="max-w-[480px] mx-auto bg-white border-t border-gray-200 grid grid-cols-4">
           {tabs.map(({ to, icon: Icon, key }) => (

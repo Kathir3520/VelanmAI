@@ -1,0 +1,105 @@
+import json
+from typing import Optional
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from sqlmodel import Session, select
+from ..db import engine
+from ..models.tables import Chat, Message, Alert
+from ..ai import agent
+
+router = APIRouter(prefix="/ask", tags=["ask"])
+
+
+def sse(gen):
+    def run():
+        try:
+            for ev, data in gen:
+                yield f"event: {ev}\ndata: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
+        except Exception as e:  # friendly error instead of a broken stream
+            agent.log.exception("stream failed")
+            yield f"event: error\ndata: {json.dumps({'message': str(e)[:200]})}\n\n"
+    return StreamingResponse(run(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def msg_view(m: Message):
+    return {"id": m.id, "role": m.role, "text": m.text, "lang": m.lang, "audio": [f"/api/audio/{f}" for f in json.loads(m.audio_paths_json)],
+            "sources": json.loads(m.sources_json), "extra": json.loads(m.extra_json), "created_at": m.created_at}
+
+
+class NewChat(BaseModel):
+    alert_id: Optional[int] = None
+    lang: Optional[str] = Field(default=None, pattern="^(ta|en)$")
+
+
+@router.post("/chats")
+def new_chat(body: NewChat = NewChat()):
+    with Session(engine) as s:
+        state = {}
+        first = None
+        if body.alert_id:
+            a = s.get(Alert, body.alert_id)
+            if a:
+                d = json.loads(a.data_json)
+                state["alert"] = {k: v for k, v in d.items() if k not in ("text",)} | {"text_en": d.get("text", {}).get("en"), "text_ta": d.get("text", {}).get("ta")}
+                lang = body.lang or "ta"
+                state["lang"] = lang
+                first = d.get("text", {}).get(lang)
+        c = Chat(state_json=json.dumps(state, ensure_ascii=False, default=str))
+        s.add(c); s.commit(); s.refresh(c)
+        if first:
+            s.add(Message(chat_id=c.id, role="assistant", text=first, lang=state["lang"], extra_json=json.dumps({"alert": True})))
+            s.commit()
+        msgs = s.exec(select(Message).where(Message.chat_id == c.id)).all()
+        return {"id": c.id, "messages": [msg_view(m) for m in msgs]}
+
+
+@router.get("/chats/{cid}")
+def get_chat(cid: int):
+    with Session(engine) as s:
+        if not s.get(Chat, cid):
+            raise HTTPException(404, "chat not found")
+        return {"id": cid, "messages": [msg_view(m) for m in s.exec(select(Message).where(Message.chat_id == cid).order_by(Message.id))]}
+
+
+class MsgIn(BaseModel):
+    text: str = Field(default="", max_length=1000)
+    image_id: Optional[int] = None
+    spoke: bool = False
+
+
+@router.post("/chats/{cid}/messages")
+def post_message(cid: int, body: MsgIn):
+    with Session(engine) as s:
+        if not s.get(Chat, cid):
+            raise HTTPException(404, "chat not found")
+    if not body.text.strip() and not body.image_id:
+        raise HTTPException(400, "empty message")
+    return sse(agent.handle(cid, body.text.strip(), body.image_id, body.spoke))
+
+
+class ConfirmIn(BaseModel):
+    ok: bool = True
+
+
+@router.post("/readback/{mid}/confirm")
+def confirm(mid: int, body: ConfirmIn = ConfirmIn()):
+    with Session(engine) as s:
+        m = s.get(Message, mid)
+        if not m:
+            raise HTTPException(404, "message not found")
+        cid = m.chat_id
+        extra = json.loads(m.extra_json); extra["readback_answer"] = "yes" if body.ok else "fix"
+        m.extra_json = json.dumps(extra, ensure_ascii=False); s.add(m); s.commit()
+    if body.ok:
+        return sse(agent.handle(cid, "", confirm=True))
+
+    def fix():
+        st = agent.load(cid)
+        lang = st.get("lang", "ta")
+        q = "எதை மாற்ற வேண்டும்? சரியான விவரத்தைச் சொல்லுங்கள்." if lang == "ta" else "What should I change? Tell me the correct detail."
+        st["questions"] = max(0, st.get("questions", 0) - 1)
+        agent.save_state(cid, st)
+        yield from agent.emit_text(q, None)
+        yield ("done", {"message_id": agent.save_msg(cid, "assistant", q, lang)})
+    return sse(fix())
