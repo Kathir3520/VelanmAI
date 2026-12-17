@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "@fontsource/noto-sans-tamil/400.css";
+@import "@fontsource/noto-sans-tamil/600.css";
+@import "@fontsource/noto-sans-tamil/700.css";
+@import "@fontsource/noto-sans/400.css";
+@import "@fontsource/noto-sans/600.css";
+@import "@fontsource/noto-sans/700.css";
+
+@theme {
+  --color-primary: #1B5E20;
+  --color-primary-light: #E8F5E9;
+  --color-gold: #F9A825;
+  --color-gold-light: #FFF8E1;
+  --color-bg: #FAFAF5;
+  --color-ink: #1C1C1C;
+  --color-muted: #555B52;
+  --color-danger: #C62828;
+  --color-danger-light: #FFEBEE;
+  --color-warn: #EF6C00;
+  --color-warn-light: #FFF3E0;
+  --color-ok: #2E7D32;
+  --font-sans: "Noto Sans", "Noto Sans Tamil", system-ui, sans-serif;
+  --radius-card: 16px;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0; background: var(--color-bg); color: var(--color-ink);
+  font-family: var(--font-sans); font-size: 18px; line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+:lang(ta) body, [lang="ta"] { line-height: 1.6; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+
+.fade-in { animation: fadeIn 180ms ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.mic-pulse { animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(198,40,40,.5); } 50% { box-shadow: 0 0 0 14px rgba(198,40,40,0); } }
+.dot { animation: blink 1.2s infinite both; }
+.dot:nth-child(2) { animation-delay: .2s; } .dot:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%,80%,100% { opacity: .2; } 40% { opacity: 1; } }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-page { box-shadow: none !important; margin: 0 !important; }
+}

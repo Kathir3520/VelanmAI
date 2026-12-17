@@ -1,0 +1,38 @@
+"""All settings come from .env (see .env.example). Model names are never hardcoded elsewhere."""
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(ROOT / ".env")
+
+def _get(k, d=None):
+    return os.getenv(k, d)
+
+class Settings:
+    ollama_url = _get("OLLAMA_URL", "http://localhost:11434")
+    llm_model = _get("LLM_MODEL", "gemma4:e4b")
+    hf_token = _get("HF_TOKEN") or None
+    tts_ta_model = _get("TTS_TA_MODEL", "facebook/mms-tts-tam")
+    tts_en_model = _get("TTS_EN_MODEL", "facebook/mms-tts-eng")
+    asr_ta_model = _get("ASR_TA_MODEL", "ai4bharat/indic-conformer-600m-multilingual")
+    whisper_model = _get("WHISPER_MODEL", "base")
+    vision_embed_model = _get("VISION_EMBED_MODEL", "facebook/dinov2-small")
+    min_free_disk_gb = float(_get("MIN_FREE_DISK_GB", "8"))
+    db_path = str((ROOT / _get("DB_PATH", "./data/app.db")).resolve())
+    demo_mode = _get("DEMO_MODE", "true").lower() == "true"
+    transport_rs_per_km = float(_get("TRANSPORT_RS_PER_KM", "10"))
+    frontend_origin = _get("FRONTEND_ORIGIN", "http://localhost:5173")
+    data_dir = ROOT / "data"
+    audio_dir = ROOT / "data" / "audio"
+    upload_dir = ROOT / "data" / "uploads"
+    # timeouts (seconds)
+    llm_timeout = 60
+    asr_timeout = 30
+    tts_timeout = 20
+    weather_timeout = 10
+    model_idle_unload_s = 300
+
+settings = Settings()
+for d in (settings.audio_dir, settings.upload_dir):
+    d.mkdir(parents=True, exist_ok=True)

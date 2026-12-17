@@ -1,0 +1,28 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from .config import settings
+from . import db
+
+@asynccontextmanager
+async def lifespan(app):
+    db.init_db()
+    from .services import scheduler
+    scheduler.start()
+    yield
+    scheduler.stop()
+
+app = FastAPI(title="Tamil Farming Assistant", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin, "http://127.0.0.1:5173"],
+                   allow_methods=["*"], allow_headers=["*"])
+app.mount("/audio", StaticFiles(directory=settings.audio_dir), name="audio")
+app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+from .routers import ROUTERS  # noqa: E402
+for r in ROUTERS:
+    app.include_router(r)
