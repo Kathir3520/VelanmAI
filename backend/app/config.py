@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
+os.environ.setdefault("HF_HUB_OFFLINE", "1")  # models are already downloaded; never hang on the network
 
 def _get(k, d=None):
     return os.getenv(k, d)

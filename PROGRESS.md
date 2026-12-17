@@ -24,3 +24,8 @@
 - Engines with unit tests (14 passing): dose 8.1, fertiliser 8.2 (bags, splits match season total), suitability 8.3 (green/yellow/red + alternatives), schedule + catch-up 8.4, scheme matcher 8.7.
 - Screens: 4-step setup (with hold-to-speak voice matching), new-farmer path (suitability card → shopping list → start schedule), existing-farmer path (days ago, method, done tasks → crop status: day/stage/progress, missed, next 7 days, watch-out, still needed, soil card, price chip), check tasks with Problem found → dose sheet (IPM first, tank size, SAMPLE warning), schemes card (all + for you with owner question).
 - Browser-tested both flows at 390 px in English and Tamil. Demo village Orathanadu (pH 7.9 SAMPLE) gives the yellow card.
+
+## Phase 4 — Weather & alerts (done)
+- Open-Meteo client with per-village SQLite cache (re-fetch if > 1 h; cached copy if offline), jobs at 05:00 + every 3 h. Weather rules engine (unit-tested) moves blocked tasks to the next suitable day; red/yellow/green alerts from templates (no LLM) with pre-generated Tamil+English audio (MMS-TTS; numbers and English words are converted to Tamil words first).
+- Alert cards (Listen / tap → Investigate with 48 h chart / Ask about this / OK / Later), browser notification for new red alerts, Weather tab (today, hourly rain chart, 7 days, farm advice). Hidden demo panel (long-press logo): simulate rain, skip day, skip to Day N, reset.
+- Tested: Day 21 + simulate rain → basal fertiliser moved to the next dry day + red Tamil alert with audio. In demo mode the forecast is shifted so its first day = the demo date.

@@ -52,6 +52,7 @@ class Alert(SQLModel, table=True):
     audio_path_en: Optional[str] = None
     created_at: NaiveDatetime = Field(default_factory=now)
     for_date: Optional[date] = None
+    dedupe_key: str = Field(default="", index=True)
     status: str = "new"  # new / ok / later
 
 

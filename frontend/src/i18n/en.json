@@ -251,7 +251,9 @@
     "skipDay": "Skip to next day ⏩",
     "skipTo": "Skip to Day",
     "reset": "Reset demo",
-    "currentDay": "Demo date: {{date}}"
+    "currentDay": "Demo date: {{date}}",
+    "rainOn": "Rain simulation is ON",
+    "dayN": "Day number"
   },
   "stage": {
     "nursery": "Nursery",
@@ -354,5 +356,39 @@
     "heard": "I heard: “{{text}}”",
     "notMatched": "Sorry, I did not catch that. Please tap your answer.",
     "willAlert": "The app will remind you on the right day."
+  },
+  "alert": {
+    "why": "Why?",
+    "rainChance": "Rain chance up to {{n}}%",
+    "rainMm": "Rain about {{n}} mm",
+    "wind": "Wind up to {{n}} km/h",
+    "firstRain": "Rain may start around {{time}}",
+    "nextDate": "New date: {{date}}",
+    "ruleTitle": "Rule used",
+    "rule_rain_prob_gt": "Rain chance above {{n}}%",
+    "rule_rain_mm_gt": "Rain more than {{n}} mm",
+    "rule_wind_kmh_gt": "Wind above {{n}} km/h",
+    "rule_within_hours": "within {{n}} hours",
+    "next48": "Next 48 hours",
+    "level_red": "Urgent",
+    "level_yellow": "Today",
+    "level_green": "Info",
+    "notifTitle": "Farm alert"
+  },
+  "wx": {
+    "0": "Clear",
+    "1": "Mostly clear",
+    "2": "Partly cloudy",
+    "3": "Cloudy",
+    "45": "Fog",
+    "51": "Drizzle",
+    "61": "Light rain",
+    "63": "Rain",
+    "65": "Heavy rain",
+    "80": "Showers",
+    "95": "Thunderstorm",
+    "now": "Now",
+    "feels": "Now in {{village}}",
+    "simulated": "Demo: simulated rain is ON"
   }
 }
