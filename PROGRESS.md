@@ -34,3 +34,11 @@
 - Chat with streaming answers (SSE), Tamil/English voice (hold-to-speak → Whisper language ID → IndicConformer for Tamil; glossary fixes local words), one missing detail asked at a time (max 3, tap chips), read-back "நீங்க கேட்டது… சரியா?" before any dose/fertiliser answer, dose cards, sources with Sample/Unverified badges, Listen/Stop, mute, alert preload (`/ask?alert=`).
 - Safety in code: doses, tanks, waiting days, prices and spray windows are written by code from the data files; the AI only writes short advice, and every AI sentence passes a number guard (unknown numbers are blocked, tested with a fake "999 ml"). Unknown chemical names (e.g. monocrotophos) always go to the full interpreter → "not approved, do not use".
 - Measured: clear questions understood by code in ~0.3 s; answer starts ~1 s after "Yes" (warm). Voice: 8/8 question types right on SYNTHETIC clips (mean char error 0.09) — real farmer voice notes still needed. 28 tests pass.
+
+## ⏸ PAUSED — 17 Dec 2026 (night)
+**Done:** Phases 0–5 (setup, skeleton, data layer, My Farm, weather + alerts, Ask with voice). All committed; 28 tests pass; app runs.
+**Stopped exactly at:** the start of Phase 6 (photos). I had only read the spec (section 6.4) and checked that `gemma4:e4b` can see images (Ollama lists "vision"). No Phase 6 code written yet. `backend/app/ai/vision.py` is still a stub (photo questions say "not built yet"), and the chat's 📷 button posts to `/photos`, which doesn't exist yet, so it shows a friendly "could not send the photo" message.
+**Next 3 steps:**
+1. `POST /photos` (save upload + quality check: blur via Laplacian, size, mostly-green) and `routers/photos.py` with `/photos/{id}/diagnose` and `/photos/{id}/read-label`.
+2. `ai/vision.py`: DINOv2-small index from `data/paddy_doctor/` (`scripts/build_photo_index.py`; show "photo data not loaded" until the images arrive), Gemma vision verifier (one candidate or UNSURE), label reader (photo of a bottle → chemical → dose flow); fill `looks_like_label_request`, `diagnose_for_chat` and `read_label_for_chat` used by `agent.handle`.
+3. `scripts/eval_photos.py` (correct / unsure / wrong on `data/test_sets/photos`), browser test of photo → matches → dose card, then commit Phase 6 and go on to Phase 7 (Disaster Claim).
