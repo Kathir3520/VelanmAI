@@ -112,6 +112,7 @@ class Claim(SQLModel, table=True):
     status: str = "collecting"      # collecting / photos / report / todo
     lang: str = "ta"
     spoke: bool = False
+    state_json: str = "{}"          # the farmer's own story + short summary
     created_at: NaiveDatetime = Field(default_factory=now)
 
 

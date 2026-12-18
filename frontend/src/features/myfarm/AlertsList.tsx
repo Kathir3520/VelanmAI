@@ -34,7 +34,7 @@ export function AlertCard({ a }: { a: any }) {
   const set = async (status: string) => { await api(`/alerts/${a.id}/status`, { method: 'POST', json: { status } }); refresh() }
   const text = a.text?.[lang] || ''
   return (
-    <Card tone={a.level} className={a.status === 'later' ? 'opacity-60' : ''} onClick={() => nav(`/farm/alert/${a.id}`)}>
+    <Card tone={a.level} className={a.status === 'later' ? 'opacity-60' : ''} onClick={() => nav(a.claim_id ? `/claim/${a.claim_id}/todo` : `/farm/alert/${a.id}`)}>
       <div className="flex gap-2 items-start">
         <span className="shrink-0 mt-1">{ICONS[a.level]}</span>
         <div className="flex-1">
@@ -46,7 +46,7 @@ export function AlertCard({ a }: { a: any }) {
         <ListenButton compact text={text} urls={lang === "ta" ? a.audio_ta : a.audio_en} />
         <SmallButton variant="primary" icon={<Check size={18} />} onClick={() => set('ok')}>{t('farm.ok')}</SmallButton>
         {a.status !== 'later' && <SmallButton icon={<Clock size={18} />} onClick={() => set('later')}>{t('farm.later')}</SmallButton>}
-        <SmallButton variant="ghost" icon={<Mic size={18} />} onClick={() => nav(`/ask?alert=${a.id}`)}>{t('farm.askAbout')}</SmallButton>
+        {!a.claim_id && <SmallButton variant="ghost" icon={<Mic size={18} />} onClick={() => nav(`/ask?alert=${a.id}`)}>{t('farm.askAbout')}</SmallButton>}
       </div>
     </Card>
   )

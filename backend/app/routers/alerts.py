@@ -15,7 +15,7 @@ ORDER = {"red": 0, "yellow": 1, "green": 2}
 
 def view(a: Alert):
     d = json.loads(a.data_json)
-    return {"id": a.id, "level": a.level, "type": a.type, "status": a.status, "for_date": a.for_date, "text": d.get("text"),
+    return {"id": a.id, "level": a.level, "type": a.type, "status": a.status, "for_date": a.for_date, "text": d.get("text"), "claim_id": d.get("claim_id"),
             "audio_ta": [f"/api/audio/{f}" for f in json.loads(a.audio_path_ta or "[]")],
             "audio_en": [f"/api/audio/{f}" for f in json.loads(a.audio_path_en or "[]")],
             "data": d, "created_at": a.created_at}

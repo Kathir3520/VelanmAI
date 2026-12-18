@@ -81,7 +81,12 @@
     "field_cause": "Cause",
     "field_date": "Date of event",
     "field_insured": "Insured (PMFBY)",
-    "field_loanee": "Crop loan"
+    "field_loanee": "Crop loan",
+    "needTwo": "Take at least the whole field and the damage close-up.",
+    "call": "Call {{n}}",
+    "todoNow": "Do these now",
+    "tip": "Tip",
+    "doneTitle": "Done"
   },
   "lang": {
     "title": "Which language?",

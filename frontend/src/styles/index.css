@@ -45,4 +45,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .no-print { display: none !important; }
   body { background: white; }
   .print-page { box-shadow: none !important; margin: 0 !important; }
+  html, body, #root, #root * { overflow: visible !important; }
+  #root .h-\[100dvh\] { height: auto !important; }
+  #root > div { max-width: none !important; }
+  main { padding: 0 !important; }
+  .print-page { font-size: 12px; padding: 0 !important; }
+  @page { size: A4; margin: 12mm; }
 }

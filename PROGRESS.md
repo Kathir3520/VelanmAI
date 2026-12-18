@@ -40,5 +40,11 @@
 - Checked by hand: label read correctly (Chlorantraniliprole 18.5% SC) in ~6 s warm, banned label refused, retake on blurry photo, photo answer honest when matching data is missing, DINOv2 runs offline. 34 tests pass.
 - **Not yet scored:** `data/paddy_doctor/` and `data/test_sets/photos/` are empty, so photo matching shows "data not loaded" and `eval_photos.py` has nothing to score. When the photos arrive: run `build_photo_index`, then `eval_photos` and tune `SIM_MIN` in `ai/vision.py`.
 
+## Phase 7 — Disaster Claim (done)
+- Claim chat: the farmer tells the story once (voice or text); code picks out crop, acres, cause, date and village, reads them back ("புரிந்தது: …") and asks only what is missing, one question at a time, with tap answers (ஆம் / இல்லை / தெரியாது); a spoken answer gets a spoken reply. Then 4 guided photos (whole field, close-up, corner, other) with quality check, time and GPS; a one-page Tamil+English report (Download PDF = print, Share); a to-do list from `claim_rules.json` with the 72-hour timer (demo clock), Call 14447 + what-to-say script, docket number, tick-off (done tasks move down with date), and "Need help?" which only adds/completes/edits tasks from the rules file (anything unclear → ask AAO / 1551). Daily reminder shows on My Farm alerts. The report always says it is not an official assessment; no relief amount is ever promised.
+- Checked: full Tamil flow in the browser at 390 px (story → 4 questions → photos with a blurry retake → report → to-do → "14447 not answering" adds "call again"); spoken answer returns Tamil audio; printed PDF is one A4 page with correct Tamil. Tests now use their own temporary database (no more test rows in `data/app.db`). 39 tests pass.
+- Claim rules are still the SAMPLE file (badge shown) until the real PMFBY/relief rules are filled in.
+
 ## Next
-- Phase 7 — Disaster Claim (claim chat, 4 guided photos with GPS/time, Tamil+English print-to-PDF report, to-do from claim_rules.json, 72-hour timer, Call 14447, Need help updates).
+- Phase 8 — Mandi screens (sample prices per kg, my crop pinned, trend, best market after transport, "Sample data" label).
+- Phase 9 — polish, offline, accessibility, README, run the demo script twice.

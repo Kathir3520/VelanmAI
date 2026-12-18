@@ -1,4 +1,4 @@
-from . import refdata, profile, farm, schemes, speech, weather, alerts, demo, ask, photos
+from . import refdata, profile, farm, schemes, speech, weather, alerts, demo, ask, photos, claims
 
 ROUTERS = [refdata.router, profile.router, farm.router, schemes.router, speech.router, weather.router, alerts.router, demo.router, ask.router,
-           photos.router]
+           photos.router, claims.router]

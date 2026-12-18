@@ -19,12 +19,21 @@ def _sweep():
     lazy.sweep()
 
 
+def _claim_reminders():
+    try:
+        from . import claim
+        claim.reminders()
+    except Exception as e:
+        log.warning("claim reminders failed: %s", e)
+
+
 def start():
     if _sched.running:
         return
     _sched.add_job(_weather_job, "cron", hour=5, minute=0, id="weather_0500")
     _sched.add_job(_weather_job, "interval", hours=3, id="weather_3h")
     _sched.add_job(_sweep, "interval", minutes=1, id="sweep")
+    _sched.add_job(_claim_reminders, "interval", hours=1, id="claim_reminders")
     _sched.start()
 
 
