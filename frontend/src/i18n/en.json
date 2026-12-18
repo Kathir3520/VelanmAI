@@ -637,5 +637,15 @@
     "seeAll": "See all tasks",
     "hideAll": "Hide tasks",
     "whyLook": "look for: {{text}}"
+  },
+  "about": {
+    "title": "About this app",
+    "howTitle": "How it works",
+    "how": "Answers use a small AI model and speech models that run on this computer, with no paid services. Every number (dose, price, date) comes from the data files, never from the AI. If something is not in the data, the app says so and points you to the agriculture officer.",
+    "dataTitle": "Where the facts come from",
+    "data": "TNAU Agritech Portal, CIB&RC pesticide approvals, Tamil Nadu agriculture department pages and Open-Meteo weather. Rows not yet checked by an expert show a \"Not yet checked\" tag. Sample data is marked \"Sample data\".",
+    "photos": "Crop photos are real photos from Wikimedia Commons, shared under free licences (CC0, CC BY, CC BY-SA). Authors and licences are listed in the credits file.",
+    "creditsLink": "Photo credits",
+    "help": "Not sure? Call the Kisan helpline 1551 or ask your agriculture officer."
   }
 }

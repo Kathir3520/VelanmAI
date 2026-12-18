@@ -235,7 +235,8 @@ function CropSearch({ picked, onPick, ta }: { picked: Crop | null; onPick: (c: C
           {base.data.best.map((c: Crop) => (
             <button key={c.crop_id} onClick={() => onPick(c)} className="shrink-0 w-28 rounded-xl border border-line bg-white p-2 text-left">
               <CropPhoto src={c.photo} alt={c.name_en} size={92} />
-              <div className="text-[14px] font-medium mt-1.5 leading-snug">{ta ? c.name_ta : c.name_en}</div>
+              <div className="text-[14px] font-medium mt-1.5 leading-snug flex items-start gap-1.5">
+                <span aria-hidden className={`mt-[7px] shrink-0 w-2 h-2 rounded-full ${(c as any).colour === 'green' ? 'bg-primary' : 'bg-gold'}`} />{ta ? c.name_ta : c.name_en}</div>
             </button>))}
         </div>
       </>)}

@@ -5,11 +5,15 @@
 - [x] R2-0. Data packs: farm_data_real imported (old files in data/_old_samples/); Paddy Doctor photo matcher built (soil pack not provided)
 - [x] R2-1. My Farm starts empty ("Add crop" only); demo crop only via hidden demo panel (/demo/load-crop)
 - [x] R2-2. Add crop flow: search (rapidfuzz, Tamil/English/Tanglish, first letter), best-for-your-land row, place asked once, acres or cents, planted? → date / days ago / stage, sown vs transplanted
-- [ ] R2-3. Crop cards with real photos (Wikimedia Commons + CREDITS.md)
+- [x] R2-3. Crop cards with real photos (17 Wikimedia Commons photos, 19–58 KB each, credits in frontend/public/crops/CREDITS.md, About page)
 - [ ] R2-4. Crop detail page: today / missed / next 7 days / stage timeline / alerts
 - [ ] R2-5. Crop health follow-up reminders
 - [ ] R2-6. Professional UI pass + screenshots in docs/screenshots/round2/
 - [ ] R2-7. Tests, demo_check x2, README, NEEDS_FROM_YOU, commit (no push)
+
+## Round 2 — R2-3 crop photos (done)
+- 17 real crop photos from Wikimedia Commons (CC0 / CC BY / CC BY-SA / public domain only), found through the free Commons API, each checked by eye (growing plants, no seed piles or drawings), 400 px wide, all under 60 KB (total ~640 KB). Author, licence and link for each are in `frontend/public/crops/CREDITS.md`; a new About page says "Photo: Wikimedia Commons" and links to it. A plain leaf placeholder shows if a photo is missing.
+- Crop cards show the photo, Tamil + English names, acres, village, day + stage, progress and the next task with its day.
 
 ## Round 2 — R2-1/R2-2 My Farm empty + Add crop (done)
 - My Farm opens empty with one "Add crop" button. Add crop asks one thing per screen with a back button: crop (search with live suggestions; "nel", "ulundu", "நெ", "M" and typos like "groundnt" all work), place (only the first time), land (acres or cents, 100 cents = 1 acre), planted or not; then the planned sowing date, or when it was planted (date / days ago / pick the stage; transplanted dates add the nursery days).

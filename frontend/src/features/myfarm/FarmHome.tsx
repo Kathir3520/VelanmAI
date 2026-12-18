@@ -33,6 +33,7 @@ export function FarmHome() {
         </div>
       </>)}
       <SchemesCard />
+      <div className="text-center mt-6 mb-2"><button onClick={() => nav('/about')} className="min-h-11 px-3 text-[13px] text-muted underline underline-offset-2">{t('about.title')}</button></div>
     </div>
   )
 }

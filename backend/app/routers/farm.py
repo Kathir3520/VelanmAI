@@ -47,7 +47,7 @@ def crop_search(q: str = "", s: Session = Depends(get_session)):
     from ..engines import suitability
     best = suitability.alternatives(crops, None, soil, dsoil.get("dominant_texture") if dsoil else None, None, clock.today().month, n=4)
     by_id = {c["crop_id"]: c for c in crops}
-    return {"best": [{**crop_item(by_id[b["crop_id"]]), "colour": b["colour"]} for b in best if b["colour"] == "green"],
+    return {"best": [{**crop_item(by_id[b["crop_id"]]), "colour": b["colour"]} for b in best if b["colour"] in ("green", "yellow")],
             "all": [crop_item(c) for c in sorted(crops, key=lambda c: c["name_en"])],
             "soil_sample": bool(soil and soil.get("_sample"))}
 
