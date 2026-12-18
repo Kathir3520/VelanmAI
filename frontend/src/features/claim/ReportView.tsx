@@ -56,13 +56,13 @@ export function ReportView({ cid }: { cid: number }) {
         <SmallButton icon={<Download size={18} />} onClick={() => window.print()} className="flex-1">{t('claim.downloadPdf')}</SmallButton>
         <SmallButton icon={<Share2 size={18} />} onClick={share} className="flex-1">{t('claim.share')}</SmallButton>
       </div>
-      <div className="print-page bg-white rounded-2xl shadow-sm p-4 text-[15px] leading-snug">
-        <h1 className="text-xl font-bold text-center">பயிர் இழப்பு அறிக்கை<br /><span className="text-base font-semibold text-muted">Crop Loss Report</span></h1>
+      <div className="print-page bg-white rounded-xl  p-4 text-[15px] leading-snug">
+        <h1 className="text-[18px] font-semibold text-center">பயிர் இழப்பு அறிக்கை<br /><span className="text-[15px] font-semibold text-muted">Crop Loss Report</span></h1>
         <p className="text-center text-xs text-muted mt-1">அறிக்கை எண் / Report no. {r.id} · {dtt(r.made_at)}</p>
         <table className="w-full mt-3 border-collapse">
           <tbody>
             {rows.map(([ta, en, v]) => (
-              <tr key={en} className="border-b border-gray-200 align-top print:text-[12px]">
+              <tr key={en} className="border-b border-line align-top print:text-[12px]">
                 <td className="py-1.5 print:py-0.5 pr-2 w-[45%]"><span className="font-semibold">{ta}</span><span className="text-xs text-muted block print:inline print:ml-1">{en}</span></td>
                 <td className="py-1.5 print:py-0.5 break-words [overflow-wrap:anywhere]">{v || '—'}</td>
               </tr>
@@ -70,7 +70,7 @@ export function ReportView({ cid }: { cid: number }) {
           </tbody>
         </table>
         {r.story && <div className="mt-3"><div className="font-semibold">விவசாயி கூறியது <span className="text-xs text-muted">/ Farmer's words</span></div>
-          <p className="mt-1">“{r.story}”</p>{r.summary_en && <p className="text-sm text-muted mt-1">{r.summary_en}</p>}</div>}
+          <p className="mt-1">“{r.story}”</p>{r.summary_en && <p className="text-[13px] text-muted mt-1">{r.summary_en}</p>}</div>}
         <div className="grid grid-cols-2 print:grid-cols-4 gap-2 mt-3">
           {r.photos.map((p) => (
             <figure key={p.slot} className="break-inside-avoid">
@@ -80,7 +80,7 @@ export function ReportView({ cid }: { cid: number }) {
             </figure>
           ))}
         </div>
-        <div className="mt-3 p-2 rounded-lg bg-danger-light text-danger text-sm flex gap-2"><AlertTriangle size={18} className="shrink-0" />
+        <div className="mt-3 p-2 rounded-lg bg-danger-light text-danger text-[13px] flex gap-2"><AlertTriangle size={18} className="shrink-0" />
           <span>இது அதிகாரப்பூர்வ மதிப்பீடு அல்ல. அரசு கணக்கெடுப்பும் காப்பீட்டு ஆய்வாளரும் மட்டுமே இழப்பீட்டை முடிவு செய்வார்கள்.<br />This is not an official assessment. Only the government survey and the insurance surveyor decide payment.</span></div>
         {r.sample_rules && <div className="mt-2 no-print"><Badge tone="gold">{t('app.sample')}</Badge></div>}
       </div>

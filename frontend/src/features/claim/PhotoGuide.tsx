@@ -61,20 +61,20 @@ export function PhotoGuide({ cid }: { cid: number }) {
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto pb-4">
-      <h1 className="text-xl font-bold text-danger mt-2">{t('claim.photosTitle')}</h1>
+      <h1 className="text-[18px] font-semibold text-ink mt-2">{t('claim.photosTitle')}</h1>
       <p className="text-muted mb-3">{good} / 4</p>
       <div className="grid grid-cols-2 gap-3">
         {SLOTS.map((s, i) => {
           const sh = shots[s]
           return (
-            <Card key={s} className={`!p-3 flex flex-col gap-2 ${sh && !sh.ok ? 'border-2 border-danger' : sh?.ok ? 'border-2 border-ok' : ''}`}>
-              <div className="font-semibold text-base leading-tight">{i + 1}. {t(`claim.${LABEL[s]}`)}</div>
+            <Card key={s} className={`!p-3 flex flex-col gap-2 ${sh && !sh.ok ? 'border border-danger' : sh?.ok ? 'border border-ok' : ''}`}>
+              <div className="font-semibold text-[15px] leading-tight">{i + 1}. {t(`claim.${LABEL[s]}`)}</div>
               {sh?.url ? <img src={sh.url} alt="" className="w-full aspect-[4/3] object-cover rounded-xl" />
-                : <div className="w-full aspect-[4/3] rounded-xl bg-gray-100 flex items-center justify-center text-muted"><Camera size={34} /></div>}
+                : <div className="w-full aspect-[4/3] rounded-xl bg-surface2 flex items-center justify-center text-muted"><Camera size={34} /></div>}
               {sh && (sh.ok
-                ? <div className="text-sm text-ok flex items-center gap-1"><CheckCircle2 size={16} /> {t('claim.photoOk')}{sh.gps && <MapPin size={14} className="ml-1" />}</div>
-                : <div className="text-sm text-danger flex items-start gap-1"><AlertTriangle size={16} className="shrink-0 mt-0.5" /> {sh.retake ? (i18n.language === 'ta' ? sh.retake.ta : sh.retake.en) : t('claim.photoBad')}</div>)}
-              <label className={`min-h-12 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-pointer ${busy ? 'opacity-50 pointer-events-none' : ''} ${sh ? 'bg-white border-2 border-primary text-primary' : 'bg-primary text-white'}`}>
+                ? <div className="text-[13px] text-ok flex items-center gap-1"><CheckCircle2 size={16} /> {t('claim.photoOk')}{sh.gps && <MapPin size={14} className="ml-1" />}</div>
+                : <div className="text-[13px] text-danger flex items-start gap-1"><AlertTriangle size={16} className="shrink-0 mt-0.5" /> {sh.retake ? (i18n.language === 'ta' ? sh.retake.ta : sh.retake.en) : t('claim.photoBad')}</div>)}
+              <label className={`min-h-12 rounded-xl font-semibold flex items-center justify-center gap-2 cursor-pointer ${busy ? 'opacity-50 pointer-events-none' : ''} ${sh ? 'bg-white border border-primary text-primary' : 'bg-primary text-white'}`}>
                 {busy === s ? <Loader2 className="animate-spin" size={18} /> : <Camera size={18} />} {sh ? t('claim.retake') : t('claim.takePhoto')}
                 <input type="file" accept="image/*" capture="environment" className="hidden" aria-label={t(`claim.${LABEL[s]}`)} onChange={(e) => onFile(s, e.target)} />
               </label>
@@ -84,7 +84,7 @@ export function PhotoGuide({ cid }: { cid: number }) {
       </div>
       <div className="mt-4">
         <BigButton icon={<FileText />} disabled={!canReport || !!busy} onClick={() => nav(`/claim/${cid}/report`)} className="!bg-danger">{t('claim.makeReport')}</BigButton>
-        {!canReport && <p className="text-sm text-muted text-center mt-1">{t('claim.needTwo')}</p>}
+        {!canReport && <p className="text-[13px] text-muted text-center mt-1">{t('claim.needTwo')}</p>}
       </div>
     </div>
   )

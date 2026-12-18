@@ -27,13 +27,13 @@ export function InvestigateScreen() {
     <div className="fade-in">
       <button onClick={() => nav(-1)} className="min-h-12 flex items-center gap-1 text-primary font-semibold"><ArrowLeft size={20} /> {t('app.back')}</button>
       <Card tone={a.level}>
-        <div className="flex justify-between gap-2"><div className="text-lg">{a.text?.[lang]}</div>
+        <div className="flex justify-between gap-2"><div className="text-[16px]">{a.text?.[lang]}</div>
           <ListenButton text={a.text?.[lang]} urls={lang === 'ta' ? a.audio_ta : a.audio_en} /></div>
-        {d.next_date && <div className="mt-2 font-bold">{t('alert.nextDate', { date: new Date(d.next_date + 'T00:00').toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) })}</div>}
+        {d.next_date && <div className="mt-2 font-semibold">{t('alert.nextDate', { date: new Date(d.next_date + 'T00:00').toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) })}</div>}
       </Card>
       {why.length > 0 && (<><SectionTitle>{t('farm.investigate')}</SectionTitle>
         <Card><ul className="list-disc pl-5">{why.map((w) => <li key={w}>{w}</li>)}</ul>
-          {ruleTxt && <div className="mt-2 text-base text-muted">{t('alert.ruleTitle')}: {ruleTxt}</div>}</Card></>)}
+          {ruleTxt && <div className="mt-2 text-[15px] text-muted">{t('alert.ruleTitle')}: {ruleTxt}</div>}</Card></>)}
       {hrs.length > 0 && (<><SectionTitle>{t('alert.next48')}</SectionTitle>
         <Card>
           <div className="h-56"><ResponsiveContainer>
@@ -47,7 +47,7 @@ export function InvestigateScreen() {
               <Line yAxisId="w" dataKey="wind" name={t('weather.wind') + ' km/h'} stroke="#EF6C00" dot={false} />
             </ComposedChart>
           </ResponsiveContainer></div>
-          <div className="text-sm text-muted">🟦 {t('weather.rainChance')} % · 🟧 {t('weather.wind')} km/h</div>
+          <div className="text-[13px] text-muted">{t('weather.rainChance')} % · {t('weather.wind')} km/h</div>
         </Card></>)}
       {d.advice?.[lang] && (<><SectionTitle>{t('farm.whatToDo')}</SectionTitle><Card tone="green">{d.advice[lang]}</Card></>)}
       <div className="mt-3 flex gap-2 flex-wrap items-center"><UnverifiedBadge verified={d.verified} /><SourceLink url={d.source_url} /><SourceLink url="https://open-meteo.com" label="Open-Meteo" /></div>

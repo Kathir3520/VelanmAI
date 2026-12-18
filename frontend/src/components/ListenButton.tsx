@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { player, speak } from '../lib/audio'
 
-/** 🔊 Listen button: plays saved audio if available, otherwise generates it. */
+/** Listen button: plays saved audio if available, otherwise generates it. */
 export function ListenButton({ text, lang, urls, compact }: { text: string; lang?: string; urls?: (string | null | undefined)[]; compact?: boolean }) {
   const { t, i18n } = useTranslation()
   const [playing, setPlaying] = useState(false)
@@ -22,9 +22,9 @@ export function ListenButton({ text, lang, urls, compact }: { text: string; lang
   }
   return (
     <button onClick={click} aria-label={t('app.listen')}
-      className={`inline-flex flex-col items-center justify-center rounded-xl text-primary bg-primary-light ${compact ? 'min-w-12 min-h-12 px-2' : 'min-w-14 min-h-14 px-3'} active:scale-95`}>
+      className={`shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white text-ink2 min-h-11 ${compact ? 'px-2.5' : 'px-3'} active:bg-surface2 [&_svg]:size-[18px]`}>
       {playing ? <Square size={22} /> : <Volume2 size={22} />}
-      <span className="text-xs font-semibold">{playing ? t('app.stop') : t('app.listen')}</span>
+      <span className="text-[13px] font-medium">{playing ? t('app.stop') : t('app.listen')}</span>
     </button>
   )
 }

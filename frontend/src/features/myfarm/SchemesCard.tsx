@@ -20,13 +20,13 @@ function SchemeItem({ s }: { s: any }) {
     <Card>
       <div className="flex gap-2 justify-between items-start">
         <button className="text-left flex-1 min-h-12" onClick={() => setOpen(!open)}>
-          <div className="font-bold text-lg flex gap-1 items-start">{name}{open ? <ChevronUp className="shrink-0" /> : <ChevronDown className="shrink-0" />}</div>
+          <div className="font-semibold text-[16px] flex gap-1 items-start">{name}{open ? <ChevronUp className="shrink-0" /> : <ChevronDown className="shrink-0" />}</div>
           <div>{benefit}</div>
         </button>
         <ListenButton compact text={speech} />
       </div>
-      {s.reasons && s.eligible && (<div className="mt-2 text-ok font-semibold">✓ {t('schemes.whyQualify')}: {s.reasons.map((r: string) => t(`schemeReason.${r}`)).join(', ')}</div>)}
-      {open && (<div className="mt-2 flex flex-col gap-1 text-base">
+      {s.reasons && s.eligible && (<div className="mt-2 text-primary font-medium text-[14px]">{t('schemes.whyQualify')}: {s.reasons.map((r: string) => t(`schemeReason.${r}`)).join(', ')}</div>)}
+      {open && (<div className="mt-2 flex flex-col gap-1 text-[15px]">
         <div><b>{t('schemes.whoCanApply')}:</b> {ta ? s.who_ta : s.who_en}</div>
         <div><b>{t('schemes.documents')}:</b> {ta ? s.documents_ta : s.documents}</div>
         <div><b>{t('schemes.lastDate')}:</b> {lastDate}</div>
@@ -51,11 +51,11 @@ export function SchemesCard() {
       <SectionTitle>
         <span className="flex gap-2 items-center"><Landmark /> {t('schemes.title')}</span>
       </SectionTitle>
-      <div className="grid grid-cols-2 gap-2 mb-3">
-        {(['mine', 'all'] as const).map((k) => <button key={k} onClick={() => setTab(k)} className={`min-h-12 rounded-xl font-semibold border-2 ${tab === k ? 'bg-primary text-white border-primary' : 'bg-white border-gray-200'}`}>{t(k === 'all' ? 'schemes.all' : 'schemes.forYou')}</button>)}
+      <div className="grid grid-cols-2 gap-1 mb-3 rounded-lg border border-line bg-white p-1" role="tablist">
+        {(['mine', 'all'] as const).map((k) => <button key={k} onClick={() => setTab(k)} className={`min-h-10 rounded-md text-[14px] font-medium ${tab === k ? 'bg-primary-light text-primary' : 'text-muted'}`}>{t(k === 'all' ? 'schemes.all' : 'schemes.forYou')}</button>)}
       </div>
       {tab === 'all' && (<div className="flex gap-2 overflow-x-auto pb-2 mb-2">{CATS.map((c) => (
-        <button key={c} onClick={() => setCat(c)} className={`min-h-12 px-3 rounded-full border-2 whitespace-nowrap ${cat === c ? 'bg-primary-light border-primary text-primary font-semibold' : 'bg-white border-gray-200'}`}>{t(`schemes.cat_${c}`)}</button>))}</div>)}
+        <button key={c} onClick={() => setCat(c)} className={`min-h-11 px-3 rounded-lg border text-[14px] whitespace-nowrap ${cat === c ? 'bg-primary-light border-primary text-primary font-medium' : 'bg-white border-line'}`}>{t(`schemes.cat_${c}`)}</button>))}</div>)}
       {q.isLoading ? <Loading /> : q.isError ? <ErrorBox onRetry={() => q.refetch()} /> : (
         <div className="flex flex-col gap-3">
           {q.data.sample && <div><SampleBadge /></div>}
@@ -63,8 +63,8 @@ export function SchemesCard() {
           {tab === 'mine' && q.data.questions?.includes('owner') && (
             <Card tone="gold"><div className="font-semibold mb-2">{t('schemes.q_owner')}</div>
               <div className="grid grid-cols-2 gap-2">
-                <button onClick={() => setOwner(true)} className="min-h-12 rounded-xl bg-white border-2 border-primary font-semibold">{t('schemes.q_owner_yes')}</button>
-                <button onClick={() => setOwner(false)} className="min-h-12 rounded-xl bg-white border-2 border-primary font-semibold">{t('schemes.q_owner_no')}</button>
+                <button onClick={() => setOwner(true)} className="min-h-11 rounded-lg bg-white border border-line text-[15px] font-medium">{t('schemes.q_owner_yes')}</button>
+                <button onClick={() => setOwner(false)} className="min-h-11 rounded-lg bg-white border border-line text-[15px] font-medium">{t('schemes.q_owner_no')}</button>
               </div></Card>)}
           {q.data.schemes.filter((s: any) => tab === 'all' || s.eligible).map((s: any) => <SchemeItem key={s.scheme_id} s={s} />)}
         </div>)}

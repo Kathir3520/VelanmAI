@@ -24,7 +24,7 @@ export function PlanScreen() {
   return (
     <div className="pt-2 fade-in">
       <StepProgress n={step} total={2} />
-      <h1 className="text-2xl font-bold mb-3 text-primary">{t('farm2.planTitle')}</h1>
+      <h1 className="text-[20px] font-semibold mb-3 text-ink">{t('farm2.planTitle')}</h1>
       {q.isLoading ? <Loading /> : q.isError ? <ErrorBox onRetry={() => q.refetch()} /> :
         step === 1 ? <SuitabilityCard s={suit.data} /> : <ShoppingList data={shop.data} />}
       <div className="grid grid-cols-[auto_1fr] gap-3 mt-5">

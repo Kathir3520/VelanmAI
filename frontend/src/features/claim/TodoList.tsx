@@ -76,7 +76,7 @@ export function TodoList({ cid }: { cid: number }) {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto pb-6">
       <div className="flex items-center gap-2 mt-2">
-        <h1 className="text-xl font-bold text-danger flex-1">{t('claim.todo')}</h1>
+        <h1 className="text-[18px] font-semibold text-ink flex-1 leading-snug">{t('claim.todo')}</h1>
         <SmallButton icon={<FileText size={18} />} onClick={() => nav(`/claim/${cid}/report`)}>{t('claim.report')}</SmallButton>
       </div>
       {!d.verified && <div className="mt-1"><Badge tone="gold">{t('app.sample')}</Badge></div>}
@@ -84,18 +84,18 @@ export function TodoList({ cid }: { cid: number }) {
       {insuredPath && left != null && (
         <Card tone={left > 0 ? 'yellow' : 'red'} className="mt-3 flex items-center gap-3">
           <Clock className="shrink-0" size={30} />
-          <div className="text-lg font-bold">{left > 0 ? t('claim.hoursLeft', { h, m }) : t('claim.deadlinePassed')}</div>
+          <div className="text-[16px] font-semibold">{left > 0 ? t('claim.hoursLeft', { h, m }) : t('claim.deadlinePassed')}</div>
         </Card>
       )}
 
       {insuredPath && pmfby && (
-        <Card className="mt-3 border-2 border-danger">
-          <a href={`tel:${pmfby}`} className="w-full min-h-14 rounded-2xl bg-danger text-white text-xl font-bold flex items-center justify-center gap-3"><Phone /> {t('claim.call', { n: pmfby })}</a>
+        <Card className="mt-3 border border-danger">
+          <a href={`tel:${pmfby}`} className="w-full min-h-14 rounded-xl bg-danger text-white text-[18px] font-semibold flex items-center justify-center gap-3"><Phone /> {t('claim.call', { n: pmfby })}</a>
           <div className="mt-3 font-semibold">{t('claim.callScript')}</div>
-          <div className="mt-1 bg-gray-50 rounded-xl p-3 text-base flex gap-2 items-start"><span className="flex-1">{script}</span><ListenButton text={script} compact /></div>
+          <div className="mt-1 bg-surface2 rounded-xl p-3 text-[15px] flex gap-2 items-start"><span className="flex-1">{script}</span><ListenButton text={script} compact /></div>
           <label className="block mt-3 font-semibold">{t('claim.docket')}</label>
           <div className="flex gap-2 mt-1">
-            <input value={docket} onChange={(e) => setDocket(e.target.value)} maxLength={60} className="flex-1 min-h-12 rounded-xl border-2 border-gray-300 px-3 text-lg" />
+            <input value={docket} onChange={(e) => setDocket(e.target.value)} maxLength={60} className="flex-1 min-h-12 rounded-xl border border-line px-3 text-[16px]" />
             <SmallButton icon={<Save size={18} />} onClick={saveDocket} variant="primary">{t('app.save')}</SmallButton>
           </div>
         </Card>
@@ -105,21 +105,21 @@ export function TodoList({ cid }: { cid: number }) {
         {pending.map((x) => (
           <Card key={x.id} className={`!p-3 ${reply?.added.includes(x.key) ? 'ring-2 ring-gold' : ''}`}>
             <div className="flex items-start gap-2">
-              <button onClick={() => toggle(x)} aria-label={t('claim.markDone')} className="min-w-12 min-h-12 flex items-center justify-center text-primary"><Square size={28} /></button>
-              <div className="flex-1 text-lg leading-snug pt-2">{ta ? x.text_ta : x.text_en}</div>
+              <button onClick={() => toggle(x)} aria-label={t('claim.markDone')} className="min-w-12 min-h-12 flex items-center justify-center text-primary"><Square size={20} /></button>
+              <div className="flex-1 text-[16px] leading-snug pt-2">{ta ? x.text_ta : x.text_en}</div>
               <ListenButton text={ta ? x.text_ta : x.text_en} compact />
             </div>
             <div className="flex gap-2 mt-1 ml-14">
-              {(x.help_en || x.help_ta) && <button onClick={() => setOpenHelp(openHelp === x.id ? null : x.id)} className="text-primary font-semibold text-base flex items-center gap-1 min-h-11"><HelpCircle size={18} /> {t('claim.tip')}</button>}
-              <button onClick={() => helpRef.current?.scrollIntoView({ behavior: 'smooth' })} className="text-danger font-semibold text-base flex items-center gap-1 min-h-11"><HelpCircle size={18} /> {t('claim.needHelp')}</button>
+              {(x.help_en || x.help_ta) && <button onClick={() => setOpenHelp(openHelp === x.id ? null : x.id)} className="text-primary font-semibold text-[15px] flex items-center gap-1 min-h-11"><HelpCircle size={18} /> {t('claim.tip')}</button>}
+              <button onClick={() => helpRef.current?.scrollIntoView({ behavior: 'smooth' })} className="text-danger font-semibold text-[15px] flex items-center gap-1 min-h-11"><HelpCircle size={18} /> {t('claim.needHelp')}</button>
             </div>
-            {openHelp === x.id && <div className="ml-14 mt-1 text-base bg-primary-light rounded-xl p-2">{ta ? x.help_ta : x.help_en}</div>}
+            {openHelp === x.id && <div className="ml-14 mt-1 text-[15px] bg-primary-light rounded-xl p-2">{ta ? x.help_ta : x.help_en}</div>}
           </Card>
         ))}
       </div>
 
       {d.relief_note_ta && (
-        <Card tone="gold" className="mt-3 text-base">
+        <Card tone="gold" className="mt-3 text-[15px]">
           {ta ? d.relief_note_ta : d.relief_note_en}
           {d.relief_go_url ? <div className="mt-1"><SourceLink url={d.relief_go_url} /></div> : null}
         </Card>
@@ -128,16 +128,16 @@ export function TodoList({ cid }: { cid: number }) {
       <div ref={helpRef}>
         <SectionTitle>{t('claim.needHelp')}</SectionTitle>
         <Card>
-          <p className="text-base mb-2">{t('claim.helpPrompt')}</p>
+          <p className="text-[15px] mb-2">{t('claim.helpPrompt')}</p>
           <div className="flex items-end gap-2">
             <textarea value={help} onChange={(e) => setHelp(e.target.value)} rows={2} placeholder={t('claim.helpPlaceholder')} maxLength={2000}
-              className="flex-1 rounded-xl border-2 border-gray-300 px-3 py-2 text-lg focus:border-primary outline-none" />
+              className="flex-1 rounded-xl border border-line px-3 py-2 text-[16px] focus:border-primary outline-none" />
             {help.trim()
               ? <button onClick={() => askHelp(help)} disabled={helpBusy} aria-label={t('claim.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50">{helpBusy ? <Loader2 className="animate-spin" /> : <Send />}</button>
               : <MicButton onText={(tr) => askHelp(tr.text, true)} compact />}
           </div>
           {helpBusy && <div className="text-muted mt-2 flex items-center gap-2"><Loader2 className="animate-spin" size={16} /> {t('app.loading')}</div>}
-          {reply && <div className="mt-3 bg-primary-light rounded-xl p-3 text-lg flex gap-2 items-start"><span className="flex-1">{reply.text}</span><ListenButton text={reply.text} urls={reply.audio} compact /></div>}
+          {reply && <div className="mt-3 bg-primary-light rounded-xl p-3 text-[16px] flex gap-2 items-start"><span className="flex-1">{reply.text}</span><ListenButton text={reply.text} urls={reply.audio} compact /></div>}
         </Card>
       </div>
 
@@ -147,9 +147,9 @@ export function TodoList({ cid }: { cid: number }) {
           {done.map((x) => (
             <Card key={x.id} className="!p-3 opacity-70">
               <div className="flex items-start gap-2">
-                <button onClick={() => toggle(x)} aria-label={t('claim.markDone')} className="min-w-12 min-h-12 flex items-center justify-center text-ok"><CheckSquare size={28} /></button>
-                <div className="flex-1 pt-2"><div className="text-lg line-through">{ta ? x.text_ta : x.text_en}</div>
-                  {x.completed_at && <div className="text-sm text-muted">{t('claim.completedOn', { date: new Date(x.completed_at).toLocaleDateString('en-GB') })}</div>}</div>
+                <button onClick={() => toggle(x)} aria-label={t('claim.markDone')} className="min-w-12 min-h-12 flex items-center justify-center text-ok"><CheckSquare size={20} /></button>
+                <div className="flex-1 pt-2"><div className="text-[16px] line-through">{ta ? x.text_ta : x.text_en}</div>
+                  {x.completed_at && <div className="text-[13px] text-muted">{t('claim.completedOn', { date: new Date(x.completed_at).toLocaleDateString('en-GB') })}</div>}</div>
               </div>
             </Card>
           ))}
@@ -157,7 +157,7 @@ export function TodoList({ cid }: { cid: number }) {
       </>)}
 
       <div className="mt-4 flex flex-col gap-1">{d.sources.map((s) => <SourceLink key={s.url} url={s.url} label={s.label} />)}</div>
-      <p className="text-sm text-muted mt-3">{t('claim.disclaimer')}</p>
+      <p className="text-[13px] text-muted mt-3">{t('claim.disclaimer')}</p>
       <SmallButton className="mt-4 w-full" onClick={async () => nav(`/claim/${await newClaim(i18n.language)}/chat`)}>{t('claim.newClaim')}</SmallButton>
     </div>
   )

@@ -8,8 +8,13 @@
 - [x] R2-3. Crop cards with real photos (17 Wikimedia Commons photos, 19–58 KB each, credits in frontend/public/crops/CREDITS.md, About page)
 - [x] R2-4. Crop detail page: today (tick, Listen, why) / missed + catch-up / next 7 days by day / stage timeline / this crop's alerts; basic crops: timeline + facts + note
 - [x] R2-5. Crop health follow-ups: classifier after each answer (background, temp 0, strict JSON), followups table, card on My Farm after 2 demo days, reply into the same chat; demo_check steps 7–8
-- [ ] R2-6. Professional UI pass + screenshots in docs/screenshots/round2/
+- [x] R2-6. Professional UI pass (type scale, 1 px borders, lucide icons only, colour rules, compact Claim pill) + 36 screenshots in docs/screenshots/round2/
 - [ ] R2-7. Tests, demo_check x2, README, NEEDS_FROM_YOU, commit (no push)
+
+## Round 2 — R2-6 professional UI (done)
+- One type scale everywhere (body 15 px, Tamil line-height 1.55, secondary 13, card titles 16, page titles 20, stat numbers max 28), 1 px #E5E7EB borders, 12 px corners, no shadows or gradients, 44 px buttons. All emojis replaced by lucide icons (weather too); one icon line width (1.75), 20 px in cards, 22 px in the tab bar.
+- Colours: green only for main buttons, active tab, progress and selected states; amber for warnings (also falling prices); red only for the Claim pill and danger (titles that were red/green are now dark). Claim is a compact red "Claim / இழப்பீடு" pill in the top bar; the app name hides below 380 px so the bar never overlaps. Long alerts are cut to 3 lines and only the first 2 show ("Show N more"). "AI" appears only on the About page.
+- Screenshots: 9 screens × 390×844 and 360×800 × Tamil and English (36 JPEGs, made with the installed Chrome in headless mode). Tamil wraps everywhere checked.
 
 ## Round 2 — R2-5 crop health follow-ups (done)
 - After each Ask answer, Gemma (temperature 0, strict JSON) decides in the background whether the farmer reported a crop problem; price questions skip it. Real runs: "பழுப்பு புள்ளிகள்" / leaf folder / tomato yellowing → problem; price, PM-Kisan, sowing time → not a problem (1.3–2.4 s each, the answer is never slowed). Numbers are stripped from the model's short summary.

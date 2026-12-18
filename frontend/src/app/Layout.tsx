@@ -10,8 +10,8 @@ export function ClaimButton() {
   const { t } = useTranslation()
   const nav = useNavigate()
   return (
-    <button onClick={() => nav('/claim')} className="bg-danger text-white rounded-full px-4 min-h-12 flex items-center gap-2 font-bold shadow-md active:scale-95">
-      <Siren size={20} /> <span className="text-sm leading-tight">{t('claim.button')}</span>
+    <button onClick={() => nav('/claim')} aria-label={t('claim.button')} className="min-h-11 flex items-center">
+      <span className="bg-danger text-white rounded-full h-9 px-3 flex items-center gap-1.5 text-[13px] font-semibold"><Siren size={18} strokeWidth={1.75} />{t('claim.pill')}</span>
     </button>
   )
 }
@@ -24,9 +24,9 @@ function Logo() {
   const down = () => { timer.current = window.setTimeout(() => setDemoOpen(true), 1000) }
   const up = () => clearTimeout(timer.current)
   return (
-    <div onPointerDown={down} onPointerUp={up} onPointerLeave={up} onContextMenu={(e) => e.preventDefault()} className="flex items-center gap-2 select-none touch-none">
-      <img src="/favicon.svg" alt="" className="w-9 h-9" draggable={false} />
-      <span className="font-bold text-primary text-lg leading-tight">{t('app.name')}</span>
+    <div onPointerDown={down} onPointerUp={up} onPointerLeave={up} onContextMenu={(e) => e.preventDefault()} aria-label={t('app.name')} className="flex items-center gap-2 select-none touch-none min-w-0">
+      <img src="/favicon.svg" alt="" className="w-8 h-8" draggable={false} />
+      <span className="hidden min-[380px]:inline font-semibold text-ink text-[15px] leading-tight whitespace-nowrap">{t('app.name')}</span>
     </div>
   )
 }
@@ -36,8 +36,8 @@ export function LangToggle() {
   const setLanguage = useApp((s) => s.setLanguage)
   const toggle = () => { const l = i18n.language === 'ta' ? 'en' : 'ta'; i18n.changeLanguage(l); setLanguage(l) }
   return (
-    <button onClick={toggle} className="min-h-12 px-3 rounded-full border-2 border-primary text-primary font-semibold flex items-center gap-1 text-sm">
-      <Languages size={18} /> {t('app.languageButton')}
+    <button onClick={toggle} className="min-h-11 px-2 rounded-lg text-ink2 font-medium flex items-center gap-1 text-[13px]">
+      <Languages size={18} strokeWidth={1.75} /> {t('app.languageButton')}
     </button>
   )
 }
@@ -55,18 +55,18 @@ export function Layout() {
   const fullHeight = loc.pathname.startsWith('/ask') || loc.pathname.startsWith('/claim')
   return (
     <div className={`max-w-[480px] mx-auto flex flex-col bg-bg relative ${fullHeight ? 'h-[100dvh]' : 'min-h-full'}`}>
-      <header className="sticky top-0 z-20 bg-bg/95 backdrop-blur border-b border-gray-200 px-3 py-2 flex items-center justify-between gap-2 no-print">
+      <header className="sticky top-0 z-20 bg-bg border-b border-line px-3 py-1 flex items-center justify-between gap-2 no-print">
         <Logo />
-        <div className="flex items-center gap-2"><LangToggle /><ClaimButton /></div>
+        <div className="flex items-center gap-1"><LangToggle /><ClaimButton /></div>
       </header>
       <OfflineBanner />
       <ReadyBanner />
-      <main className={`flex-1 px-4 ${fullHeight ? 'pb-[84px] min-h-0 flex flex-col' : 'pb-28 pt-3'}`}><Outlet /></main>
+      <main className={`flex-1 px-4 ${fullHeight ? 'pb-[72px] min-h-0 flex flex-col' : 'pb-28 pt-3'}`}><Outlet /></main>
       <nav className="fixed bottom-0 left-0 right-0 z-20 no-print">
-        <div className="max-w-[480px] mx-auto bg-white border-t border-gray-200 grid grid-cols-4">
+        <div className="max-w-[480px] mx-auto bg-white border-t border-line grid grid-cols-4">
           {tabs.map(({ to, icon: Icon, key }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => `min-h-16 flex flex-col items-center justify-center gap-0.5 text-sm font-semibold ${isActive ? 'text-primary bg-primary-light' : 'text-muted'}`}>
-              <Icon size={24} /> <span className="leading-tight text-center">{t(key)}</span>
+            <NavLink key={to} to={to} className={({ isActive }) => `min-h-14 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[12px] ${isActive ? 'text-primary font-semibold' : 'text-muted font-medium'}`}>
+              <Icon size={22} strokeWidth={1.75} /> <span className="leading-tight text-center">{t(key)}</span>
             </NavLink>
           ))}
         </div>

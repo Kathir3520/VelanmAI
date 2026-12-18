@@ -58,3 +58,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .print-page { font-size: 12px; padding: 0 !important; }
   @page { size: A4; margin: 12mm; }
 }
+
+/* R2-6: one icon line width everywhere (lucide default is 2) */
+svg.lucide[stroke-width="2"] { stroke-width: 1.75; }

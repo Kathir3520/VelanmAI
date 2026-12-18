@@ -144,7 +144,7 @@ export function ReadyBanner() {
   if (ready) return null
   return (
     <div role="status" className="bg-gold-light text-ink text-[13px] px-4 py-2 flex gap-2 items-center">
-      <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-gold border-t-transparent animate-spin" aria-hidden /> {t('app.gettingReady')}
+      <span className="inline-block w-3.5 h-3.5 rounded-full border border-gold border-t-transparent animate-spin" aria-hidden /> {t('app.gettingReady')}
     </div>
   )
 }

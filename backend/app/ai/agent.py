@@ -602,7 +602,7 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
             with Session(engine) as ses:
                 ph = ses.get(Photo, image_id)
                 img_url = f"/api/uploads/{ph.path}" if ph else None
-        save_msg(chat_id, "user", text or ("📷" if image_id else ""), lang, extra={"image_id": image_id, "image_url": img_url, "spoke": spoke})
+        save_msg(chat_id, "user", text or "", lang, extra={"image_id": image_id, "image_url": img_url, "spoke": spoke})
     st["spoke"] = spoke if not confirm else st.get("spoke", False)
     speaker = Speaker(lang, chat_id)
     english_query = text

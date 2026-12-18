@@ -18,7 +18,7 @@ export function ShoppingList({ data }: { data: any }) {
   return (
     <Card>
       <div className="flex justify-between items-start">
-        <h2 className="text-xl font-bold flex items-center gap-2"><ShoppingBag className="text-primary" /> {t('farm.shopping')}</h2>
+        <h2 className="text-[18px] font-semibold flex items-center gap-2"><ShoppingBag className="text-primary" /> {t('farm.shopping')}</h2>
         <ListenButton text={speech} />
       </div>
       {data.sample && <SampleBadge />}
@@ -27,10 +27,10 @@ export function ShoppingList({ data }: { data: any }) {
         if (!items.length) return null
         return (
           <div key={g} className="mt-3">
-            <div className="text-base text-muted font-semibold">{t(g === 'seeds' ? 'farm.seeds' : g === 'fertiliser' ? 'farm.fertiliser' : 'farm.organic')}</div>
+            <div className="text-[15px] text-muted font-semibold">{t(g === 'seeds' ? 'farm.seeds' : g === 'fertiliser' ? 'farm.fertiliser' : 'farm.organic')}</div>
             {items.map((i: any) => (
               <div key={i.name_en} className="flex justify-between gap-2 py-2 border-b border-gray-100 last:border-0">
-                <span>{ta ? i.name_ta : i.name_en}</span><span className="font-bold text-primary text-right">{qtyText(i, ta, t)}</span>
+                <span>{ta ? i.name_ta : i.name_en}</span><span className="font-semibold text-primary text-right">{qtyText(i, ta, t)}</span>
               </div>
             ))}
           </div>

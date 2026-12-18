@@ -32,7 +32,8 @@
     "kcc": "Kisan Call Centre 1551",
     "perKg": "per kg",
     "perQuintal": "per quintal",
-    "gettingReady": "Getting ready… the first answer may take a little longer."
+    "gettingReady": "Getting ready… the first answer may take a little longer.",
+    "micError": "Microphone not available"
   },
   "nav": {
     "farm": "My Farm",
@@ -87,7 +88,8 @@
     "call": "Call {{n}}",
     "todoNow": "Do these now",
     "tip": "Tip",
-    "doneTitle": "Done"
+    "doneTitle": "Done",
+    "pill": "Claim"
   },
   "lang": {
     "title": "Which language?",
@@ -653,7 +655,8 @@
     "movedBy": {
       "rain": "Moved to {{date}} because rain is expected — fertiliser or spray would wash away.",
       "wind": "Moved to {{date}} because of strong wind — spray would drift."
-    }
+    },
+    "moreAlerts": "Show {{n}} more alerts"
   },
   "about": {
     "title": "About this app",

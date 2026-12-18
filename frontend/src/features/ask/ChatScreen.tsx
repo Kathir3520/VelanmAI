@@ -152,7 +152,7 @@ export function ChatScreen() {
   return (
     <div className="flex flex-col flex-1 min-h-0">
       <div className="flex items-center gap-2 py-2">
-        <h1 className="text-xl font-bold text-primary flex-1 truncate">{t('ask.title')}</h1>
+        <h1 className="text-[18px] font-semibold text-ink flex-1 leading-snug">{t('ask.title')}</h1>
         <button onClick={() => { setMuted(!muted); if (!muted) player.stop() }} aria-label={muted ? t('ask.unmute') : t('ask.mute')}
           className="min-w-12 min-h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center">{muted ? <VolumeX /> : <Volume2 />}</button>
         <button onClick={() => start()} aria-label={t('ask.newChat')} className="min-w-12 min-h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center">
@@ -162,10 +162,10 @@ export function ChatScreen() {
       <div className="flex-1 overflow-y-auto min-h-0 space-y-3 pb-3" aria-live="polite">
         {empty && (
           <div className="mt-4">
-            <div className="text-muted font-semibold mb-2">{t('ask.examples')}</div>
+            <div className="text-[13px] text-muted font-medium mb-2">{t('ask.examples')}</div>
             <div className="flex flex-col gap-2">
               {['ex1', 'ex2', 'ex3', 'ex4'].map((k) => (
-                <button key={k} onClick={() => send(t(`ask.${k}`))} className="text-left bg-white border-2 border-primary/20 rounded-2xl p-3 text-base active:scale-[0.99]">💬 {t(`ask.${k}`)}</button>
+                <button key={k} onClick={() => send(t(`ask.${k}`))} className="text-left bg-white border border-line rounded-xl p-3 text-[15px] active:scale-[0.99]">{t(`ask.${k}`)}</button>
               ))}
             </div>
           </div>
@@ -180,21 +180,21 @@ export function ChatScreen() {
       </div>
 
       {speaking && (
-        <button onClick={() => player.stop()} className="mb-2 self-center bg-ink text-white rounded-full px-4 min-h-11 flex items-center gap-2 text-sm">
+        <button onClick={() => player.stop()} className="mb-2 self-center bg-ink text-white rounded-full px-4 min-h-11 flex items-center gap-2 text-[13px]">
           <VolumeX size={18} /> {t('app.stop')}</button>
       )}
 
-      <div className="border-t border-gray-200 pt-2 pb-1 bg-bg">
+      <div className="border-t border-line pt-2 pb-1 bg-bg">
         <div className="flex items-end gap-2">
           <button onClick={() => fileRef.current?.click()} disabled={busy} aria-label={t('ask.photo')}
             className="min-w-12 min-h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center disabled:opacity-50"><Camera /></button>
           <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={1} placeholder={t('ask.placeholder')} maxLength={1000}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input) } }}
-            className="flex-1 min-h-12 max-h-28 resize-none rounded-xl border-2 border-gray-300 px-3 py-2.5 text-lg focus:border-primary outline-none" />
+            className="flex-1 min-h-12 max-h-28 resize-none rounded-xl border border-line px-3 py-2.5 text-[16px] focus:border-primary outline-none" />
           {input.trim()
             ? <button onClick={() => send(input)} disabled={busy} aria-label={t('ask.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50">
                 {busy ? <Loader2 className="animate-spin" /> : <Send />}</button>
-            : <MicButton onText={onVoice} compact />}
+            : <MicButton onText={onVoice} compact main />}
         </div>
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
       </div>
@@ -205,7 +205,7 @@ export function ChatScreen() {
 function UserBubble({ m }: { m: Msg }) {
   return (
     <div className="flex justify-end">
-      <div className="max-w-[85%] bg-primary text-white rounded-2xl rounded-br-sm px-4 py-2.5 text-lg break-words [overflow-wrap:anywhere]">
+      <div className="max-w-[85%] bg-primary-light text-ink border border-line rounded-xl rounded-br-sm px-3.5 py-2.5 text-[15px] break-words [overflow-wrap:anywhere]">
         {m.imageUrl && <img src={m.imageUrl} alt="" className="rounded-xl mb-1 max-h-48 object-cover" />}
         {m.text}
       </div>
@@ -227,9 +227,9 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
           {steps.map((s) => <span key={s} className="text-xs bg-primary-light text-primary rounded-full px-2 py-1 flex items-center gap-1"><Check size={12} /> {t(`ask.step_${s}`)}</span>)}
         </div>
       )}
-      <div className={`max-w-[92%] rounded-2xl rounded-bl-sm px-4 py-3 text-lg leading-relaxed break-words [overflow-wrap:anywhere] ${m.error ? 'bg-danger-light text-danger' : 'bg-white border border-gray-200'}`}>
+      <div className={`max-w-[92%] rounded-xl rounded-bl-sm px-4 py-3 text-[16px] leading-relaxed break-words [overflow-wrap:anywhere] ${m.error ? 'bg-danger-light text-danger' : 'bg-white border border-line'}`}>
         {m.text ? m.text : m.streaming ? (m.steps[m.steps.length - 1] === 'photo' ? <span className="text-muted">{t('ask.checkingPhoto')} <TypingDots /></span> : <TypingDots />) : null}
-        {m.error && <div className="mt-1 text-base flex items-center gap-1"><AlertTriangle size={16} /> {t('ask.notSure')}</div>}
+        {m.error && <div className="mt-1 text-[15px] flex items-center gap-1"><AlertTriangle size={16} /> {t('ask.notSure')}</div>}
         {!m.streaming && m.text && !m.error && (
           <div className="mt-2 flex items-center gap-2 flex-wrap">
             <ListenButton text={m.text} lang={m.lang || i18n.language} urls={m.audio} compact />
@@ -238,13 +238,13 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
       </div>
 
       {m.readback && (
-        <div className="w-full max-w-[92%] bg-gold-light border-2 border-gold rounded-2xl p-3">
-          <div className="font-bold mb-2">{t('ask.readBackTitle')}</div>
+        <div className="w-full max-w-[92%] bg-gold-light border border-gold rounded-xl p-3">
+          <div className="font-semibold mb-2">{t('ask.readBackTitle')}</div>
           {m.readback.answered
-            ? <Badge tone={m.readback.answered === 'yes' ? 'green' : 'gray'}>{m.readback.answered === 'yes' ? '✓ ' + t('ask.readBackOk') : '✎ ' + t('ask.readBackFix')}</Badge>
+            ? <Badge tone={m.readback.answered === 'yes' ? 'green' : 'gray'}>{m.readback.answered === 'yes' ? t('ask.readBackOk') : t('ask.readBackFix')}</Badge>
             : <div className="flex gap-2">
-                <button disabled={busy} onClick={() => onReadback(true)} className="flex-1 min-h-14 rounded-xl bg-primary text-white text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"><Check /> {t('ask.readBackOk')}</button>
-                <button disabled={busy} onClick={() => onReadback(false)} className="flex-1 min-h-14 rounded-xl bg-white border-2 border-primary text-primary text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"><Pencil size={20} /> {t('ask.readBackFix')}</button>
+                <button disabled={busy} onClick={() => onReadback(true)} className="flex-1 min-h-14 rounded-xl bg-primary text-white text-[16px] font-semibold flex items-center justify-center gap-2 disabled:opacity-50"><Check /> {t('ask.readBackOk')}</button>
+                <button disabled={busy} onClick={() => onReadback(false)} className="flex-1 min-h-14 rounded-xl bg-white border border-primary text-primary text-[16px] font-semibold flex items-center justify-center gap-2 disabled:opacity-50"><Pencil size={20} /> {t('ask.readBackFix')}</button>
               </div>}
         </div>
       )}
@@ -253,7 +253,7 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
 
       {m.matches && m.matches.photos?.length > 0 && (
         <div className="w-full max-w-[92%]">
-          <div className="text-sm text-muted mb-1 flex items-center gap-1"><ImageIcon size={16} /> {t('ask.matched')}</div>
+          <div className="text-[13px] text-muted mb-1 flex items-center gap-1"><ImageIcon size={16} /> {t('ask.matched')}</div>
           <div className="flex gap-2 overflow-x-auto">
             {m.matches.photos.map((p: any, i: number) => (
               <figure key={i} className="shrink-0 w-24"><img src={p.url} alt="" className="w-24 h-24 object-cover rounded-xl border" />
@@ -264,16 +264,16 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
       )}
 
       {isLast && !busy && m.doseOffer && (
-        <button onClick={() => onOption(m.doseOffer!.text)} className="min-h-12 px-4 rounded-full bg-primary text-white font-semibold text-base">💧 {t('ask.getDose')}</button>
+        <button onClick={() => onOption(m.doseOffer!.text)} className="min-h-12 px-4 rounded-full bg-primary text-white font-medium text-[15px]">{t('ask.getDose')}</button>
       )}
 
       {isLast && !busy && (m.question?.options?.length || m.question?.photo || m.photoRequest) ? (
         <div className="flex flex-wrap gap-2 max-w-full">
           {m.question?.options?.map((o) => (
-            <button key={o.value} onClick={() => onOption(o.value)} className="min-h-12 px-4 rounded-full bg-white border-2 border-primary text-primary font-semibold text-base active:scale-95">{o.label}</button>
+            <button key={o.value} onClick={() => onOption(o.value)} className="min-h-11 px-4 rounded-lg bg-white border border-line text-ink font-medium text-[15px]">{o.label}</button>
           ))}
           {(m.question?.photo || m.photoRequest) && (
-            <button onClick={onPhoto} className="min-h-12 px-4 rounded-full bg-primary text-white font-semibold text-base flex items-center gap-2"><Camera size={18} /> {t('ask.photoAsk')}</button>
+            <button onClick={onPhoto} className="min-h-12 px-4 rounded-full bg-primary text-white font-semibold text-[15px] flex items-center gap-2"><Camera size={18} /> {t('ask.photoAsk')}</button>
           )}
         </div>
       ) : null}

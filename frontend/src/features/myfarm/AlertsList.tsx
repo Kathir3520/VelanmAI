@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -38,13 +38,13 @@ export function AlertCard({ a }: { a: any }) {
       <div className="flex gap-2 items-start">
         <span className="shrink-0 mt-1">{ICONS[a.level]}</span>
         <div className="flex-1">
-          <div className="text-sm font-bold uppercase tracking-wide">{t(`alert.level_${a.level}`)}</div>
-          <div className="text-lg leading-snug">{text}</div>
+          <div className="text-[12px] font-semibold text-muted">{t(`alert.level_${a.level}`)}</div>
+          <div className="text-[15px] text-ink leading-snug mt-0.5 line-clamp-3">{text}</div>
         </div>
       </div>
       <div className="flex gap-2 mt-3 flex-wrap items-center" onClick={(e) => e.stopPropagation()}>
         <ListenButton compact text={text} urls={lang === "ta" ? a.audio_ta : a.audio_en} />
-        <SmallButton variant="primary" icon={<Check size={18} />} onClick={() => set('ok')}>{t('farm.ok')}</SmallButton>
+        <SmallButton icon={<Check size={18} />} onClick={() => set('ok')}>{t('farm.ok')}</SmallButton>
         {a.status !== 'later' && <SmallButton icon={<Clock size={18} />} onClick={() => set('later')}>{t('farm.later')}</SmallButton>}
         {!a.claim_id && <SmallButton variant="ghost" icon={<Mic size={18} />} onClick={() => nav(`/ask?alert=${a.id}`)}>{t('farm.askAbout')}</SmallButton>}
       </div>
@@ -55,13 +55,15 @@ export function AlertCard({ a }: { a: any }) {
 export function AlertsList() {
   const { t, i18n } = useTranslation()
   const q = useAlerts()
+  const [all, setAll] = useState(false)
   const alerts = q.data?.alerts || []
   useNotify(alerts, i18n.language, t('alert.notifTitle'))
   if (!alerts.length) return null
   return (
     <div>
       <SectionTitle>{t('farm.alerts')}</SectionTitle>
-      <div className="flex flex-col gap-3">{alerts.map((a: any) => <AlertCard key={a.id} a={a} />)}</div>
+      <div className="flex flex-col gap-3">{(all ? alerts : alerts.slice(0, 2)).map((a: any) => <AlertCard key={a.id} a={a} />)}</div>
+      {alerts.length > 2 && <SmallButton variant="ghost" className="mt-1" onClick={() => setAll(!all)}>{all ? t('farm3.hideAll') : t('farm3.moreAlerts', { n: alerts.length - 2 })}</SmallButton>}
     </div>
   )
 }
