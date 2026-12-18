@@ -1,4 +1,4 @@
-"""Runs the 6-step demo script against the RUNNING backend and prints PASS/FAIL per step.
+"""Runs the Round 2 demo script against the RUNNING backend and prints PASS/FAIL per step.
 
     .venv/bin/python -m backend.scripts.demo_check            # once
     .venv/bin/python -m backend.scripts.demo_check --times 2  # the Phase 9 check
@@ -45,24 +45,26 @@ def text_of(evs):
     return "".join(d.get("text", "") for e, d in evs if e == "token")
 
 
-def step1_new_farmer():
+def step1_existing_farmer():
+    """Empty My Farm → add paddy as an existing farmer (tillering stage) → missed + today; plus the new-farmer plan check."""
     c.post("/demo/reset").raise_for_status()
+    ok(c.get("/profile").json()["crops"] == [], "My Farm not empty after reset")
+    hits = c.get("/farm/crop-search", params={"q": "nel"}).json()["items"]
+    ok(hits and hits[0]["crop_id"] == "paddy", "search 'nel' did not suggest paddy")
     c.post("/profile", json={"language": "ta", "district": "Thanjavur", "village": "Orathanadu"}).raise_for_status()
-    opts = c.get("/farm/options").json()
-    paddy = next(x for x in opts["crops"] if x["crop_id"] == "paddy")
-    variety = paddy["varieties"][0]["variety"] if isinstance(paddy["varieties"][0], dict) else paddy["varieties"][0]
-    fid = c.post("/farm/crops", json={"crop_id": "paddy", "variety": variety, "acres": 2, "water_source": "canal"}).json()["id"]
-    suit = c.get(f"/farm/crops/{fid}/suitability").json()
-    shop = c.get(f"/farm/crops/{fid}/shopping").json()
-    c.post(f"/farm/crops/{fid}/start").raise_for_status()
+    fid = c.post("/farm/crops", json={"crop_id": "paddy", "acres": 2, "planted": True, "stage_id": "tillering"}).json()["id"]
     sch = c.get(f"/farm/crops/{fid}/schedule").json()
-    level = suit.get("colour")
-    items = shop.get("items") or shop.get("rows") or []
-    ok(level, "no suitability level")
-    ok(items, "empty shopping list")
+    ok(sch["day"] == 35 and any(x["current"] for x in sch["stages"]), "wrong day/stage for existing farmer")
+    ok(sch["missed"] and sch["today_tasks"], "no missed or no today tasks")
+    ok(all(m.get("catch") for m in sch["missed"]), "missed task without catch-up advice")
+    # new farmer path (plan before sowing): suitability + shopping list without pesticides
+    nid = c.post("/farm/crops", json={"crop_id": "paddy", "acres": 1, "planted": False}).json()["id"]
+    suit = c.get(f"/farm/crops/{nid}/suitability").json()
+    items = c.get(f"/farm/crops/{nid}/shopping").json().get("items") or []
+    ok(suit.get("colour") and items, "no suitability / shopping list for new farmer")
     ok(not any((i.get("type") or i.get("kind")) in ("insecticide", "fungicide", "pesticide") for i in items), "pesticide in shopping list")
-    ok(sch.get("tasks"), "no schedule tasks")
-    return fid, f"suitability={level}, {len(items)} shopping items, {len(sch['tasks'])} tasks"
+    c.delete(f"/farm/crops/{nid}").raise_for_status()
+    return fid, f"day {sch['day']} {sch['stage_ta']}, {len(sch['today_tasks'])} today, {len(sch['missed'])} missed; new-farmer card {suit['colour']}, {len(items)} items"
 
 
 def step2_rain(fid):
@@ -161,6 +163,44 @@ def step5_claim():
     return f"path={t['claim']['path']}, {len(t['tasks'])} tasks"
 
 
+LEAF_CHAT = {}
+
+
+def step7_leaf_spots():
+    """Ask about leaf spots (typed Tamil) → answer with source → a follow-up is saved in the background."""
+    cid = c.post("/ask/chats", json={"lang": "ta"}).json()["id"]
+    evs = ask_turn(f"/ask/chats/{cid}/messages", {"text": "நெல் இலையில் பழுப்பு புள்ளிகள் இருக்கு, என்ன செய்யணும்?"})
+    for _ in range(3):
+        qs = [d for e, d in evs if e == "question"]
+        if not qs:
+            break
+        o = qs[0]["options"]
+        evs = ask_turn(f"/ask/chats/{cid}/messages", {"text": str(o[0]["value"] if o and isinstance(o[0], dict) else (o[0] if o else "45"))})
+    ok([1 for e, d in evs if e == "sources" and d["sources"]], "leaf-spot answer has no source")
+    LEAF_CHAT["id"] = cid
+    for _ in range(30):  # classifier runs after the answer (~2 s)
+        time.sleep(1)
+        mine = [f for f in c.get("/demo/followups").json()["followups"] if f["chat_id"] == cid]
+        if mine:
+            break
+    ok(mine, "no follow-up saved for the leaf-spot question")
+    return f"answer: {text_of(evs)[:50]}…"
+
+
+def step8_followup():
+    """Skip 2 days → follow-up card due → reply 'worse' → same chat gets the original problem + photo request."""
+    ok(not [f for f in c.get("/followups/due").json()["followups"] if f["chat_id"] == LEAF_CHAT["id"]], "card shown too early")
+    for _ in range(2):
+        c.post("/demo/skip-day", json={"days": 1}).raise_for_status()
+    due = [f for f in c.get("/followups/due").json()["followups"] if f["chat_id"] == LEAF_CHAT["id"]]
+    ok(due, "no follow-up card after 2 skipped days")
+    r = c.post(f"/followups/{due[0]['id']}/reply", json={"outcome": "worse", "lang": "ta"}).json()
+    ok(r["status"] == "answered", "follow-up not marked answered")
+    msgs = c.get(f"/ask/chats/{LEAF_CHAT['id']}").json()["messages"]
+    ok(any(m["extra"].get("notice") for m in msgs) and msgs[-1]["extra"].get("photo_request"), "reply did not reach the same chat")
+    return f"card: {due[0]['problem_ta']} ({due[0]['crop_ta']}) → worse → photo + officer"
+
+
 def step6_mandi():
     d = c.get("/mandi").json()
     ok(d["sample"], "mandi not labelled sample")
@@ -173,9 +213,9 @@ def run_once(n):
     print(f"\n=== Demo run {n} ===")
     fails = 0
     fid = None
-    steps = [("1 My Farm new farmer", lambda: step1_new_farmer()), ("2 Rain + Day 21 alert", lambda: step2_rain(fid)),
+    steps = [("1 Empty farm + add paddy", lambda: step1_existing_farmer()), ("2 Rain alert + Listen", lambda: step2_rain(fid)),
              ("3 Voice dose question", step3_voice_dose), ("4 Leaf photo", step4_photo), ("5 Disaster claim", step5_claim),
-             ("6 Mandi", step6_mandi)]
+             ("6 Mandi", step6_mandi), ("7 Ask about leaf spots", step7_leaf_spots), ("8 Follow-up after 2 days", step8_followup)]
     for name, fn in steps:
         t = time.time()
         try:

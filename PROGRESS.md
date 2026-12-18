@@ -7,9 +7,14 @@
 - [x] R2-2. Add crop flow: search (rapidfuzz, Tamil/English/Tanglish, first letter), best-for-your-land row, place asked once, acres or cents, planted? → date / days ago / stage, sown vs transplanted
 - [x] R2-3. Crop cards with real photos (17 Wikimedia Commons photos, 19–58 KB each, credits in frontend/public/crops/CREDITS.md, About page)
 - [x] R2-4. Crop detail page: today (tick, Listen, why) / missed + catch-up / next 7 days by day / stage timeline / this crop's alerts; basic crops: timeline + facts + note
-- [ ] R2-5. Crop health follow-up reminders
+- [x] R2-5. Crop health follow-ups: classifier after each answer (background, temp 0, strict JSON), followups table, card on My Farm after 2 demo days, reply into the same chat; demo_check steps 7–8
 - [ ] R2-6. Professional UI pass + screenshots in docs/screenshots/round2/
 - [ ] R2-7. Tests, demo_check x2, README, NEEDS_FROM_YOU, commit (no push)
+
+## Round 2 — R2-5 crop health follow-ups (done)
+- After each Ask answer, Gemma (temperature 0, strict JSON) decides in the background whether the farmer reported a crop problem; price questions skip it. Real runs: "பழுப்பு புள்ளிகள்" / leaf folder / tomato yellowing → problem; price, PM-Kisan, sowing time → not a problem (1.3–2.4 s each, the answer is never slowed). Numbers are stripped from the model's short summary.
+- New `followups` table (same chat + crop not repeated within 2 days). Two demo days later a card at the top of My Farm asks "How is the crop now?" with Better / Same / Worse, Reply and Dismiss. Reply opens the same Ask chat with the original problem shown as a grey line; Worse/Same → send a photo + officer / KVK / 1551 (any dose still only through the dose engine), Better → keep checking. Ask still never reads My Farm data.
+- Tests: problem → follow-up; general → none; due after 2 skipped days → card; reply → answered; dismiss. demo_check now has 8 steps (new order) and passed.
 
 ## Round 2 — R2-4 crop detail page (done)
 - Tap a crop card → its page: header (photo, day, stage, days to harvest, Listen), this crop's alerts, Today (tick boxes saved on the server and still shown after ticking), Missed with catch-up advice or "Nothing missed", Next 7 days grouped by date, stage timeline bar (current stage highlighted, estimated stages marked), full schedule on demand.

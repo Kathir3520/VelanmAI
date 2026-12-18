@@ -74,6 +74,20 @@ class Message(SQLModel, table=True):
     created_at: NaiveDatetime = Field(default_factory=now)
 
 
+class Followup(SQLModel, table=True):
+    """Crop health follow-up: 2 days after an Ask about a crop problem, My Farm asks "how is the crop now?"."""
+    id: Optional[int] = Field(default=None, primary_key=True)
+    chat_id: int = Field(index=True)
+    crop: Optional[str] = None            # crop_id when known, else the farmer's word
+    problem_summary_ta: str = ""
+    problem_summary_en: str = ""
+    created_at: NaiveDatetime = Field(default_factory=now)   # demo clock (clock.now()) is passed in
+    due_at: NaiveDatetime = Field(default_factory=now)
+    status: str = "pending"               # pending / shown / answered / dismissed
+    last_reply: Optional[str] = None
+    outcome: Optional[str] = None         # better / same / worse / None
+
+
 class Photo(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     path: str

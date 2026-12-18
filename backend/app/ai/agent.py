@@ -860,6 +860,16 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     if diagnosis:
         extra_save["diagnosis"] = {k: diagnosis.get(k) for k in ("final", "matches", "seen", "candidates")}
     mid = asave(final_text, audio=speaker.files, sources=dedup, extra=extra_save)
+    # crop health follow-up (R2-5): background check, never slows the answer; uses only this chat's words
+    try:
+        from ..services import followups
+        asked = [m["content"] for m in history(chat_id, 8) if m["role"] == "user" and m["content"] and m["content"] != "📷"]
+        q_words = " / ".join(asked[-3:]) or (st["slots"].get("symptoms") or "")
+        if st["slots"].get("pest"):
+            q_words += f" (problem found: {st['slots']['pest']})"
+        followups.after_answer_async(chat_id, q_words, typ, st["slots"].get("crop"))
+    except Exception as e:
+        log.warning("follow-up check skipped: %s", e)
     # finished one question: keep crop (and place) for the next one
     st = {**st, "last_type": typ, "type": None, "questions": 0, "awaiting": None, "slots": {k: st["slots"].get(k) for k in ("crop", "place", "acres", "tank_l") if st["slots"].get(k)}}
     st.pop("diagnosis", None)

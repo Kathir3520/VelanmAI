@@ -90,12 +90,22 @@ def load_crop(body: DemoCropIn = DemoCropIn()):
     return {**_state(), "farm_crop_id": fid, "new_alerts": alert_svc.run_rules()}
 
 
+@router.get("/followups")
+def followups_all():
+    """Demo check only: every follow-up saved so far (due or not)."""
+    _guard()
+    from ..services import followups as fsvc
+    with Session(engine) as s:
+        rows = s.exec(select(T.Followup)).all()
+        return {"count": len(rows), "followups": [fsvc.view(f) for f in rows]}
+
+
 @router.post("/reset")
 def reset():
     _guard()
     with Session(engine) as s:
         for tbl in (T.TaskInstance, T.FarmCrop, T.Alert, T.Profile, T.Chat, T.Message, T.Photo, T.Diagnosis, T.Claim,
-                    T.ClaimMessage, T.ClaimTask, T.AppState):
+                    T.ClaimMessage, T.ClaimTask, T.Followup, T.AppState):
             s.exec(delete(tbl))
         s.commit()
     return _state()

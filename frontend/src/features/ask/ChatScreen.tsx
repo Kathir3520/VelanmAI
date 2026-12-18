@@ -17,7 +17,7 @@ interface Msg {
   steps: string[]; doses: Dose[]; question?: { options: Opt[]; photo: boolean; slot?: string }
   readback?: { summary: string; message_id: number; answered?: 'yes' | 'fix' }
   photoRequest?: boolean; matches?: { photos: any[]; final?: string; seen?: string }
-  imageUrl?: string; streaming?: boolean; error?: boolean; notSure?: boolean; doseOffer?: { pest: string; text: string }
+  imageUrl?: string; notice?: boolean; streaming?: boolean; error?: boolean; notSure?: boolean; doseOffer?: { pest: string; text: string }
 }
 
 const blank = (role: Msg['role'], text = ''): Msg => ({ role, text, audio: [], sources: [], steps: [], doses: [] })
@@ -28,7 +28,7 @@ function fromServer(m: any): Msg {
     ...blank(m.role, m.text), id: m.id, lang: m.lang, audio: m.audio || [], sources: m.sources || [],
     doses: x.dose_cards || [], question: x.question, imageUrl: x.image_url,
     readback: x.readback ? { summary: x.readback.summary, message_id: m.id, answered: x.readback_answer } : undefined,
-    photoRequest: !!x.photo_request, notSure: !!x.not_sure, doseOffer: x.dose_offer || undefined,
+    photoRequest: !!x.photo_request, notSure: !!x.not_sure, notice: !!x.notice, doseOffer: x.dose_offer || undefined,
     matches: x.diagnosis?.matches?.length ? { photos: x.diagnosis.matches, final: x.diagnosis.final, seen: x.diagnosis.seen } : undefined,
   }
 }
@@ -68,6 +68,11 @@ export function ChatScreen() {
     ;(async () => {
       try {
         if (alert) { await start(Number(alert)); setParams({}, { replace: true }); return }
+        const chat = Number(params.get('chat') || 0)  // a My Farm follow-up reopens the same chat
+        if (chat) {
+          const r = await api<{ id: number; messages: any[] }>(`/ask/chats/${chat}`)
+          setChatId(r.id); setMsgs(r.messages.map(fromServer)); sessionStorage.setItem('chatId', String(r.id)); setParams({}, { replace: true }); return
+        }
         const saved = Number(sessionStorage.getItem('chatId') || 0)
         if (saved && !photo) {
           try { const r = await api<{ id: number; messages: any[] }>(`/ask/chats/${saved}`); setChatId(r.id); setMsgs(r.messages.map(fromServer)); return } catch {}
@@ -165,7 +170,9 @@ export function ChatScreen() {
             </div>
           </div>
         )}
-        {msgs.map((m, i) => m.role === 'user'
+        {msgs.map((m, i) => m.notice
+          ? <div key={i} role="note" className="self-center max-w-[90%] text-center text-[13px] text-muted bg-surface2 border border-line rounded-lg px-3 py-2">{m.text}</div>
+          : m.role === 'user'
           ? <UserBubble key={i} m={m} />
           : <BotBubble key={i} m={m} isLast={m === last} busy={busy} onOption={(v) => send(v, { spoke: spokeRef.current })}
               onPhoto={() => fileRef.current?.click()} onReadback={(ok) => answerReadback(m, ok)} />)}

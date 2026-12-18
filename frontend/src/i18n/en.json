@@ -545,6 +545,19 @@
       "scheme": "{{name}}: {{benefit}}. Who: {{who}}. Documents: {{documents}}. Apply at: {{where}}.",
       "calDay": "day {{from}}-{{until}}: {{task}}",
       "pest": "{{name}}. Symptoms: {{symptoms}}. Spray only when: {{threshold}}. Non-chemical / bio options: {{ipm}}."
+    },
+    "followup": {
+      "notice": "{{days}} days ago you asked about {{problem}} on your {{crop}}.",
+      "said": {
+        "better": "Better now",
+        "same": "About the same",
+        "worse": "Worse now"
+      },
+      "reply": {
+        "better": "Good to hear. Keep checking the field every 2–3 days, and ask again if it comes back.",
+        "same": "Please send a clear photo of the affected leaves now so we can check again. If it is spreading, show the field to your agriculture officer or the nearest KVK.",
+        "worse": "Please send a clear photo of the affected leaves now. Because it is getting worse, also show the field to your agriculture officer or the nearest KVK soon (Kisan helpline 1551). Ask here before any spray — the dose must come from the approved list."
+      }
     }
   },
   "dose": {
@@ -651,5 +664,15 @@
     "photos": "Crop photos are real photos from Wikimedia Commons, shared under free licences (CC0, CC BY, CC BY-SA). Authors and licences are listed in the credits file.",
     "creditsLink": "Photo credits",
     "help": "Not sure? Call the Kisan helpline 1551 or ask your agriculture officer."
+  },
+  "followup": {
+    "title": "How is your crop?",
+    "line": "{{days}} days ago you asked about {{problem}} on your {{crop}}. How is the crop now?",
+    "better": "Better",
+    "same": "Same",
+    "worse": "Worse",
+    "reply": "Reply",
+    "dismiss": "Dismiss",
+    "pick": "Pick one, then press Reply"
   }
 }
