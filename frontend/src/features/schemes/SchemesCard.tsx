@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, ChevronUp, ExternalLink, Landmark } from 'lucide-react'
+import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
 import { api } from '../../lib/api'
-import { Card, ErrorBox, Loading, SectionTitle, SampleBadge, UnverifiedBadge } from '../../components/ui'
+import { Card, ErrorBox, Loading, PageTitle, SampleBadge, UnverifiedBadge } from '../../components/ui'
 import { ListenButton } from '../../components/ListenButton'
 
 const CATS = ['all', 'subsidy', 'insurance', 'loans', 'machinery', 'organic']
@@ -48,9 +48,7 @@ export function SchemesCard() {
   const q = tab === 'all' ? all : mine
   return (
     <div>
-      <SectionTitle>
-        <span className="flex gap-2 items-center"><Landmark /> {t('schemes.title')}</span>
-      </SectionTitle>
+      <PageTitle>{t('schemes.title')}</PageTitle>
       <div className="grid grid-cols-2 gap-1 mb-3 rounded-lg border border-line bg-white p-1" role="tablist">
         {(['mine', 'all'] as const).map((k) => <button key={k} onClick={() => setTab(k)} className={`min-h-10 rounded-md text-[14px] font-medium ${tab === k ? 'bg-primary-light text-primary' : 'text-muted'}`}>{t(k === 'all' ? 'schemes.all' : 'schemes.forYou')}</button>)}
       </div>

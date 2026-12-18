@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Sprout, MessageCircle, CloudSun, IndianRupee, Siren, Languages } from 'lucide-react'
+import { Sprout, MessageCircle, CloudSun, IndianRupee, Siren, Languages, Landmark } from 'lucide-react'
 import { useRef } from 'react'
 import { OfflineBanner, ReadyBanner } from '../components/ui'
 import { useApp } from '../lib/store'
@@ -47,6 +47,7 @@ const tabs = [
   { to: '/ask', icon: MessageCircle, key: 'nav.ask' },
   { to: '/weather', icon: CloudSun, key: 'nav.weather' },
   { to: '/mandi', icon: IndianRupee, key: 'nav.mandi' },
+  { to: '/schemes', icon: Landmark, key: 'nav.schemes' },
 ]
 
 export function Layout() {
@@ -63,7 +64,7 @@ export function Layout() {
       <ReadyBanner />
       <main className={`flex-1 px-4 ${fullHeight ? 'pb-[72px] min-h-0 flex flex-col' : 'pb-28 pt-3'}`}><Outlet /></main>
       <nav className="fixed bottom-0 left-0 right-0 z-20 no-print">
-        <div className="max-w-[480px] mx-auto bg-white border-t border-line grid grid-cols-4">
+        <div className="max-w-[480px] mx-auto bg-white border-t border-line grid grid-cols-5">
           {tabs.map(({ to, icon: Icon, key }) => (
             <NavLink key={to} to={to} className={({ isActive }) => `min-h-14 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[12px] ${isActive ? 'text-primary font-semibold' : 'text-muted font-medium'}`}>
               <Icon size={22} strokeWidth={1.75} /> <span className="leading-tight text-center">{t(key)}</span>

@@ -13,7 +13,7 @@ function unitOf(u: string, t: (k: string) => string) {
   return t(`bot.unit.${u}`)
 }
 
-export function doseSpeech(d: Dose, t: (k: string, o?: Record<string, unknown>) => string, lang: string) {
+export function doseSpeech(d: Dose, t: (k: string, o?: any) => string, lang: string) {
   const chem = lang === 'ta' ? d.chemical_ta || d.chemical : d.chemical
   const u = unitOf(d.unit, t)
   const wait = d.waiting_days ? t('bot.ask.waitLine', { n: d.waiting_days }) : t('bot.ask.waitUnknown')
@@ -36,7 +36,7 @@ export function DoseCard({ d }: { d: Dose }) {
           </div>
           <div className="text-[13px] text-muted mt-0.5">{d.formulation}{bio && ` · ${t('dose.bio')}`}</div>
         </div>
-        <ListenButton text={doseSpeech(d, t, i18n.language)} compact />
+        <ListenButton text={doseSpeech(d, t as any, i18n.language)} compact />
       </div>
       {d.sample && (
         <div className="mt-2 flex gap-2 items-start text-[13px] text-danger"><AlertTriangle size={16} className="shrink-0 mt-0.5" /> {t('farm2.notApprovedWarn')}</div>

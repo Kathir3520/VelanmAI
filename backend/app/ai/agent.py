@@ -317,6 +317,13 @@ def emit_text(text, speaker: Speaker | None):
             yield from speaker.ready()
 
 
+FOREIGN = re.compile(r"[^\u0000-\u024F\u0B80-\u0BFF\u2000-\u206F\u20B9\u00A0-\u00FF\s]")  # keep Latin, Tamil, punctuation, ₹
+
+
+def clean_script(sentence: str) -> str:
+    return re.sub(r"\s{2,}", " ", FOREIGN.sub("", sentence))
+
+
 SENT_END = re.compile(r"[.?!।](?=\s)|\n")  # a dot inside 21.6 is not an end
 
 
@@ -341,7 +348,7 @@ def guarded_stream(messages, allowed, speaker, fallback_text):
                 m = SENT_END.search(buf)
                 if not m:
                     break
-                sent, buf = buf[:m.end()].strip(), buf[m.end():]
+                sent, buf = clean_script(buf[:m.end()]).strip(), buf[m.end():]
                 if not sent:
                     continue
                 if not check(sent):
@@ -350,6 +357,7 @@ def guarded_stream(messages, allowed, speaker, fallback_text):
                 yield from emit_text(sent, speaker)
                 if m.group() == "\n":  # keep list lines on their own line
                     yield ("token", {"text": "\n"})
+        buf = clean_script(buf)
         if buf.strip():
             if not check(buf):
                 raise ValueError("blocked tail")
@@ -891,8 +899,14 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
     if extra.get("dose_offer"):
         yield ("dose_offer", extra["dose_offer"])
     if extra.get("photo_request"):
+        if not re.search(r"photo|புகைப்பட|போட்டோ|படம்", final_text or "", re.I):  # the photo request is never left to chance
+            ask = T("bot.ask.photoAsk", lang)
+            yield from emit_text(ask, speaker)
+            yield from speaker.ready(wait=True)
+            final_text = (final_text + " " + ask).strip()
         yield ("photo_request", {"reason": "problem"})
     yield ("sources", {"sources": dedup})
+    final_text = re.sub(r"\s+-\s(?=\S)", "\n- ", final_text or "").strip()  # keep list lines on their own lines when saved
     extra_save = {k: v for k, v in extra.items() if v}
     if diagnosis:
         extra_save["diagnosis"] = {k: diagnosis.get(k) for k in ("final", "matches", "seen", "candidates")}
@@ -904,7 +918,9 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
         q_words = " / ".join(asked[-3:]) or (st["slots"].get("symptoms") or "")
         if st["slots"].get("pest"):
             q_words += f" (problem found: {st['slots']['pest']})"
-        followups.after_answer_async(chat_id, q_words, typ, st["slots"].get("crop"))
+        # Gemma only checks messages that code already sees as a crop problem (keeps Gemma free for the next question)
+        if st.get("problem") or st["slots"].get("pest") or typ in ("disease", "dose"):
+            followups.after_answer_async(chat_id, q_words, typ, st["slots"].get("crop"))
     except Exception as e:
         log.warning("follow-up check skipped: %s", e)
     # finished one question: keep crop (and place) for the next one

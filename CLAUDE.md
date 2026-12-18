@@ -5,7 +5,7 @@ Before working, read `PROGRESS.md` (what is done + where we stopped) and `NEEDS_
 
 Quick facts for this machine/project:
 - Run: backend `.venv/bin/uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir backend`, frontend `npm --prefix frontend run dev` (port 5173, proxies `/api` → 8000). Both are in `.claude/launch.json`.
-- Tests: `.venv/bin/pytest -q backend/tests`; frontend types: `cd frontend && npx tsc --noEmit -p .`
+- Tests: `.venv/bin/pytest -q backend/tests`; frontend types: `cd frontend && npx tsc --noEmit -p tsconfig.app.json` (`-p .` checks nothing: tsconfig.json only has references)
 - Demo state reset: `POST /demo/reset` (don't delete `data/app.db` while the server runs).
 - torch is pinned to 2.8 (IndicConformer needs `torch.jit.load`). `HF_HUB_OFFLINE=1` is the default.
 

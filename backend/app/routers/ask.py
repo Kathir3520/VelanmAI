@@ -55,6 +55,49 @@ def new_chat(body: NewChat = NewChat()):
         return {"id": c.id, "messages": [msg_view(m) for m in msgs]}
 
 
+@router.get("/chats")
+def list_chats():
+    """Past chats, newest first (title = the farmer's first question unless renamed)."""
+    with Session(engine) as s:
+        chats = s.exec(select(Chat).where(Chat.deleted == False).order_by(Chat.id.desc()).limit(100)).all()  # noqa: E712
+        out = []
+        for c in chats:
+            ms = s.exec(select(Message).where(Message.chat_id == c.id).order_by(Message.id)).all()
+            users = [m for m in ms if m.role == "user" and (m.text or "").strip()]
+            if not users and not c.title:
+                continue  # empty new chat: not listed
+            title = c.title or users[0].text.strip()[:80]
+            last = ms[-1].created_at if ms else c.created_at
+            out.append({"id": c.id, "title": title, "updated_at": (c.updated_at or last), "count": len(ms)})
+        out.sort(key=lambda x: x["updated_at"], reverse=True)
+        return {"chats": out}
+
+
+class ChatPatch(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+
+
+@router.patch("/chats/{cid}")
+def rename_chat(cid: int, body: ChatPatch):
+    with Session(engine) as s:
+        c = s.get(Chat, cid)
+        if not c or c.deleted:
+            raise HTTPException(404, "chat not found")
+        c.title = body.title.strip(); s.add(c); s.commit()
+        return {"ok": True}
+
+
+@router.delete("/chats/{cid}")
+def delete_chat(cid: int):
+    """Hidden from the list (kept in the database, so follow-ups and claims never break)."""
+    with Session(engine) as s:
+        c = s.get(Chat, cid)
+        if not c:
+            raise HTTPException(404, "chat not found")
+        c.deleted = True; s.add(c); s.commit()
+        return {"ok": True}
+
+
 @router.get("/chats/{cid}")
 def get_chat(cid: int):
     with Session(engine) as s:

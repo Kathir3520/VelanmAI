@@ -60,6 +60,9 @@ class Chat(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     created_at: NaiveDatetime = Field(default_factory=now)
     state_json: str = "{}"  # slots remembered across the chat
+    title: Optional[str] = None      # Round 3: shown in the chat list (default = first question; farmer can rename)
+    updated_at: Optional[NaiveDatetime] = None
+    deleted: bool = False
 
 
 class Message(SQLModel, table=True):

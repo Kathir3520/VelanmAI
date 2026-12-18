@@ -75,7 +75,8 @@ def build_docs():
     for r in refdata.rows("crop_calendar"):
         by_stage.setdefault((r["crop_id"], r["method"], r.get("stage")), []).append(r)
     for (crop, method, stage), rows in by_stage.items():
-        en = f"{crop} ({method}) {stage} stage tasks: " + "; ".join(f"day {r['due_from_day']}-{r['due_until_day']}: {r['task_en']}" for r in rows)
+        cr = refdata.one("crops", crop_id=crop) or {}
+        en = f"{crop} ({method}; for {cr.get('variety', '')}, {cr.get('duration_days', '')} days — short duration, not samba) {stage} stage tasks, days after sowing: " + "; ".join(f"day {r['due_from_day']}-{r['due_until_day']}: {r['task_en']}" for r in rows)
         ta = "; ".join(T("bot.index.calDay", "ta", **{"from": r["due_from_day"]}, until=r["due_until_day"], task=r["task_ta"]) for r in rows)
         docs.append({"id": f"cal:{crop}:{method}:{stage}", "title": f"{crop} {stage}", "text_en": en, "text_ta": ta, "kind": "calendar",
                      "source_url": rows[0].get("source_url"), "crop": crop, "verified": all(r["_verified"] for r in rows), "sample": bool(rows[0]["_sample"])})

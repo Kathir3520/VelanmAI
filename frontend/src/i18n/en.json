@@ -43,7 +43,8 @@
     "farm": "My Farm",
     "ask": "Ask",
     "weather": "Weather",
-    "mandi": "Mandi"
+    "mandi": "Mandi",
+    "schemes": "Schemes"
   },
   "claim": {
     "button": "Disaster Claim",
@@ -665,14 +666,15 @@
     },
     "backToFarm": "My Farm",
     "deleteConfirm": "Delete this crop?",
-    "seeAll": "See all tasks",
+    "seeAll": "See all ({{n}})",
     "hideAll": "Hide tasks",
     "whyLook": "look for: {{text}}",
     "movedBy": {
       "rain": "Moved to {{date}} because rain is expected — fertiliser or spray would wash away.",
       "wind": "Moved to {{date}} because of strong wind — spray would drift."
     },
-    "moreAlerts": "Show {{n}} more alerts"
+    "moreAlerts": "Show {{n}} more alerts",
+    "details": "Details"
   },
   "about": {
     "title": "About this app",
@@ -698,5 +700,17 @@
     "title": "Settings",
     "webSpeech": "Better voice (uses Chrome's online speech, needs internet)",
     "webSpeechNote": "Free, but not open source and your voice goes to Google. Off by default: the app's own speech model on this computer is used."
+  },
+  "chats": {
+    "title": "Your chats",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "empty": "No chats yet.",
+    "rename": "Rename",
+    "delete": "Delete",
+    "save": "Save",
+    "more": "More",
+    "deleteSure": "Delete this chat? It cannot be brought back.",
+    "open": "Past chats"
   }
 }

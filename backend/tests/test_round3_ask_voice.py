@@ -94,3 +94,18 @@ def test_glossary_leaves_english_alone():
     from backend.app.ai import glossary
     assert glossary.correct("My paddy leaves are turning yellow")[0] == "My paddy leaves are turning yellow"
     assert glossary.correct("நெல்லு இலை")[0].startswith("நெல்")
+
+
+def test_chat_history_list_rename_delete(client_empty_llm):
+    c = client_empty_llm
+    cid = c.post("/ask/chats", json={}).json()["id"]
+    empty = c.post("/ask/chats", json={}).json()["id"]
+    c.post(f"/ask/chats/{cid}/messages", json={"text": "What is PMFBY?"})
+    chats = c.get("/ask/chats").json()["chats"]
+    row = next(x for x in chats if x["id"] == cid)
+    assert row["title"] == "What is PMFBY?" and all(x["id"] != empty for x in chats)   # title = first question; empty chats hidden
+    assert c.patch(f"/ask/chats/{cid}", json={"title": "Insurance"}).json()["ok"]
+    assert next(x for x in c.get("/ask/chats").json()["chats"] if x["id"] == cid)["title"] == "Insurance"
+    c.delete(f"/ask/chats/{cid}")
+    assert all(x["id"] != cid for x in c.get("/ask/chats").json()["chats"])
+    assert c.get(f"/ask/chats/{cid}").status_code == 200   # kept in the database (follow-ups still open it)

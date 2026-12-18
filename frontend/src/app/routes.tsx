@@ -7,6 +7,7 @@ import { WeatherScreen } from '../features/weather/WeatherScreen'
 import { MandiScreen } from '../features/mandi/MandiScreen'
 import { ClaimScreen } from '../features/claim/ClaimScreen'
 import { AboutScreen } from '../features/about/AboutScreen'
+import { SchemesScreen } from '../features/schemes/SchemesScreen'
 import { useApp } from '../lib/store'
 
 function Home() {
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       { path: '/ask', element: <ChatScreen /> },
       { path: '/weather', element: <WeatherScreen /> },
       { path: '/mandi', element: <MandiScreen /> },
+      { path: '/schemes', element: <SchemesScreen /> },
       { path: '/claim/*', element: <ClaimScreen /> },
       { path: '/about', element: <AboutScreen /> },
     ],

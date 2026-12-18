@@ -33,6 +33,81 @@ EXPAND = [
 WEATHER_RX = re.compile(r"மழை|வானிலை|காற்று|வெயில்|rain|weather|wind|forecast", re.I)
 
 
+SEASON_MONTHS = [(r"ராபி|rabi|பின்பருவ", [10, 11, 12, 1]), (r"காரீப்|kharif|khariff", [6, 7, 8, 9]), (r"சம்பா|samba", [8, 9]),
+                 (r"குறுவை|kuruvai", [6, 7]), (r"தாளடி|thaladi", [9, 10]), (r"நவரை|navarai", [12, 1])]
+BEST_RX = re.compile(r"best crop|which crop|what crop|crop to (grow|sow|plant)|எந்த ?ப?் ?பயிர்|என்ன பயிர்|எந்தப் பயிர்|பயிர் நல்லது|எது நல்ல", re.I)
+MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def place_in_text(text):
+    """A village / market / district named in the question (Tamil case endings such as "-il" after the name are allowed)."""
+    tn = interpreter.ta_norm
+    words = re.findall(r"[\w\u0B80-\u0BFF]+", text)
+    rows = [(r["village"], r.get("village_ta"), r["district"]) for r in refdata.rows("soil_village")] + \
+           [(r["market"], r.get("market_ta"), r["district"]) for r in refdata.rows("markets")]
+    for w in words:
+        for en, ta, district in rows:
+            if w.lower() == en.lower() or w.lower() == district.lower() or (ta and len(tn(ta)) >= 4 and tn(w).startswith(tn(ta))):
+                return {"name": en, "district": district}
+    return None
+
+
+def best_crop_facts(text):
+    """'Which crop is best for <season> in <place>?' → the app's own suitability engine (same as My Farm), not Gemma's guess."""
+    if not BEST_RX.search(text):
+        return None
+    from datetime import date
+    from ..engines import suitability
+    place = place_in_text(text)
+    months = next((m for rx, m in SEASON_MONTHS if re.search(rx, text, re.I)), [date.today().month])
+    soil = None
+    if place:
+        vs = [r for r in refdata.rows("soil_village") if r["district"] == place["district"]]
+        soil = vs[0] if vs else None
+    crops = list(refdata.rows("crops"))
+    soil_fit = {}
+    try:  # soil colour from the app's suitability check (same as My Farm); the season comes from crops.csv sowing months
+        for x in suitability.alternatives(crops, None, soil, None, None, months[0], n=40):
+            soil_fit[x["crop_id"]] = x["colour"]
+    except Exception as e:
+        log.warning("suitability: %s", e)
+    found, seen = [], set()
+    for c in crops:
+        if c["crop_id"] in seen:
+            continue
+        sm = sowing_months(c.get("sowing_months") or "")
+        hit = [MONTHS_EN[m - 1] for m in months if m in sm]
+        if hit:
+            seen.add(c["crop_id"])
+            found.append({"crop": c["name_en"], "crop_ta": c["name_ta"], "sowing_in_tamil_nadu": "; ".join(c["sowing_months"]) if isinstance(c.get("sowing_months"), list) else c.get("sowing_months"),
+                          "soil_fit": soil_fit.get(c["crop_id"], "not checked"), "support": c.get("support_level")})
+    found.sort(key=lambda f: (f["support"] != "full", "rice fallow" not in (f["sowing_in_tamil_nadu"] or ""), f["soil_fit"] != "green"))
+    return {"question_months": [MONTHS_EN[m - 1] for m in months], "place": place, "soil_used": (soil or {}).get("village"),
+            "soil_is_sample": bool(soil and soil.get("_sample")),
+            "crops_sown_in_these_months": found[:10],
+            "note": "Season from crops.csv sowing months; soil fit from the app's suitability check on village soil (not your field's soil). Paddy is the main crop the app fully supports."}
+
+
+def sowing_months(txt) -> set:
+    """'Sep-Nov;Dec-Jan;Jan (rice fallow)' (or the same as a list) → {9,10,11,12,1}."""
+    out = set()
+    txt = ";".join(txt) if isinstance(txt, list) else txt
+    idx = {m.lower(): i + 1 for i, m in enumerate(MONTHS_EN)}
+    for part in txt.split(";"):
+        ms = [idx[m.lower()] for m in re.findall(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", part, re.I)]
+        if len(ms) >= 2 and "-" in part:
+            a_, b_ = ms[0], ms[-1]
+            m = a_
+            while True:
+                out.add(m)
+                if m == b_:
+                    break
+                m = m % 12 + 1
+        else:
+            out |= set(ms)
+    return out
+
+
 def build_query(text: str, standard: str, prev_user: str | None) -> tuple[str, str | None, str | None]:
     q = [standard]
     crop, pest = interpreter.match_crop(standard), interpreter.match_pest(standard)
@@ -149,10 +224,20 @@ def prepare(st, lang, text, standard, hist, problem):
             sources = wf[1][:1] + sources
     if st.get("alert"):
         extra_facts["alert_shown_to_farmer"] = st["alert"]
+    try:
+        bc = best_crop_facts(standard)
+        if bc:
+            extra_facts["best_crops_check"] = bc
+    except Exception as e:
+        log.warning("best crop facts: %s", e)
     if extra_facts:
         facts += "\n\n[data] " + json.dumps(extra_facts, ensure_ascii=False, default=str)[:2500]
     user = (f"FACTS:\n{facts or '(nothing found in the data for this question)'}\n\n"
             f"Farmer's message: {text}" + (f"\n(Standard words: {standard})" if standard != text else "")
             + ("\n(This message came from speech recognition and may contain speech errors – interpret the farmer's meaning.)" if st.get("spoke") else ""))
-    msgs = [{"role": "system", "content": system_prompt(lang, problem, False)}, *chat_history(hist, text), {"role": "user", "content": user}]
+    sysmsg = system_prompt(lang, problem, False)
+    if extra_facts.get("best_crops_check"):
+        sysmsg += ("\nFor 'which crop' questions use best_crops_check: recommend the crops in the order given there (the first ones fit best), "
+                   "name the first two or three with their sowing months, and say that village soil is not the farmer's own field soil.")
+    msgs = [{"role": "system", "content": sysmsg}, *chat_history(hist, text), {"role": "user", "content": user}]
     return hits, crop, pest, msgs, sources, facts

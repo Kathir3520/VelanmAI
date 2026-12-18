@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { Camera, Send, Plus, Volume2, VolumeX, Check, Pencil, Loader2, AlertTriangle, ImageIcon } from 'lucide-react'
+import { Camera, Send, Menu, Plus, Volume2, VolumeX, Check, Pencil, Loader2, AlertTriangle, ImageIcon } from 'lucide-react'
 import { api, audioUrl, postSSE, API } from '../../lib/api'
 import { player } from '../../lib/audio'
 import { useApp } from '../../lib/store'
 import { MicButton, type Transcript } from '../../components/MicButton'
+import { ChatDrawer } from './ChatDrawer'
 import { ListenButton } from '../../components/ListenButton'
 import { DoseCard, type Dose } from '../../components/DoseCard'
 import { SourceLink, UnverifiedBadge, Badge } from '../../components/ui'
@@ -43,6 +44,7 @@ export function ChatScreen() {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [speaking, setSpeaking] = useState(false)
+  const [drawer, setDrawer] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -61,6 +63,12 @@ export function ChatScreen() {
     setMsgs(r.messages.map(fromServer))
     sessionStorage.setItem('chatId', String(r.id))
     return r.id
+  }
+
+  const openChat = async (id: number) => {
+    abortRef.current?.abort(); player.stop()
+    const r = await api<{ id: number; messages: any[] }>(`/ask/chats/${id}`)
+    setChatId(r.id); setMsgs(r.messages.map(fromServer)); sessionStorage.setItem('chatId', String(r.id)); setInput('')
   }
 
   // open: alert preload (?alert=), photo prompt (?photo=1), or continue the last chat
@@ -163,7 +171,9 @@ export function ChatScreen() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
+      <ChatDrawer open={drawer} currentId={chatId} onClose={() => setDrawer(false)} onOpen={(id) => openChat(id)} onNew={() => start()} />
       <div className="flex items-center gap-2 py-2">
+        <button onClick={() => setDrawer(true)} aria-label={t('chats.open')} className="min-w-12 min-h-12 -ml-1 rounded-xl text-ink2 flex items-center justify-center"><Menu size={24} strokeWidth={1.75} /></button>
         <h1 className="text-[18px] font-semibold text-ink flex-1 leading-snug">{t('ask.title')}</h1>
         <button onClick={() => { setMuted(!muted); if (!muted) player.stop() }} aria-label={muted ? t('ask.unmute') : t('ask.mute')}
           className="min-w-12 min-h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center">{muted ? <VolumeX /> : <Volume2 />}</button>
@@ -240,7 +250,7 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
           {steps.map((s) => <span key={s} className="text-xs bg-primary-light text-primary rounded-full px-2 py-1 flex items-center gap-1"><Check size={12} /> {t(`ask.step_${s}`)}</span>)}
         </div>
       )}
-      <div className={`max-w-[92%] rounded-xl rounded-bl-sm px-4 py-3 text-[16px] leading-relaxed break-words [overflow-wrap:anywhere] ${m.error ? 'bg-danger-light text-danger' : 'bg-white border border-line'}`}>
+      <div className={`max-w-[92%] rounded-xl rounded-bl-sm px-4 py-3 text-[16px] leading-relaxed break-words whitespace-pre-line [overflow-wrap:anywhere] ${m.error ? 'bg-danger-light text-danger' : 'bg-white border border-line'}`}>
         {m.text ? m.text : m.streaming ? (m.steps[m.steps.length - 1] === 'photo' ? <span className="text-muted">{t('ask.checkingPhoto')} <TypingDots /></span> : <TypingDots />) : null}
         {m.error && <div className="mt-1 text-[15px] flex items-center gap-1"><AlertTriangle size={16} /> {t('ask.notSure')}</div>}
         {!m.streaming && m.text && !m.error && (
@@ -292,11 +302,12 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
       ) : null}
 
       {m.sources.length > 0 && !m.streaming && (
-        <div className="flex flex-col gap-1 max-w-[92%]">
-          {m.sources.map((s, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-2"><SourceLink url={s.url} label={s.title} />
-              {s.sample ? <Badge tone="gold">{t('app.sample')}</Badge> : <UnverifiedBadge verified={s.verified} />}</div>
+        <div className="max-w-[92%] text-[12px] text-muted flex flex-wrap items-center gap-x-1 gap-y-0.5 px-1">
+          <span>{t('app.source')}:</span>
+          {m.sources.slice(0, 3).map((s, i) => (
+            <span key={i}>{i > 0 && '· '}<a href={s.url} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-2">{s.title || (s.url ? new URL(s.url, location.href).hostname : '')}</a></span>
           ))}
+          {m.sources.some((s) => s.sample) ? <Badge tone="gold">{t('app.sample')}</Badge> : m.sources.some((s) => !s.verified) && <UnverifiedBadge verified={false} />}
         </div>
       )}
     </div>

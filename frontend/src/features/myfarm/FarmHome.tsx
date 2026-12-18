@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { Plus, ChevronRight, MapPin } from 'lucide-react'
 import { BigButton, Card, ErrorBox, Loading, SectionTitle, Badge } from '../../components/ui'
 import { useProfile } from './hooks'
-import { SchemesCard } from './SchemesCard'
 import { AlertsList } from './AlertsList'
 import { FollowupCards } from './FollowupCards'
 import { CropPhoto } from './CropPhoto'
@@ -32,7 +31,6 @@ export function FarmHome() {
           <BigButton variant="secondary" icon={<Plus />} onClick={() => nav('/farm/add')}>{t('farm3.addCrop')}</BigButton>
         </div>
       </>)}
-      <SchemesCard />
       <div className="text-center mt-6 mb-2"><button onClick={() => nav('/about')} className="min-h-11 px-3 text-[13px] text-muted underline underline-offset-2">{t('about.title')}</button></div>
     </div>
   )
