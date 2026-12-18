@@ -712,5 +712,20 @@
     "more": "More",
     "deleteSure": "Delete this chat? It cannot be brought back.",
     "open": "Past chats"
+  },
+  "plan": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "days": "Days",
+    "noWork": "No work today. Check the field for pests.",
+    "missed": "Missed: {{text}}",
+    "dayOf": "Day {{n}} of {{total}}"
+  },
+  "place": {
+    "searchPh": "Search district or village",
+    "block": "Block",
+    "district": "District",
+    "village": "Village",
+    "noMatch": "No place found. Try another spelling."
   }
 }

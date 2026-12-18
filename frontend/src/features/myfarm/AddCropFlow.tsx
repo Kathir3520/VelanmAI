@@ -8,6 +8,7 @@ import { BigButton, ChoiceGrid, ErrorBox, Loading, PageTitle, StepProgress, Badg
 import { MicButton } from '../../components/MicButton'
 import { useOptions, useProfile, useRefreshFarm } from './hooks'
 import { CropPhoto } from './CropPhoto'
+import { PlacePicker, type Place } from './PlacePicker'
 
 type Crop = { crop_id: string; name_en: string; name_ta: string; variety: string; support_level: 'full' | 'basic'; photo?: string | null; nursery_days: number }
 type Step = 'crop' | 'where' | 'land' | 'planted' | 'sow' | 'when'
@@ -19,7 +20,7 @@ function useDebounced<T>(v: T, ms = 150) {
   return d
 }
 
-/** Add crop: one question per screen, back button on each. Farm place is asked only the first time. */
+/** Add crop: one question per screen, back button on each. Crop → place (District → Block → Village, pre-filled) → acres → sown? → date. */
 export function AddCropFlow() {
   const { t, i18n } = useTranslation()
   const ta = i18n.language === 'ta'
@@ -27,12 +28,16 @@ export function AddCropFlow() {
   const refresh = useRefreshFarm()
   const prof = useProfile()
   const opts = useOptions()
-  const hasPlace = !!prof.data?.profile?.village
 
   const [step, setStep] = useState<Step>('crop')
   const [crop, setCrop] = useState<Crop | null>(null)
-  const [district, setDistrict] = useState<string | null>(null)
-  const [village, setVillage] = useState<string | null>(null)
+  const [place, setPlace] = useState<Place>({ district: null, block: null, village: null })
+  const saved = prof.data?.profile
+  useEffect(() => {  // pre-fill the saved farm place (asked again so it can be changed)
+    if (!saved?.village || !opts.data) return
+    const v = opts.data.districts.find((d: any) => d.district === saved.district)?.villages.find((x: any) => x.village === saved.village)
+    setPlace((p) => p.village ? p : { district: saved.district, block: v?.block || null, village: saved.village })
+  }, [saved?.district, saved?.village, opts.data])
   const [amount, setAmount] = useState('1')
   const [unit, setUnit] = useState<'acres' | 'cents'>('acres')
   const [planted, setPlanted] = useState<boolean | null>(null)
@@ -45,7 +50,7 @@ export function AddCropFlow() {
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState(false)
 
-  const steps: Step[] = useMemo(() => ['crop', ...(hasPlace ? [] : ['where' as Step]), 'land', 'planted', planted === false ? 'sow' : 'when'], [hasPlace, planted])
+  const steps: Step[] = useMemo(() => ['crop', 'where', 'land', 'planted', planted === false ? 'sow' : 'when'], [planted])
   const idx = steps.indexOf(step)
   const acres = unit === 'cents' ? Math.round((parseFloat(amount) || 0)) / 100 : parseFloat(amount) || 0
   const nursery = !!crop && crop.nursery_days > 0 && crop.support_level === 'full'
@@ -58,14 +63,15 @@ export function AddCropFlow() {
     if (n < 0) return nav('/farm')
     setStep(steps[Math.min(n, steps.length - 1)])
   }
-  const canNext = step === 'crop' ? !!crop : step === 'where' ? !!village : step === 'land' ? acres > 0 && acres <= 1000
+  const canNext = step === 'crop' ? !!crop : step === 'where' ? !!place.village : step === 'land' ? acres > 0 && acres <= 1000
     : step === 'planted' ? planted !== null : step === 'when' ? (mode === 'stage' ? !!stage : mode === 'date' ? !!plantDate : true) : !!sowDate
 
   const finish = async () => {
     if (!crop) return
     setSaving(true); setErr(false)
     try {
-      if (!hasPlace) await api('/profile', { method: 'POST', json: { language: i18n.language, district, village } })
+      if (saved?.village !== place.village || saved?.district !== place.district)
+        await api('/profile', { method: 'POST', json: { language: i18n.language, district: place.district, village: place.village } })
       const body: any = { crop_id: crop.crop_id, acres, planted: !!planted }
       if (!planted) body.sowing_date = sowDate
       else {
@@ -91,14 +97,7 @@ export function AddCropFlow() {
       {step === 'where' && (<>
         <PageTitle>{t('farm3.where')}</PageTitle>
         {opts.data.sample && <div className="mb-2"><SampleBadge /></div>}
-        <div className="text-[13px] text-muted mb-2">{t('farm.district')}</div>
-        <ChoiceGrid cols={2} value={district} onPick={(v) => { setDistrict(v); setVillage(null) }}
-          options={opts.data.districts.map((x: any) => ({ value: x.district, label: ta ? x.district_ta : x.district }))} />
-        {district && (<>
-          <div className="text-[13px] text-muted mt-4 mb-2">{t('farm.village')}</div>
-          <ChoiceGrid cols={2} value={village} onPick={setVillage}
-            options={opts.data.districts.find((x: any) => x.district === district).villages.map((v: any) => ({ value: v.village, label: ta ? v.village_ta : v.village }))} />
-        </>)}
+        <PlacePicker districts={opts.data.districts} value={place} onChange={(p) => { setPlace(p); if (p.village) setTimeout(() => setStep('land'), 250) }} />
       </>)}
 
       {step === 'land' && (<>

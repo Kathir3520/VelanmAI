@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { player, speak } from '../lib/audio'
 
 /** Listen button: plays saved audio if available, otherwise generates it. */
-export function ListenButton({ text, lang, urls, compact }: { text: string; lang?: string; urls?: (string | null | undefined)[]; compact?: boolean }) {
+export function ListenButton({ text, lang, urls, compact, iconOnly }: { text: string; lang?: string; urls?: (string | null | undefined)[]; compact?: boolean; iconOnly?: boolean }) {
   const { t, i18n } = useTranslation()
   const [playing, setPlaying] = useState(false)
   useEffect(() => {
@@ -21,10 +21,10 @@ export function ListenButton({ text, lang, urls, compact }: { text: string; lang
     if (!player.isPlaying()) setTimeout(() => setPlaying(false), 4000)
   }
   return (
-    <button onClick={click} aria-label={t('app.listen')}
-      className={`shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white text-ink2 min-h-11 ${compact ? 'px-2.5' : 'px-3'} active:bg-surface2 [&_svg]:size-[18px]`}>
+    <button onClick={click} aria-label={playing ? t('app.stop') : t('app.listen')}
+      className={`shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-white text-ink2 min-h-11 ${iconOnly ? 'min-w-11' : compact ? 'px-2.5' : 'px-3'} active:bg-surface2 [&_svg]:size-[18px]`}>
       {playing ? <Square size={22} /> : <Volume2 size={22} />}
-      <span className="text-[13px] font-medium">{playing ? t('app.stop') : t('app.listen')}</span>
+      {!iconOnly && <span className="text-[13px] font-medium">{playing ? t('app.stop') : t('app.listen')}</span>}
     </button>
   )
 }

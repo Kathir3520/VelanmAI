@@ -39,7 +39,7 @@ DATASETS = {
     },
     "soil_village": {
         "file": "soil_village.csv",
-        "columns": {"district": "str", "village": "str", "village_ta": "str", "lat": "float", "lon": "float",
+        "columns": {"district": "str", "block": "str", "block_ta": "str", "village": "str", "village_ta": "str", "lat": "float", "lon": "float",
                     "n": "float", "p": "float", "k": "float", "ph": "float", "ec": "float", "oc": "float",
                     "n_rating": "str", "p_rating": "str", "k_rating": "str", "year": "int", **SOURCE},
         "required": ["district", "village", "lat", "lon", "ph", "ec", "n_rating", "p_rating", "k_rating"],

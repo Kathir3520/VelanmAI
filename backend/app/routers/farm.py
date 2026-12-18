@@ -59,7 +59,8 @@ def options():
         districts[d["district"]] = {"district": d["district"], "district_ta": d.get("district_ta") or d["district"], "villages": [], **refdata.meta(d)}
     for v in refdata.rows("soil_village"):
         dd = districts.setdefault(v["district"], {"district": v["district"], "district_ta": v["district"], "villages": []})
-        dd["villages"].append({"village": v["village"], "village_ta": v.get("village_ta") or v["village"]})
+        dd["villages"].append({"village": v["village"], "village_ta": v.get("village_ta") or v["village"],
+                               "block": v.get("block") or None, "block_ta": v.get("block_ta") or v.get("block") or None})  # block: optional column
     cal_crops = {r["crop_id"] for r in refdata.rows("crop_calendar")}
     crops = {}
     for c in refdata.rows("crops"):

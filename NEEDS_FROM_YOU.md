@@ -9,7 +9,7 @@ After you drop real files into `data/`, run: `cd ~/farm-assistant && .venv/bin/p
 ## Data
 Your real data pack (farm_data_real) is imported. Every row is still `verified=no`, so the app shows "Not yet checked" on it.
 - [ ] **Check the doses:** open `data/pesticide_use.csv`, compare each dose and waiting period with the source link, and set `verified=yes` only on rows a person has checked. Then run the importer (command above).
-- [ ] **Your village soil values** (skipped for now, as you asked): real Soil Health Card values for your villages → `data/soil_village.csv` (columns as in the file, with lat/lon). Until then the soil part of the suitability card is **Sample data**.
+- [ ] **Your village soil values** (skipped for now, as you asked): real Soil Health Card values for your villages → `data/soil_village.csv` (columns as in the file, with lat/lon). **New (Round 3):** you may also fill `block` and `block_ta` (the block / வட்டாரம் name) — then Add crop asks District → Block → Village. Until then the Block step is skipped, and the soil part of the suitability card is **Sample data**.
 - [ ] `data/weather_rules.csv` + `data/pest_weather_rules.csv` — still sample; confirm thresholds with TNAU and set `verified=yes`.
 - [ ] `data/claim_rules.json` — deadlines, 33 % threshold and helplines come from your pack; the to-do task texts are still sample. Check them against PMFBY guidelines.
 - [ ] Mandi prices are sample data (by design for the hackathon).

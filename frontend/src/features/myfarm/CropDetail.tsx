@@ -5,12 +5,10 @@ import { ArrowLeft, Trash2, Info } from 'lucide-react'
 import { api } from '../../lib/api'
 import { Card, ErrorBox, Loading, SectionTitle, SmallButton, UnverifiedBadge, SourceLink } from '../../components/ui'
 import { ListenButton } from '../../components/ListenButton'
-import { TaskRow } from './TaskRow'
-import { AlertCard, useAlerts } from './AlertsList'
-import { CropPhoto } from './CropPhoto'
-import { fmtDate, useSchedule, useRefreshFarm } from './hooks'
+import { DayPlanner } from './DayPlanner'
+import { useSchedule, useRefreshFarm } from './hooks'
 
-/** One crop's daily plan: today, missed (with catch-up), next 7 days, stage timeline, this crop's alerts. */
+/** One crop = a simple day planner (Round 3): small status line, date strip, that day's task cards. */
 export function CropDetail() {
   const { id } = useParams()
   const { t, i18n } = useTranslation()
@@ -18,75 +16,31 @@ export function CropDetail() {
   const nav = useNavigate()
   const refresh = useRefreshFarm()
   const q = useSchedule(id!)
-  const al = useAlerts()
-  const [all, setAll] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
   if (q.isLoading) return <Loading />
   if (q.isError) return <ErrorBox onRetry={() => q.refetch()} />
   const c = q.data
   const stage = ta ? c.stage_ta : c.stage_en
-  const alerts = (al.data?.alerts || []).filter((a: any) => a.data?.farm_crop_id === c.id)
   const remove = async () => {
     if (!confirmDel) { setConfirmDel(true); setTimeout(() => setConfirmDel(false), 4000); return }
     await api(`/farm/crops/${id}`, { method: 'DELETE' }); refresh(); nav('/farm')
   }
-  const todayTasks = c.today_tasks.filter((x: any) => !['late_ok', 'skipped', 'upcoming'].includes(x.status))
-  const missed = c.missed
-  const upcoming = c.next7.filter((x: any) => x.status === 'upcoming')
-  const byDay: Record<string, any[]> = {}
-  upcoming.forEach((x: any) => { (byDay[x.due_date] ||= []).push(x) })
-  const speech = `${ta ? c.name_ta : c.name_en}. ${t('farm3.dayN', { n: c.day })}${stage ? `, ${stage}` : ''}. ${t('farm.daysToHarvest', { n: c.days_to_harvest })}.`
+  const speech = `${ta ? c.name_ta : c.name_en}. ${t('plan.dayOf', { n: c.day, total: c.duration })}${stage ? `, ${stage}` : ''}. ${t('farm.daysToHarvest', { n: c.days_to_harvest })}.`
 
   return (
     <div>
       <button onClick={() => nav('/farm')} className="min-h-11 -ml-1 flex items-center gap-1 text-[15px] text-ink2"><ArrowLeft size={20} strokeWidth={1.75} /> {t('farm3.backToFarm')}</button>
-      <Card>
-        <div className="flex gap-3 items-start">
-          <CropPhoto src={`/crops/${c.crop_id}.jpg`} alt={c.name_en} size={64} />
-          <div className="min-w-0 flex-1">
-            <h1 className="text-[20px] font-semibold leading-snug">{ta ? c.name_ta : c.name_en}</h1>
-            <div className="text-[13px] text-muted">{c.variety} · {c.acres} {t('farm2.acresUnit')}</div>
-          </div>
-          <ListenButton compact text={speech} />
+      <div className="flex items-center gap-2 mb-2">
+        <div className="flex-1 min-w-0 text-[14px] text-ink2 leading-snug">
+          <span className="font-semibold text-ink">{ta ? c.name_ta : c.name_en}</span>{stage ? ` · ${stage}` : ''} · {t('plan.dayOf', { n: c.day, total: c.duration })}
         </div>
-        <div className="flex justify-between items-baseline mt-3">
-          <span className="text-[15px] font-medium">{t('farm3.dayN', { n: c.day })}{stage ? ` · ${stage}` : ''}</span>
-          <span className="text-[13px] text-muted">{t('farm.daysToHarvest', { n: c.days_to_harvest })}</span>
-        </div>
-        <div className="h-1.5 bg-line rounded-full overflow-hidden mt-1.5"><div className="h-full bg-primary" style={{ width: `${c.pct}%` }} /></div>
-      </Card>
+        <ListenButton iconOnly text={speech} />
+      </div>
 
-      {alerts.length > 0 && (<><SectionTitle>{t('farm3.alertsCrop')}</SectionTitle>
-        <div className="flex flex-col gap-3">{alerts.map((a: any) => <AlertCard key={a.id} a={a} />)}</div></>)}
-
-      {!c.has_plan ? (
-        <Card className="mt-4"><div className="flex gap-2 text-[14px] text-ink2"><Info size={18} strokeWidth={1.75} className="shrink-0 mt-0.5 text-muted" />{t('farm3.basicNote')}</div></Card>
-      ) : (<>
-        <SectionTitle>{t('farm3.today')}</SectionTitle>
-        <div className="flex flex-col gap-2">{todayTasks.length ? todayTasks.map((x: any) => <TaskRow key={x.id} task={x} />)
-          : <div className="text-[14px] text-muted px-1">{t('farm3.nothingToday')}</div>}</div>
-
-        <SectionTitle>{t('farm3.missed')}</SectionTitle>
-        <div className="flex flex-col gap-2">{missed.length ? missed.map((x: any) => <TaskRow key={x.id} task={x} />)
-          : <div className="text-[14px] text-muted px-1">{t('farm3.nothingMissed')}</div>}</div>
-
-        <SectionTitle>{t('farm3.next7')}</SectionTitle>
-        <div className="flex flex-col gap-3">{Object.keys(byDay).length ? Object.entries(byDay).map(([d, xs]) => (
-          <div key={d}>
-            <div className="text-[13px] font-medium text-muted mb-1.5">{fmtDate(d, i18n.language)}</div>
-            <div className="flex flex-col gap-2">{xs.map((x: any) => <TaskRow key={x.id} task={x} />)}</div>
-          </div>)) : <div className="text-[14px] text-muted px-1">{t('farm3.nothingToday')}</div>}</div>
-      </>)}
-
-      <SectionTitle>{t('farm3.stages')}</SectionTitle>
-      <StageTimeline stages={c.stages} ta={ta} />
-
-      {!c.has_plan && c.facts && <Facts f={c.facts} />}
-
-      {c.has_plan && (<>
-        <SectionTitle right={<SmallButton variant="ghost" onClick={() => setAll(!all)}>{all ? t('farm3.hideAll') : t('farm3.seeAll')}</SmallButton>}>{t('farm2.fullSchedule')}</SectionTitle>
-        {all && <div className="flex flex-col gap-2">{c.tasks.map((x: any) => <TaskRow key={x.id} task={x} />)}</div>}
-      </>)}
+      {!c.has_plan ? (<>
+        <Card><div className="flex gap-2 text-[14px] text-ink2"><Info size={18} strokeWidth={1.75} className="shrink-0 mt-0.5 text-muted" />{t('farm3.basicNote')}</div></Card>
+        {c.facts && <Facts f={c.facts} />}
+      </>) : <DayPlanner c={c} />}
 
       <div className="mt-8 mb-2"><SmallButton variant="ghost" className="!text-danger" icon={<Trash2 />} onClick={remove}>{confirmDel ? t('farm3.deleteConfirm') : t('farm2.deleteCrop')}</SmallButton></div>
     </div>
