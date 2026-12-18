@@ -94,7 +94,8 @@
     "todoNow": "Do these now",
     "tip": "Tip",
     "doneTitle": "Done",
-    "pill": "Claim"
+    "pill": "Claim",
+    "storyPh": "Or type here: what happened, which crop, when, how many acres"
   },
   "lang": {
     "title": "Which language?",

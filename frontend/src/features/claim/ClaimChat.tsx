@@ -20,6 +20,11 @@ export function ClaimChat({ cid }: { cid: number }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const sending = useRef(false)  // blocks a double tap before React re-renders
+  const spokeRef = useRef(false)  // the text in the box came from the mic (cleared when the farmer edits it away)
+  const heard = (text: string) => { spokeRef.current = true; setInput(text); setTimeout(() => inputRef.current?.focus(), 0) }
+  const sendInput = () => { const sp = spokeRef.current; spokeRef.current = false; send(input, sp) }
 
   const load = async () => { setErr(false); try { setData(await api<ClaimData>(`/claims/${cid}`)) } catch { setErr(true) } }
   useEffect(() => { load(); api('/speech/warm', { method: 'POST' }).catch(() => {}) }, [cid])
@@ -27,7 +32,8 @@ export function ClaimChat({ cid }: { cid: number }) {
 
   const send = async (text: string, spoke = false) => {
     text = text.trim()
-    if (!text || busy) return
+    if (!text || busy || sending.current) return
+    sending.current = true
     setBusy(true); setInput(''); player.stop()
     setData((d) => d && { ...d, messages: [...d.messages, { id: -1, role: 'user', text, extra: {}, audio: [] }] })
     try {
@@ -36,7 +42,7 @@ export function ClaimChat({ cid }: { cid: number }) {
       const last = d.messages[d.messages.length - 1]
       if (d.spoke && !muted && last?.audio?.length) player.playAll(last.audio.map((u) => audioUrl(u)!))
     } catch { setErr(true) }
-    setBusy(false)
+    setBusy(false); sending.current = false
   }
 
   if (err && !data) return <div className="mt-6"><ErrorBox onRetry={load} /></div>
@@ -45,6 +51,7 @@ export function ClaimChat({ cid }: { cid: number }) {
   const last = msgs[msgs.length - 1]
   const opts: { label: string; value: string }[] = last?.role === 'assistant' ? last.extra?.options || [] : []
   const toPhotos = data.status !== 'collecting'
+  const opening = msgs.length === 1 && last?.extra?.slot === 'story'
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
@@ -53,6 +60,21 @@ export function ClaimChat({ cid }: { cid: number }) {
         <button onClick={async () => nav(`/claim/${await newClaim(i18n.language)}/chat`)} aria-label={t('claim.newClaim')}
           className="min-h-12 px-3 rounded-xl bg-white border border-line text-ink flex items-center gap-1 text-[13px] font-semibold"><Plus size={18} /> {t('claim.newClaim')}</button>
       </div>
+      {opening ? (
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center text-center pt-6 pb-3 gap-4">
+          <h2 className="text-[24px] font-semibold leading-snug text-ink">{last.text}</h2>
+          <ListenButton text={last.text} lang={data.lang} urls={last.audio} />
+          <div className="mt-2"><MicButton size="xl" main onText={(tr) => heard(tr.text)} /></div>
+          {input && <div className="text-[13px] text-muted">{t('ask.voiceCheck')}</div>}
+          <div className="w-full flex items-end gap-2 mt-2">
+            <textarea ref={inputRef} value={input} onChange={(e) => { setInput(e.target.value); if (!e.target.value) spokeRef.current = false }} rows={3} placeholder={t('claim.storyPh')} maxLength={2000}
+              className="flex-1 min-h-24 resize-none rounded-xl border border-line bg-white px-3 py-2.5 text-[16px] text-left focus:border-primary outline-none" />
+            <button onClick={sendInput} disabled={busy || !input.trim()} aria-label={t('claim.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-40"><Send /></button>
+          </div>
+          {busy && <div className="text-muted flex items-center gap-2"><Loader2 className="animate-spin" size={18} /> {t('app.loading')}</div>}
+          {err && <div className="text-danger text-[15px]">{t('app.errorGeneric')}</div>}
+        </div>
+      ) : (
       <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pb-3" aria-live="polite">
         {msgs.map((m, i) => m.role === 'user'
           ? <div key={i} className="flex justify-end"><div className="max-w-[85%] bg-primary text-white rounded-xl rounded-br-sm px-4 py-2.5 text-[16px] break-words">{m.text}</div></div>
@@ -69,15 +91,15 @@ export function ClaimChat({ cid }: { cid: number }) {
         {toPhotos && <button onClick={() => nav(`/claim/${cid}/photos`)} className="w-full min-h-14 rounded-xl bg-danger text-white text-[16px] font-semibold flex items-center justify-center gap-2"><Camera /> {t('claim.photosTitle')}</button>}
         {err && <div className="text-danger text-[15px]">{t('app.errorGeneric')}</div>}
         <div ref={endRef} />
-      </div>
-      {!toPhotos && (
+      </div>)}
+      {!toPhotos && !opening && (
         <div className="border-t border-line pt-2 pb-1 flex items-end gap-2">
-          <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={1} placeholder={t('claim.typeHere')} maxLength={2000}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input) } }}
+          <textarea ref={inputRef} value={input} onChange={(e) => { setInput(e.target.value); if (!e.target.value) spokeRef.current = false }} rows={1} placeholder={t('claim.typeHere')} maxLength={2000}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendInput() } }}
             className="flex-1 min-h-12 max-h-28 resize-none rounded-xl border border-line px-3 py-2.5 text-[16px] focus:border-primary outline-none" />
           {input.trim()
-            ? <button onClick={() => send(input)} disabled={busy} aria-label={t('claim.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50"><Send /></button>
-            : <MicButton onText={(tr) => send(tr.text, true)} compact />}
+            ? <button onClick={sendInput} disabled={busy} aria-label={t('claim.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50"><Send /></button>
+            : <MicButton onText={(tr) => heard(tr.text)} compact />}
         </div>
       )}
       <p className="text-xs text-muted text-center pb-1">{t('claim.disclaimer')}</p>

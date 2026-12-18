@@ -27,7 +27,8 @@ NO = r"^(இல்லை|இல்ல|இல்லீங்க|வேண்ட�
 DK = r"தெரியாது|தெரியல|தெரியலை|don.?t know|not sure|theriyathu|theriyala"
 
 # Question order. Never asked twice: each slot is asked at most once ("asked" list in claim state).
-SLOTS = ["farmer_name", "village", "survey_no", "event_at", "crop", "acres", "cause", "insured", "loanee"]
+# Round 3: story facts first (crop, cause, date, area, place), then the form details. Only missing ones are asked, one at a time.
+SLOTS = ["crop", "cause", "event_at", "acres", "village", "farmer_name", "survey_no", "insured", "loanee"]
 Q = {k: TP(f"bot.claim.q.{k}") for k in SLOTS}
 FIRST_Q = TP("bot.claim.first")
 PHOTOS_MSG = TP("bot.claim.photos")

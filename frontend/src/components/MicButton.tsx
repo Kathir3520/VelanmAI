@@ -13,7 +13,7 @@ const HOLD_MS = 450
 /** Mic: hold to speak (release = stop) or tap to start and tap again to stop. Shows "Listening… 0:07"; stops itself at 30 s.
  *  The recognised text is handed to onText (Ask puts it in the input box so the farmer can fix it before sending). */
 export function MicButton({ onText, onPartial, size = 'md', compact = false, main = false }:
-  { onText: (t: Transcript) => void; onPartial?: (text: string) => void; hint?: string; size?: 'md' | 'lg'; interpret?: boolean; compact?: boolean; main?: boolean }) {
+  { onText: (t: Transcript) => void; onPartial?: (text: string) => void; hint?: string; size?: 'md' | 'lg' | 'xl'; interpret?: boolean; compact?: boolean; main?: boolean }) {
   const { t, i18n } = useTranslation()
   const webSpeech = useApp((s) => s.webSpeech)
   const rec = useRef<Recorder | null>(null)
@@ -102,15 +102,16 @@ export function MicButton({ onText, onPartial, size = 'md', compact = false, mai
     if (held >= HOLD_MS) stop()  // held down = walkie-talkie; a short tap keeps listening until the next tap
   }
 
-  const big = size === 'lg'
+  const big = size === 'lg' || size === 'xl'
+  const xl = size === 'xl'
   const recording = state === 'rec' || state === 'starting'
   const clock = `0:${String(secs).padStart(2, '0')}`
   return (
     <div className="relative flex flex-col items-center gap-1 select-none">
       <button onPointerDown={down} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}
         aria-label={recording ? t('app.tapToStop') : t('app.holdToSpeak')} aria-pressed={recording}
-        className={`rounded-full flex items-center justify-center text-white touch-none ${recording ? 'bg-danger mic-pulse' : big || main ? 'bg-primary' : 'bg-primary-light !text-primary'} ${big ? 'w-16 h-16' : compact ? 'w-11 h-11' : 'w-12 h-12'}`}>
-        {state === 'busy' ? <Loader2 className="animate-spin" /> : recording ? <Square size={big ? 24 : 18} fill="currentColor" /> : <Mic size={big ? 28 : 22} strokeWidth={1.75} />}
+        className={`rounded-full flex items-center justify-center text-white touch-none ${recording ? 'bg-danger mic-pulse' : big || main ? 'bg-primary' : 'bg-primary-light !text-primary'} ${xl ? 'w-24 h-24' : big ? 'w-16 h-16' : compact ? 'w-11 h-11' : 'w-12 h-12'}`}>
+        {state === 'busy' ? <Loader2 className="animate-spin" /> : recording ? <Square size={xl ? 32 : big ? 24 : 18} fill="currentColor" /> : <Mic size={xl ? 44 : big ? 28 : 22} strokeWidth={1.75} />}
       </button>
       {recording ? (
         <span role="status" className={`text-xs text-center whitespace-nowrap flex items-center gap-1.5 ${compact ? 'absolute -top-8 right-0 bg-danger text-white rounded-full px-2.5 py-1' : 'text-danger font-medium'}`}>
