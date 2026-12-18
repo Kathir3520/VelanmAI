@@ -3,7 +3,7 @@
 ## Round 2 (from CHANGES_ROUND2.md) — next session: continue from the first unticked item
 - [x] 0. Checkpoint commit before round 2
 - [x] R2-0. Data packs: farm_data_real imported (old files in data/_old_samples/); Paddy Doctor photo matcher built (soil pack not provided)
-- [ ] R2-1. My Farm starts empty ("Add crop" only; demo crop only via demo controls)
+- [ ] R2-1. (STOPPED HERE — usage limit. Backend read done; plan: crop search endpoint with rapidfuzz on name_en/name_ta/aliases + 'best for your land now', POST /farm/crops with sowing_date / days_ago / stage_id / sown-vs-transplanted (sowing = transplant − nursery_days), /demo/load-crop, catch-up texts per if_missed in ta/en.json, new AddCropFlow + CropDetail screens; DoseCard already in the new style) My Farm starts empty ("Add crop" only; demo crop only via demo controls)
 - [ ] R2-2. Add crop flow with search suggestions
 - [ ] R2-3. Crop cards with real photos (Wikimedia Commons + CREDITS.md)
 - [ ] R2-4. Crop detail page: today / missed / next 7 days / stage timeline / alerts
