@@ -1,5 +1,16 @@
 # Progress log
 
+## Round 4 (Kiro session, owner approves each task) — tracker
+Owner decisions (19 Dec): free / open-source only (no Sarvam or any paid API); commit after each task, never push; spoken words go into the input box first (farmer presses Send); this file is the tracker.
+- [x] **R4-1. Day planner: step-by-step "how to do it" + Finished button on every task.** Tap a task → Gemma writes 3–6 steps from the task's own data (amounts for the farmer's acres, stage, weather, pest signs / threshold / bio options) + only that task's TNAU pages (`backend/app/ai/task_steps.py`, `GET /farm/tasks/{id}/steps?lang=`). Code drops any step with a number not in the data, a pesticide name, spraying / weedkiller, "dissolve fertiliser in water", or "bottle cap"; too few left or Gemma down → steps written by code from the data. Saved in AppState after the first time (instant afterwards; demo reset clears it). Steps show an "unverified" note (no "AI" word). Finished button on each card (missed tasks too; tap again = undo; check task finished = "no problem"; future days greyed with "You can mark this from …"). Tests: 7 new (69 pass), types clean, real Gemma 5–10 s first time on 4 task kinds × 2 languages, screenshots at 390 px in ta + en.
+  - Weak: Gemma e4b's Tamil steps are sometimes generic or misspelt (e.g. "ரோட்டரி விஇயர்டர்", a filler last step). English steps are better.
+- [ ] R4-2. Voice: recognise Tamil even when the app is in English (Whisper language check before choosing the engine). Proven cause: the owner's clip in English mode gave "My name is Nell Pair…"; the same clip through the Tamil engine gave "என்னோட நெல் பயிர் மஞ்சளா இருக்கு". Workaround: switch the app to Tamil.
+- [ ] R4-3. Typed problem words (வியாதி, ஆச்சு, vyathi, aachi) → treated as a crop problem (asks for a photo).
+- [ ] R4-4. Photo + Tanglish question end-to-end test ("ena vyathi ithuku…" + leaf photo); R4-5 photo answer less cautious (owner decides on numbers).
+- [ ] R4-6. Ask answer quality on casual / Tanglish / follow-up questions.
+- [ ] R4-7. Final checks (voice_ui_check ta/en, ask_check, pytest, types, demo_check ×2), NEEDS_FROM_YOU, report.
+- Known: HANDOFF §8 said the two AAC clips of 18 Dec were the owner's; the owner says they were not.
+
 ## Round 3 (AI quality; brief pasted in chat on 18 Dec) — next session: continue from the first unticked item
 Priority 1 → 6; 1 and 2 must be done. Soil folders (tn_district_soil/, village_soil_12_districts/) were NOT found on this Mac yet.
 - [x] 1a. "Let me check…" root cause found: a fixed "OK, let me check." was streamed first, then 2–3 slow Gemma steps; if one failed or Gemma returned no text, the reply stayed only that line (and the UI kept it on error). Removed all placeholders; empty Gemma output now retries once, then answers from the facts; a safety net always ends with a real reply.

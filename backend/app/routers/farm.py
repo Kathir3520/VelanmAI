@@ -206,6 +206,21 @@ def set_task_status(tid: int, body: TaskStatusIn, s: Session = Depends(get_sessi
     return {"ok": True}
 
 
+@router.get("/tasks/{tid}/steps")
+def task_steps(tid: int, lang: Literal["ta", "en"] = "ta", s: Session = Depends(get_session)):
+    """How to do this task, step by step (Gemma from the task's data + TNAU pages, checked by code; saved after the first time)."""
+    from ..ai import task_steps as ts
+    t = s.get(TaskInstance, tid)
+    if not t:
+        raise HTTPException(404, "task not found")
+    fc = _get_fc(s, t.farm_crop_id)
+    crop = svc.crop_row(fc.crop_id, fc.variety)
+    v = svc.task_view(t, fc, crop, svc.fert_plan(fc, _profile(s)), clock.today())
+    if not v:
+        raise HTTPException(404, "task not in the plan")
+    return ts.steps_for(v, crop, fc.acres, fc.method, lang)
+
+
 @router.get("/tasks/{tid}/dose")
 def task_dose(tid: int, tank_l: float = 16, s: Session = Depends(get_session)):
     """Dose cards for a 'Problem found' check task: every approved option, bio first."""

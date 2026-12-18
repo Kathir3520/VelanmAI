@@ -421,6 +421,10 @@
     "simulated": "Demo: simulated rain is ON"
   },
   "bot": {
+    "steps": {
+      "amount": "Use {{name}}: {{qty}} for your field.",
+      "noRain": "Do this on a dry day; do not do it if rain is expected."
+    },
     "unit": {
       "acre": "acre",
       "acres": "acres",
@@ -722,7 +726,15 @@
     "days": "Days",
     "noWork": "No work today. Check the field for pests.",
     "missed": "Missed: {{text}}",
-    "dayOf": "Day {{n}} of {{total}}"
+    "dayOf": "Day {{n}} of {{total}}",
+    "finished": "Finished",
+    "markFinished": "Mark as finished",
+    "undoFinished": "Finished – tap to undo",
+    "fromDate": "You can mark this from {{date}}",
+    "howTo": "How to do it",
+    "preparing": "Preparing the steps…",
+    "aiNote": "These steps were written by the app's helper from TNAU information and are not yet checked. If unsure, ask your agriculture officer or call 1551.",
+    "listenSteps": "Listen to the steps"
   },
   "place": {
     "searchPh": "Search district or village",

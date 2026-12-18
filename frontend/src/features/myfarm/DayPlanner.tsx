@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Check, Search, Camera, CloudRain, AlertTriangle } from 'lucide-react'
+import { Check, Search, Camera, CloudRain, AlertTriangle, Loader2 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import { SmallButton, SourceLink, UnverifiedBadge } from '../../components/ui'
+import { SmallButton, SourceLink, UnverifiedBadge, ErrorBox } from '../../components/ui'
 import { ListenButton } from '../../components/ListenButton'
 import { qtyText } from './ShoppingList'
 import { fmtDate, useRefreshFarm } from './hooks'
@@ -88,48 +89,38 @@ export function DayPlanner({ c }: { c: any }) {
       <div className="flex flex-col gap-2 mt-2 min-h-40"
         onTouchStart={(e) => { touch.current = e.touches[0].clientX }}
         onTouchEnd={(e) => { if (touch.current == null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 60) move(dx < 0 ? 1 : -1) }}>
-        {missed.map((x: any) => <MissedRow key={`m${x.id}`} task={x} />)}
-        {list.length ? list.map((x: any) => <PlanCard key={x.id} task={x} isToday={day === today} />)
+        {missed.map((x: any) => <PlanCard key={`m${x.id}`} task={x} isToday today={today} missed />)}
+        {list.length ? list.map((x: any) => <PlanCard key={x.id} task={x} isToday={day === today} today={today} />)
           : <div className="rounded-xl border border-dashed border-line bg-white px-4 py-6 text-center text-[15px] text-ink2">{t('plan.noWork')}</div>}
       </div>
     </div>
   )
 }
 
-/** "Missed: …" in amber with one line of catch-up advice (from the schedule's if_missed rule). */
-function MissedRow({ task }: { task: any }) {
+/** One task card: 56 px photo, one-line title, one short line of what to do, speaker, and a Finished button on the card.
+ *  Tap = step-by-step "how to do it" (written once by the backend, then saved) + why + source.
+ *  missed = shown on Today in amber: "Missed: …" + one line of catch-up advice (from the schedule's if_missed rule). */
+function PlanCard({ task, isToday, today, missed = false }: { task: any; isToday: boolean; today: string; missed?: boolean }) {
   const { t, i18n } = useTranslation()
-  const ta = i18n.language === 'ta'
-  const text = ta ? task.text_ta : task.text_en
-  const advice = task.catch ? t(`farm3.catch.${task.catch}`, { n: task.late_day }) : ''
-  return (
-    <div className="rounded-xl border border-gold/60 bg-gold-light px-3 py-2.5 flex gap-2.5 items-start">
-      <AlertTriangle size={20} strokeWidth={1.75} className="shrink-0 mt-0.5 text-warn-ink" />
-      <div className="flex-1 min-w-0">
-        <div className="text-[15px] text-ink font-medium leading-snug">{t('plan.missed', { text })}</div>
-        {advice && <div className="text-[13px] text-warn-ink mt-0.5">{advice}</div>}
-      </div>
-      <ListenButton iconOnly text={`${t('plan.missed', { text })}. ${advice}`} />
-    </div>
-  )
-}
-
-/** One task card: 56 px photo, one-line title, one short line of what to do, tick box, speaker. Tap = why + source. */
-function PlanCard({ task, isToday }: { task: any; isToday: boolean }) {
-  const { t, i18n } = useTranslation()
-  const ta = i18n.language === 'ta'
+  const lang = i18n.language
+  const ta = lang === 'ta'
   const refresh = useRefreshFarm()
   const nav = useNavigate()
   const [open, setOpen] = useState(false)
   const [dose, setDose] = useState(false)
   const [busy, setBusy] = useState(false)
   const set = async (status: string) => { setBusy(true); try { await api(`/farm/tasks/${task.id}/status`, { method: 'POST', json: { status } }); refresh() } finally { setBusy(false) } }
+  const steps = useQuery({ queryKey: ['task-steps', task.id, lang], queryFn: () => api(`/farm/tasks/${task.id}/steps?lang=${lang}`),
+    enabled: open, staleTime: Infinity, retry: 0 })
   const text: string = ta ? task.text_ta : task.text_en
   const inp = task.inputs?.[0]
-  const title = inp ? `${ta ? inp.name_ta : inp.name_en} – ${qtyText(inp, ta, t)}` : text
-  const line = inp ? text : (ta ? task.stage_ta : task.stage_en) || ''
+  const name = inp ? `${ta ? inp.name_ta : inp.name_en} – ${qtyText(inp, ta, t)}` : text
+  const title = missed ? t('plan.missed', { text: name }) : name
+  const advice = missed && task.catch ? t(`farm3.catch.${task.catch}`, { n: task.late_day }) : ''
+  const line = advice || (inp ? text : (ta ? task.stage_ta : task.stage_en) || '')
   const done = ['done', 'no_problem'].includes(task.status)
-  const canTick = !task.is_check && ['do_now', 'late_ok', 'done'].includes(task.status)
+  const canFinish = task.due_date <= today  // future tasks: read the steps now, mark them from their day
+  const finish = () => set(done ? 'pending' : task.is_check ? 'no_problem' : 'done')  // a field check finished = checked, no problem
   const stage = ta ? task.stage_ta : task.stage_en
   const p = task.pest
   const thr = p && !p.threshold_not_stated && ((ta && p.threshold_ta) || p.threshold_en)
@@ -138,25 +129,48 @@ function PlanCard({ task, isToday }: { task: any; isToday: boolean }) {
   const type = taskType(task.task_id)
   const speech = [title, line, task.inputs?.slice(1).map((i: any) => `${ta ? i.name_ta : i.name_en}: ${qtyText(i, ta, t)}`).join('. ')].filter(Boolean).join('. ')
   return (
-    <div className={`rounded-xl border border-line bg-white ${task.status === 'skipped' ? 'opacity-60' : ''}`}>
+    <div className={`rounded-xl border ${missed ? 'border-gold/60 bg-gold-light' : 'border-line bg-white'} ${task.status === 'skipped' && !missed ? 'opacity-60' : ''}`}>
       <div className="flex gap-3 items-center p-2.5">
-        <img src={`/tasks/${type}.jpg`} alt="" width={56} height={56} className="w-14 h-14 rounded-lg object-cover shrink-0 bg-line" />
+        <div className="relative shrink-0">
+          <img src={`/tasks/${type}.jpg`} alt="" width={56} height={56} className="w-14 h-14 rounded-lg object-cover bg-line" />
+          {missed && <AlertTriangle size={20} strokeWidth={2} className="absolute -top-1.5 -left-1.5 text-warn-ink bg-gold-light rounded-full p-0.5" />}
+        </div>
         <button className="min-w-0 flex-1 text-left min-h-12" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <div className={`text-[15px] font-semibold leading-snug truncate ${done ? 'line-through text-muted' : 'text-ink'}`}>{title}</div>
-          <div className="text-[13px] text-ink2 leading-snug line-clamp-1">{line}</div>
+          <div className={`text-[15px] font-semibold leading-snug ${missed ? 'line-clamp-2' : 'truncate'} ${done ? 'line-through text-muted' : 'text-ink'}`}>{title}</div>
+          <div className={`text-[13px] leading-snug line-clamp-2 ${advice ? 'text-warn-ink' : 'text-ink2'}`}>{line}</div>
           {task.stored_status === 'moved' && task.moved_reason && (
             <div className="text-[12px] text-warn-ink flex gap-1 items-center mt-0.5"><CloudRain size={14} strokeWidth={1.75} />{t(`farm3.movedBy.${task.moved_reason}`, { defaultValue: t('farm.moved', { reason: task.moved_reason }), date: fmtDate(task.due_date, i18n.language) })}</div>)}
         </button>
-        {canTick && (
-          <button role="checkbox" aria-checked={done} aria-label={t('farm.markDone')} disabled={busy} onClick={() => set(done ? 'pending' : 'done')}
-            className="min-h-11 min-w-11 flex items-center justify-center shrink-0">
-            <span className={`w-6 h-6 rounded-md border flex items-center justify-center ${done ? 'bg-primary border-primary text-white' : 'border-[#9CA3AF] bg-white'}`}>{done && <Check size={16} strokeWidth={2.5} />}</span>
-          </button>)}
         <ListenButton iconOnly text={speech} />
       </div>
+      <div className="px-2.5 pb-2.5 -mt-1 flex items-center justify-end gap-2">
+        {!canFinish && !done && <span className="text-[12px] text-muted flex-1">{t('plan.fromDate', { date: fmtDate(task.due_date, lang) })}</span>}
+        <button aria-pressed={done} aria-label={done ? t('plan.undoFinished') : t('plan.markFinished')} disabled={busy || (!canFinish && !done)} onClick={finish}
+          className={`min-h-11 px-4 rounded-lg border text-[14px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50
+            ${done ? 'bg-primary border-primary text-white' : 'bg-white border-primary text-primary'}`}>
+          {busy ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} strokeWidth={2.25} />} {t('plan.finished')}
+        </button>
+      </div>
       {open && (
-        <div className="px-3 pb-3 text-[14px] flex flex-col gap-1.5 border-t border-line pt-2">
+        <div className={`px-3 pb-3 text-[14px] flex flex-col gap-1.5 border-t pt-2 ${missed ? 'border-gold/60' : 'border-line'}`}>
           {inp && task.inputs.slice(1).map((i: any) => <div key={i.name_en} className="font-medium text-ink2">{ta ? i.name_ta : i.name_en} – {qtyText(i, ta, t)}</div>)}
+          <div className="flex items-center justify-between gap-2 mt-0.5">
+            <div className="text-[15px] font-semibold text-ink">{t('plan.howTo')}</div>
+            {steps.data?.steps?.length > 0 && <ListenButton iconOnly text={steps.data.steps.join(' ')} />}
+          </div>
+          {steps.isLoading ? <div className="flex items-center gap-2 text-muted py-2"><Loader2 size={18} className="animate-spin" /> {t('plan.preparing')}</div>
+            : steps.isError ? <ErrorBox onRetry={() => steps.refetch()} />
+            : steps.data && (
+              <>
+                <ol className="flex flex-col gap-1.5">
+                  {steps.data.steps.map((s: string, i: number) => (
+                    <li key={i} className="flex gap-2.5 items-start text-[15px] text-ink leading-snug">
+                      <span className="shrink-0 w-6 h-6 rounded-full bg-primary-light text-primary text-[13px] font-semibold flex items-center justify-center mt-px">{i + 1}</span>
+                      <span className="min-w-0">{s}</span>
+                    </li>))}
+                </ol>
+                {steps.data.ai && <div className="text-[12px] text-muted">{t('plan.aiNote')}</div>}
+              </>)}
           {why && <div className="text-ink2">{t('farm3.why', { text: why })}</div>}
           <div className="flex gap-2 flex-wrap items-center"><SourceLink url={task.source_url} /><UnverifiedBadge verified={task.verified} sample={task.sample} /></div>
           {task.is_check && isToday && !['done', 'no_problem', 'skipped', 'upcoming'].includes(task.status) && (
