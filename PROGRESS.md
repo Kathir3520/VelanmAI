@@ -49,5 +49,16 @@
 - Mandi tab: "Sample data — production would use Agmarknet/eNAM." banner and a sample badge on every card; my crops (from My Farm) pinned at the top with price per kg, change vs yesterday, trend ("falling 3 days") and a "good day to sell?" line worked out in code from the trend; all crops below with search and district filter; tap a crop → best market after transport from the farmer's village (₹10/km per quintal, from `.env`), 14-day line chart, min/max/modal per market (per kg and per quintal), Listen.
 - Checked in the browser at 390 px in Tamil and English. 40 tests pass.
 
+## Phase 9 — Polish & demo (done)
+- Offline: the built app (service worker) keeps schedule, alerts, weather, prices, saved chats, claim to-do, played audio and photos; it shows the saved copy when the internet **or the server** is down (checked with the backend stopped). Fixed: claim timer briefly used the real date instead of the demo clock. README written (start, phone, offline, demo, data, tests, safety).
+- `backend/scripts/demo_check.py --times 2` runs the 6-step demo against the live server with the real models: **all 6 steps passed twice** (18 Dec). Voice question timing: cold start (just after a server restart) speech→text 21 s + answer 29 s; warm speech→text 11 s + final answer 8–16 s.
+- Disk: project uses ~7.1 GB new (venv 1.0, node_modules 0.3, models 5.8 [IndicConformer 4.8], data 0.04) — within the 8 GB budget, not counting gemma4:e4b. Free disk now 30 GB.
+
+## Known limits / open points
+- Warm Tamil answer is 8–16 s, at the 15 s line in the spec; speech→text adds ~11 s. Switching to `gemma4:e2b` is a `.env` change but needs `ollama rm gemma4:e4b` first — waiting for your decision.
+- Photo diagnosis can only say "not sure → officer / 1551" until Paddy Doctor reference photos are added (`NEEDS_FROM_YOU.md`). Gemma sometimes misspells "photo" in Tamil (புகைலில்) in that answer.
+- All reference data is still the SAMPLE set (badges shown) until your real files arrive.
+- Phone microphone/GPS need a secure page: see README "On a phone".
+
 ## Next
-- Phase 9 — polish, offline, accessibility, README, run the demo script twice.
+- Fill the real data files in `NEEDS_FROM_YOU.md`, run `import_all`, then `build_photo_index`, `eval_photos`, `eval_voice` with real clips.
