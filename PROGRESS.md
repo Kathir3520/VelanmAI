@@ -1,5 +1,16 @@
 # Progress log
 
+## Round 2 (from CHANGES_ROUND2.md) — next session: continue from the first unticked item
+- [x] 0. Checkpoint commit before round 2
+- [ ] R2-0. Data packs: farm_data_real import; Paddy Doctor photo matcher (soil pack not provided)
+- [ ] R2-1. My Farm starts empty ("Add crop" only; demo crop only via demo controls)
+- [ ] R2-2. Add crop flow with search suggestions
+- [ ] R2-3. Crop cards with real photos (Wikimedia Commons + CREDITS.md)
+- [ ] R2-4. Crop detail page: today / missed / next 7 days / stage timeline / alerts
+- [ ] R2-5. Crop health follow-up reminders
+- [ ] R2-6. Professional UI pass + screenshots in docs/screenshots/round2/
+- [ ] R2-7. Tests, demo_check x2, README, NEEDS_FROM_YOU, commit (no push)
+
 ## Phase 0 — Machine & model checks (done)
 - Mac: Apple M2 (arm64), 16 GB RAM. Free disk at start 22 GB. Ollama 0.40.21, Python 3.11, Node 25, ffmpeg present.
 - Models all ran once (`python -m backend.scripts.check_models`):

@@ -1,0 +1,102 @@
+{
+  "verified": "no",
+  "sources": [
+    "https://pmfby.gov.in/",
+    "https://pmfby.gov.in/faq"
+  ],
+  "report_within_hours": 72,
+  "report_channels": [
+    {
+      "id": "app",
+      "en": "Crop Insurance app (PMFBY)",
+      "ta": "பயிர் காப்பீட்டு செயலி (Crop Insurance App)"
+    },
+    {
+      "id": "helpline",
+      "en": "Call 14447 (PMFBY / KRPH helpline)",
+      "ta": "14447 எண்ணுக்கு அழைக்கவும்",
+      "phone": "14447"
+    },
+    {
+      "id": "bank",
+      "en": "The bank where you insured / took the crop loan",
+      "ta": "காப்பீடு செய்த / பயிர்க்கடன் வாங்கிய வங்கி"
+    },
+    {
+      "id": "officials",
+      "en": "Village Agri officer (AAO) or VAO / revenue officer",
+      "ta": "உதவி வேளாண் அலுவலர் அல்லது கிராம நிர்வாக அலுவலர்"
+    }
+  ],
+  "after_report": {
+    "surveyor_appointed_within_hours": 48,
+    "loss_assessment_within_days": 10
+  },
+  "covered_local_risks_en": [
+    "Hailstorm",
+    "Landslide",
+    "Inundation / waterlogging",
+    "Cloudburst",
+    "Natural fire",
+    "Post-harvest loss (cut and spread crop) up to 14 days from cyclone, cyclonic rain, unseasonal rain"
+  ],
+  "photos_required": [
+    {
+      "id": "wide",
+      "en": "Whole field from the bund",
+      "ta": "வரப்பில் நின்று முழு வயல்"
+    },
+    {
+      "id": "close",
+      "en": "Close-up of the damaged plants",
+      "ta": "சேதமான பயிர் அருகில்"
+    },
+    {
+      "id": "landmark",
+      "en": "Field with a landmark (tree / pump shed / boundary stone)",
+      "ta": "அடையாளத்துடன் வயல் (மரம் / மோட்டார் கொட்டகை / எல்லைக்கல்)"
+    },
+    {
+      "id": "self",
+      "en": "You standing in the field",
+      "ta": "நீங்கள் வயலில் நிற்பது போல்"
+    }
+  ],
+  "documents": [
+    {
+      "en": "Aadhaar",
+      "ta": "ஆதார்"
+    },
+    {
+      "en": "Bank passbook",
+      "ta": "வங்கி புத்தகம்"
+    },
+    {
+      "en": "Insurance receipt / policy number",
+      "ta": "காப்பீட்டு ரசீது / பாலிசி எண்"
+    },
+    {
+      "en": "Land record (Patta / Chitta / Adangal) or tenancy proof",
+      "ta": "பட்டா / சிட்டா / அடங்கல் அல்லது குத்தகை சான்று"
+    },
+    {
+      "en": "Sowing certificate (Adangal / VAO)",
+      "ta": "விதைப்பு சான்று (அடங்கல் / வி.ஏ.ஓ)"
+    }
+  ],
+  "state_relief_tn": {
+    "note_en": "Tamil Nadu govt announces input-subsidy relief per event by Government Order. Recent packages paid Rs 20,000 per hectare for paddy where damage was 33% or more. Amount and rules change each time - check the latest G.O.",
+    "note_ta": "ஒவ்வொரு பேரிடருக்கும் தமிழக அரசு அரசாணை மூலம் நிவாரணம் அறிவிக்கும். சமீபத்தில் 33% மேல் சேதமான நெல்லுக்கு ஹெக்டேருக்கு ரூ.20,000 வழங்கப்பட்டது. தொகை மாறலாம் - சமீபத்திய அரசாணை பார்க்கவும்.",
+    "damage_threshold_pct": 33,
+    "verified": "no"
+  },
+  "call_script_14447_ta": "வணக்கம். என் பெயர் {name}. {district} மாவட்டம், {village} கிராமம். நான் {crop} பயிர் {acres} ஏக்கர் பயிரிட்டுள்ளேன். {date} அன்று {event} காரணமாக பயிர் சேதமடைந்தது. சுமார் {damage_pct}% சேதம். என் பாலிசி / வங்கி: {policy}. சேத அறிவிப்பு பதிவு செய்ய வேண்டும். புகார் எண் தர முடியுமா?",
+  "call_script_14447_en": "Hello. My name is {name}, from {village}, {district} district. I grew {crop} on {acres} acres. On {date} my crop was damaged by {event}, about {damage_pct}% loss. My policy / bank: {policy}. I want to register a crop loss intimation. Please give me the complaint / docket number.",
+  "support_lines": [
+    {
+      "en": "Tele-MANAS (free mental health support)",
+      "ta": "டெலி-மனஸ் (இலவச மனநல உதவி)",
+      "phone": "14416"
+    }
+  ]
+}

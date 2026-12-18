@@ -1,0 +1,33 @@
+crop_id,pest_id,chemical,chemical_ta,formulation,dose_ai_g_per_ha,dose_form_per_ha,unit,water_l_per_ha,waiting_days,type,combination_allowed,source_url,verified,dose_form_max_per_ha,water_l_max,notes
+paddy,stem_borer,Chlorantraniliprole,குளோரான்ட்ரானிலிப்ரோல்,18.5% SC,30,150,ml,500,47,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,150,500,
+paddy,stem_borer,Flubendiamide,ஃப்ளூபென்டியமைடு,20% WG,25,125,g,500,30,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,125,500,TNAU forecast: 50 g/acre
+paddy,stem_borer,Cartap hydrochloride,கார்டாப் ஹைட்ரோகுளோரைடு,50% SP,500,1000,g,500,21,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,1000,1000,TNAU forecast: 400 g/acre
+paddy,stem_borer,Trichogramma japonicum (egg parasitoid),டிரைக்கோகிரம்மா ஜப்பானிகம்,egg card,,5,cc,0,0,bio_release,no,https://agritech.tnau.ac.in/expert_system/paddy/cppests_SB.html,no,5,0,Tie egg cards weekly from 28 DAT; not a spray
+paddy,leaf_folder,Chlorantraniliprole,குளோரான்ட்ரானிலிப்ரோல்,18.5% SC,30,150,ml,500,47,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,150,500,
+paddy,leaf_folder,Flubendiamide,ஃப்ளூபென்டியமைடு,39.35% SC,24,50,ml,375,40,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,50,500,
+paddy,leaf_folder,Cartap hydrochloride,கார்டாப் ஹைட்ரோகுளோரைடு,50% SP,500,1000,g,500,21,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,1000,1000,"Second spray, if needed, after 15 days with a different chemical (TNAU)"
+paddy,leaf_folder,Beauveria bassiana,பெவேரியா பேசியானா,1.15% WP,,2500,g,750,0,bio,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,2500,850,
+paddy,leaf_folder,Trichogramma chilonis (egg parasitoid),டிரைக்கோகிரம்மா கைலோனிஸ்,egg card,,5,cc,0,0,bio_release,no,https://agritech.tnau.ac.in/expert_system/paddy/cppests_lf.html,no,5,0,"Release 3 times at 37, 44, 51 DAT; not a spray"
+paddy,bph,Pymetrozine,பைமெட்ரோசின்,50% WG,150,300,g,500,19,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,300,500,Drain water first; spray at plant base
+paddy,bph,Buprofezin,புப்ரோஃபெசின்,25% SC,200,800,ml,400,20,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,800,500,Drain water first; spray at plant base
+paddy,bph,Triflumezopyrim,டிரைஃப்ளூமெசோபைரிம்,10% SC,25,236,ml,500,21,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,236,500,Drain water first; spray at plant base
+paddy,bph,Metarhizium anisopliae,மெட்டாரைசியம்,1.15% WP,,2500,g,500,0,bio,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,2500,500,
+paddy,bph,Azadirachtin (neem),அசாடிராக்டின் (வேப்பம்),0.15% EC,,1500,ml,500,5,bio,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,2500,500,
+paddy,gall_midge,Thiamethoxam,தையாமெத்தாக்சம்,25% WG,25,100,g,500,14,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,100,750,TNAU forecast: 40 g/acre
+paddy,gall_midge,Fipronil,ஃபிப்ரோனில்,5% SC,50,1000,ml,500,32,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,1500,500,TNAU forecast: 1 kg/ha for gall midge & whorl maggot
+paddy,blast,Tricyclazole,டிரைசைக்ளசோல்,75% WP,225,300,g,500,30,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,400,500,
+paddy,blast,Isoprothiolane,ஐசோபுரோதையோலேன்,40% EC,300,750,ml,500,60,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,750,1000,Long waiting period - not near harvest
+paddy,blast,Kasugamycin,கசுகாமைசின்,3% SL,30,1000,ml,750,30,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,1500,1000,
+paddy,blast,Pseudomonas fluorescens,சூடோமோனாஸ் ஃப்ளூரசன்ஸ்,talc,,2500,g,500,0,bio,no,https://agritech.tnau.ac.in/expert_system/paddy/cpdisblast.html,no,2500,500,"Foliar 0.5% (5 g/L) from 45 DAT, 3 times at 10-day interval; 2500 g assumes 500 L - verify"
+paddy,sheath_blight,Hexaconazole,ஹெக்சகோனசோல்,5% EC,50,1000,ml,500,40,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,1000,500,
+paddy,sheath_blight,Propiconazole,புரோபிகோனசோல்,25% EC,125,500,ml,750,30,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,500,750,
+paddy,sheath_blight,Validamycin,வேலிடாமைசின்,3% L,60,2000,ml,750,14,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,2000,750,
+paddy,sheath_blight,Pseudomonas fluorescens (TNAU Pf1 liquid),சூடோமோனாஸ் (TNAU Pf1 திரவம்),liquid,,2500,ml,500,0,bio,no,https://agritech.tnau.ac.in/crop_protection/crop_prot_crop diseases_cereals_paddy.html,no,2500,500,Foliar 5 ml/L; 2500 ml assumes 500 L - verify
+paddy,brown_spot,Propineb,புரோபினெப்,70% WP,1050,1500,g,500,,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,2000,500,Waiting period not stated in CIB&RC table
+paddy,brown_spot,Edifenphos,எடிஃபென்பாஸ்,50% EC,250,500,ml,750,21,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,600,1000,
+paddy,brown_spot,Pseudomonas fluorescens,சூடோமோனாஸ் ஃப்ளூரசன்ஸ்,talc,,0,g,0,0,bio,no,https://agritech.tnau.ac.in/expert_system/paddy/cpdisbrownspot.html,no,0,0,Seed treatment 10 g per kg seed (preventive only)
+paddy,blb,Copper hydroxide,காப்பர் ஹைட்ராக்சைடு,53.8% DF,525,1500,g,500,10,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,1500,500,
+paddy,blb,Copper sulphate pentahydrate,காப்பர் சல்பேட்,6% SC,60,1000,ml,500,21,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,1000,500,
+paddy,blb,Neem oil,வேப்ப எண்ணெய்,3% spray,,15000,ml,500,0,bio,no,https://agritech.tnau.ac.in/agriculture/agri_organic Dieases mgmt.html,no,15000,500,3% = 30 ml per litre; 15 L assumes 500 L - verify
+paddy,false_smut,Copper hydroxide,காப்பர் ஹைட்ராக்சைடு,53.8% DF,525,1500,g,500,10,chemical,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no,1500,500,
+paddy,false_smut,Propiconazole,புரோபிகோனசோல்,25% EC,125,250,ml,500,30,chemical,no,https://agritech.tnau.ac.in/crop_protection/pdf/2023/CPPS-Pest Forecast-December 2023.pdf,no,250,500,TNAU forecast: 100 ml/acre at boot leaf and milky stage (= ~250 ml/ha). Not in CIB&RC false smut list - verify label
