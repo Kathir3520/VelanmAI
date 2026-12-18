@@ -9,7 +9,13 @@
 - [x] R2-4. Crop detail page: today (tick, Listen, why) / missed + catch-up / next 7 days by day / stage timeline / this crop's alerts; basic crops: timeline + facts + note
 - [x] R2-5. Crop health follow-ups: classifier after each answer (background, temp 0, strict JSON), followups table, card on My Farm after 2 demo days, reply into the same chat; demo_check steps 7–8
 - [x] R2-6. Professional UI pass (type scale, 1 px borders, lucide icons only, colour rules, compact Claim pill) + 36 screenshots in docs/screenshots/round2/
-- [ ] R2-7. Tests, demo_check x2, README, NEEDS_FROM_YOU, commit (no push)
+- [x] R2-7. 54 tests pass, demo_check --times 2 ALL PASSED (8 steps), README demo script + NEEDS_FROM_YOU updated, committed (not pushed)
+
+## Round 2 — R2-7 finish (done)
+- 54 backend tests pass; frontend type check passes; `demo_check --times 2`: all 8 steps passed both times.
+- Timings (run 1 / run 2): speech→text 2.1 / 3.3 s; Ask turns 0.1–1.6 s to the first words; leaf photo 23 / 42 s; leaf-spot question (2 turns) 28 / 36 s in total; follow-up classifier 1.3–2.4 s in the background. Earlier today speech→text took 7–17 s while the Mac was swapping (6 GB swap, 11 % memory free) — the first voice call after a pause is slow when memory is tight.
+- Photo check on the 100 held-out Paddy Doctor photos: the photo search put the right label first for 88/100; the full answer with the Gemma check was 23 correct, 77 "not sure", 0 wrong (Gemma said UNSURE 64 times, 57 of them on a correct match). Safe, but too cautious — the main thing to improve.
+- README demo script rewritten for Round 2; NEEDS_FROM_YOU lists the dose check (verified=no), your village soil values, your leaf photos and voice notes (all skipped for now, as asked).
 
 ## Round 2 — R2-6 professional UI (done)
 - One type scale everywhere (body 15 px, Tamil line-height 1.55, secondary 13, card titles 16, page titles 20, stat numbers max 28), 1 px #E5E7EB borders, 12 px corners, no shadows or gradients, 44 px buttons. All emojis replaced by lucide icons (weather too); one icon line width (1.75), 20 px in cards, 22 px in the tab bar.

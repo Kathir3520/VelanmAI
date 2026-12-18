@@ -4,11 +4,11 @@ A Tamil-first phone web app for paddy farmers in Tamil Nadu. Everything runs **o
 
 | Tab | What it does |
 |---|---|
-| **என் வயல் / My Farm** | Set up a crop → "is it suitable?" card (green/yellow/red) → shopping list → day-by-day schedule. Weather alerts at the top (Listen / Investigate / Ask / OK). |
+| **என் வயல் / My Farm** | Starts empty with one **Add crop** button. Add crop asks one thing per screen (crop search in Tamil / English / Tanglish with real photos, place once, acres or cents, already planted?). New crop → "is it suitable?" card → shopping list → plan. Planted crop → today, missed tasks with catch-up advice, next 7 days, stage timeline. Weather alerts and crop health follow-ups ("2 days ago you asked about leaf spots — how is the crop now?") at the top. |
 | **கேளுங்கள் / Ask** | Speak or type a question in Tamil. One question back at a time, read-back before any dose, dose card written by code (never by the AI), waiting period, source link, voice answer. Photo of a leaf or a pesticide label works too. |
 | **வானிலை / Weather** | 7-day forecast (Open-Meteo, free) and spray-time advice. |
 | **சந்தை விலை / Mandi** | Prices per kg, my crop pinned, trend, best market after transport. **Sample data.** |
-| **பேரிடர் இழப்பீடு / Disaster Claim** (red button) | Tell what happened → 4 guided photos → Tamil + English report (PDF) → to-do list with the 72-hour timer, call 14447, "Need help?". |
+| **பேரிடர் இழப்பீடு / Disaster Claim** (red pill, top bar) | Tell what happened → 4 guided photos → Tamil + English report (PDF) → to-do list with the 72-hour timer, call 14447, "Need help?". |
 
 ## Start it
 
@@ -39,7 +39,7 @@ Install a built copy to test offline: `npm --prefix frontend run build && npm --
 
 ## Demo
 
-- **Demo controls (hidden):** press and hold the app logo (top left) for 1 second → simulate rain, skip days, skip to day N, reset.
+- **Demo controls (hidden):** press and hold the app logo (top left) for 1 second → load demo crop (paddy, day 40), simulate rain, skip days, skip to day N, reset. My Farm is empty until you add a crop or load the demo crop.
 - **Reset everything:** demo panel → Reset (or `curl -X POST localhost:8000/demo/reset`). Don't delete `data/app.db` while the server runs.
 - **Check the whole demo script automatically** (it resets the data first):
 
@@ -47,7 +47,16 @@ Install a built copy to test offline: `npm --prefix frontend run build && npm --
 .venv/bin/python -m backend.scripts.demo_check --times 2
 ```
 
-Demo script: (1) My Farm new farmer → yellow card → shopping list → schedule. (2) Simulate rain + skip to Day 21 → red alert → Listen. (3) Ask by voice about leaf folder dose → read-back → text + voice answer. (4) Ask with a leaf photo → diagnosis (or "not sure → officer / 1551") → dose card. (5) Disaster Claim → questions → photos → report → to-do. (6) Mandi → my crop pinned.
+Demo script (Round 2):
+1. My Farm is empty → **Add crop** → type "nel" → paddy → Orathanadu → 2 acres → "Yes, planted" → stage "tillering" → the crop page shows **today**, **missed tasks with catch-up advice**, next 7 days and the stage timeline.
+2. Demo panel → simulate rain → red alert ("moved because rain is expected") → Listen.
+3. Ask by voice about the leaf folder dose → read-back → dose card + text + voice answer with source.
+4. Ask with a leaf photo → matched reference photos → diagnosis, or "not sure → officer / 1551".
+5. Ask "நெல் இலையில் பழுப்பு புள்ளிகள் இருக்கு" (leaf spots) → answer with source.
+6. Demo panel → skip day twice → the **follow-up card** appears at the top of My Farm → pick "Worse" → Reply → the same chat asks for a photo and points to the officer / KVK.
+7. Disaster Claim → questions → photos → report → to-do. 8. Mandi → my crop pinned.
+
+`demo_check` runs these steps against the live server (8 steps).
 
 ## Data
 
@@ -57,7 +66,7 @@ Facts come **only** from the files in `data/` (see `data/README.md`). If a real 
 .venv/bin/python -m backend.scripts.import_all
 ```
 
-Photo matching needs Paddy Doctor reference photos in `data/paddy_doctor/` then `python -m backend.scripts.build_photo_index`. What only you can provide is listed in `NEEDS_FROM_YOU.md`.
+Photo matching uses Paddy Doctor reference photos in `data/paddy_doctor/` (200 per class, 20 per class held out for testing): `python -m backend.scripts.build_photo_index`. Crop photos are from Wikimedia Commons (credits in `frontend/public/crops/CREDITS.md`, shown on the About page). Screenshots of every screen: `docs/screenshots/round2/`. What only you can provide is listed in `NEEDS_FROM_YOU.md`.
 
 ## Tests
 
