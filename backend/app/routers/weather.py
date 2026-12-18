@@ -1,4 +1,5 @@
 from typing import Optional
+from .. import refdata
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from .. import clock
@@ -29,7 +30,7 @@ def weather(village: Optional[str] = None, s: Session = Depends(get_session)):
     advice = [a.data_json for a in s.exec(select(Alert).where(Alert.for_date == clock.today()).where(Alert.status != "ok"))]
     import json
     return {
-        "village": wx["village"], "district": wx["district"], "fetched_at": wx["fetched_at"].isoformat(), "stale": wx["stale"],
+        "village": wx["village"], "village_ta": (refdata.one("soil_village", village=wx["village"]) or {}).get("village_ta") or wx["village"], "district": wx["district"], "fetched_at": wx["fetched_at"].isoformat(), "stale": wx["stale"],
         "simulated_rain": clock.get_state("simulate_rain", "0") == "1", "demo_offset": clock.offset_days(),
         "current": {**current, "time": current["time"].isoformat()},
         "hourly_today": [{**h, "time": h["time"].isoformat()} for h in hours_today],

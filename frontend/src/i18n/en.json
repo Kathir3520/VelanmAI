@@ -242,7 +242,9 @@
     "updated": "Updated {{time}}",
     "farmAlerts": "Farm advice",
     "setupFirst": "Set up My Farm to see weather for your village.",
-    "cached": "Saved forecast (offline)"
+    "cached": "Saved forecast (offline)",
+    "rainToday": "Rain chance today: {{n}}%",
+    "todo": "What to do today"
   },
   "mandi": {
     "title": "Mandi prices",
