@@ -71,10 +71,10 @@ export function Badge({ children, tone = 'gray' }: { children: ReactNode; tone?:
   return <span className={`inline-flex items-center text-sm px-2 py-0.5 rounded-full border ${c}`}>{children}</span>
 }
 
-export function UnverifiedBadge({ verified }: { verified?: string | boolean }) {
+export function UnverifiedBadge({ verified, sample }: { verified?: string | boolean; sample?: boolean }) {
   const { t } = useTranslation()
   if (verified === true || verified === 'yes') return null
-  return <Badge tone="gold">⚠ {t('app.unverified')}</Badge>
+  return <Badge tone="gold">{sample ? t('app.sample') : t('app.unverified')}</Badge>
 }
 
 export function SampleBadge() {

@@ -7,13 +7,15 @@ from ..db import engine
 from ..models.tables import Profile, FarmCrop, TaskInstance
 from ..engines import fertiliser, suitability, schedule
 
-# Display names for fixed inputs referenced by crop_calendar.input_id (names only, never quantities).
-INPUT_NAMES = {
-    "pseudomonas": ("Pseudomonas fluorescens (bio)", "சூடோமோனாஸ் (உயிர் மருந்து)"),
-    "dap": ("DAP", "டிஏபி"),  # same name as fertilisers.csv so bags are counted
-    "fym": ("Farmyard manure", "தொழு உரம்"),
-    "azos": ("Azospirillum + Phosphobacteria", "அசோஸ்பைரில்லம் + பாஸ்போபாக்டீரியா"),
-}
+def fert_product(input_id):
+    """crop_calendar.input_id -> fertilisers.csv product name (via inputs.csv), or None if not a fertiliser."""
+    r = refdata.input_row(input_id)
+    return r.get("fertiliser_product") if r and r.get("kind") == "fertiliser" else None
+
+
+def input_names(input_id):
+    r = refdata.input_row(input_id)
+    return (r["name_en"], r["name_ta"]) if r else (input_id, input_id)
 UNIT_TA = {"kg": "கிலோ", "g": "கிராம்", "ml": "மி.லி", "l": "லிட்டர்"}
 
 
@@ -44,9 +46,13 @@ def fert_plan(fc: FarmCrop, profile: Profile):
     crop = crop_row(fc.crop_id, fc.variety)
     soil, _ = soil_rows(profile.district, profile.village)
     factors = fertiliser.soil_factors(refdata.rows("soil_adjustment"), ratings(soil))
+    ferts = refdata.rows("fertilisers")
+    cal = calendar(fc.crop_id, fc.method)
+    if crop and ferts and any(fert_product(r.get("input_id")) for r in cal):
+        # real calendar: fixed kg per acre per task (no soil adjustment — the soil values are still sample)
+        return fertiliser.fixed_plan(cal, fc.acres, ferts, fert_product)
     splits = [{"task_id": r["task_id"], "n": r.get("split_n_pct") or 0, "p": r.get("split_p_pct") or 0, "k": r.get("split_k_pct") or 0}
               for r in calendar(fc.crop_id, fc.method) if (r.get("input_id") or "").startswith("fert_")]
-    ferts = refdata.rows("fertilisers")
     if not crop or not ferts:
         return None
     return fertiliser.calc_splits(crop, fc.acres, factors, splits, ferts)
@@ -76,7 +82,7 @@ def task_inputs(row, fc: FarmCrop, crop, plan):
     iid = row.get("input_id")
     if not iid:
         return []
-    if iid.startswith("fert_"):
+    if iid.startswith("fert_") or fert_product(iid):
         return [{"name_en": p["product"], "name_ta": p["name_ta"], "qty": p["kg"], "unit": "kg", "bags": p["bags"], "bag_kg": p["bag_kg"]}
                 for p in (plan or {}).get("per_task", {}).get(row["task_id"], [])]
     qty, unit = row.get("qty_per_acre"), row.get("unit") or ""
@@ -87,7 +93,7 @@ def task_inputs(row, fc: FarmCrop, crop, plan):
         total, unit = qty * seed_kg, "g"
     else:
         total = qty * fc.acres
-    en, ta = INPUT_NAMES.get(iid, (iid, iid))
+    en, ta = input_names(iid)
     return [{"name_en": en, "name_ta": ta, "qty": round(total, 1), "unit": unit}]
 
 
@@ -122,7 +128,7 @@ def task_view(ti: TaskInstance, fc: FarmCrop, crop, plan, today):
 
 def pest_view(p):
     return {"pest_id": p["pest_id"], "name_en": p["name_en"], "name_ta": p["name_ta"], "threshold_en": p.get("threshold_text"),
-            "threshold_ta": p.get("threshold_text_ta"), "ipm_en": p.get("ipm_bio_options"), "ipm_ta": p.get("ipm_bio_options_ta"),
+            "threshold_ta": p.get("threshold_text_ta"), "ipm_en": p.get("ipm_bio_options"), "ipm_ta": p.get("ipm_bio_options_ta"), "threshold_not_stated": bool(p.get("threshold_not_stated")),
             "symptoms_en": p.get("symptoms_en"), "symptoms_ta": p.get("symptoms_ta"), **refdata.meta(p)}
 
 
@@ -134,12 +140,15 @@ def crop_summary(s: Session, fc: FarmCrop, profile: Profile, full=False):
     tasks = [v for v in (task_view(t, fc, crop, plan, today) for t in tis) if v]
     built = schedule.build_tasks(calendar(fc.crop_id, fc.method), fc.crop_id, fc.method, crop["duration_days"], fc.sowing_date)
     prog = schedule.progress(fc.sowing_date, crop["duration_days"], today)
-    stage = schedule.stage_for_day(built, prog["day"], crop["duration_days"])
+    st_row = refdata.stage_at(fc.crop_id, prog["day"])
+    stage = st_row["stage_id"] if st_row else schedule.stage_for_day(built, prog["day"], crop["duration_days"])
     in7 = today + timedelta(days=7)
     out = {
         "id": fc.id, "crop_id": fc.crop_id, "variety": fc.variety, "acres": fc.acres, "method": fc.method, "path": fc.path,
         "status": fc.status, "water_source": fc.water_source, "sowing_date": fc.sowing_date.isoformat(), "today": today.isoformat(),
         "name_en": crop["name_en"], "name_ta": crop["name_ta"], **prog, "stage": stage,
+        "stage_en": st_row["stage_en"] if st_row else None, "stage_ta": st_row["stage_ta"] if st_row else None,
+        "support_level": crop.get("support_level") or "full",
         "today_tasks": [t for t in tasks if t["status"] in ("do_now", "late_ok")],
         # missed = recently late tasks only (older skipped ones are just noise for the farmer)
         "missed": [t for t in tasks if (t["status"] == "late_ok") or (t["status"] == "skipped" and t["stored_status"] != "skipped"
@@ -168,7 +177,8 @@ def shopping(fc: FarmCrop, profile: Profile):
     fert_names = {f["product"] for f in refdata.rows("fertilisers")}
     fert_items = [{"name_en": p["product"], "name_ta": p["name_ta"], "qty": p["kg"], "unit": "kg"} for p in (plan or {}).get("total", [])]
     for row in calendar(fc.crop_id, fc.method):
-        fert_items += [i for i in task_inputs(row, fc, crop, plan) if i["name_en"] in fert_names and not (row.get("input_id") or "").startswith("fert_")]
+        fert_items += [i for i in task_inputs(row, fc, crop, plan) if i["name_en"] in fert_names
+                       and not (row.get("input_id") or "").startswith("fert_") and not fert_product(row.get("input_id"))]
     for i in merge_inputs(fert_items):
         items.append({"group": "fertiliser", **i, "verified": False, "sample": refdata.is_sample("fertilisers")})
     for part in (crop.get("organic_inputs") or "").split(";"):
@@ -182,10 +192,13 @@ def shopping(fc: FarmCrop, profile: Profile):
             if unit == "kg" and q >= 1000:
                 q, unit = q / 1000, "t"
             items.append({"group": "organic", "name_en": bits[0], "name_ta": bits[1], "qty": round(q, 2), "unit": unit, **refdata.meta(crop)})
+    other = []
     for row in calendar(fc.crop_id, fc.method):
-        if row.get("input_id") == "pseudomonas":
-            for i in task_inputs(row, fc, crop, plan):
-                items.append({"group": "organic", **i, **refdata.meta(row)})
+        ir = refdata.input_row(row.get("input_id"))
+        if ir and ir["kind"] in ("manure", "bio"):   # seed is listed above from crops.csv; fertilisers above
+            other += [{**i, "_meta": refdata.meta(row)} for i in task_inputs(row, fc, crop, plan)]
+    for i in merge_inputs([{k: v for k, v in i.items() if k != "_meta"} for i in other]):
+        items.append({"group": "organic", **i, **next(o["_meta"] for o in other if o["name_en"] == i["name_en"])})
     return {"items": items, "need_kg": (plan or {}).get("need_kg"), "factors": (plan or {}).get("factors"),
             "sample": refdata.is_sample("crops")}
 

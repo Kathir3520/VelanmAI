@@ -63,10 +63,14 @@ def test_dose_flow_one_question_readback_and_guard(client):
     assert not [e for e, _ in evs if e == "dose"]
     evs = events(client.post(f"/ask/readback/{rb[0]['message_id']}/confirm", json={"ok": True}).text)
     cards = [d for e, d in evs if e == "dose"][0]["cards"]
-    assert cards[0]["per_tank"] == 4.8 and cards[0]["tanks"] == 26
+    assert cards[0]["type"] in ("bio", "bio_release")             # bio options first
+    chl = next(c for c in cards if c["chemical"] == "Chlorantraniliprole")
+    assert chl["per_tank"] == 4.8 and chl["tanks"] == 26 and chl["waiting_days"] == 47
+    egg = next(c for c in cards if c["type"] == "bio_release")
+    assert egg["instruction_only"] and egg["per_tank"] is None   # egg cards are not a spray
     txt = text_of(evs)
     assert "999" not in txt                                     # invented number blocked
-    assert "4.8" in txt and "40" in txt and "அளவுக் கோப்பை" in txt   # code-written dose + waiting days + measuring cup
+    assert "53.3" in txt and "அளவுக் கோப்பை" in txt and "லேபிளில் இல்லை" in txt  # first spray (bio) + measuring cup + unknown wait
     assert [d for e, d in evs if e == "sources"][0]["sources"]
 
 

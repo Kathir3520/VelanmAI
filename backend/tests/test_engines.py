@@ -117,3 +117,15 @@ def test_scheme_matcher():
     assert schemes.match(s, {"crops": ["paddy"], "owner": False})["eligible"] is False
     assert schemes.match({"eligibility_json": {"acres_max": 5}}, {"acres": 8})["eligible"] is False
     assert schemes.match({"eligibility_json": {}}, {})["reasons"] == ["all_farmers"]
+
+
+def test_real_paddy_calendar_fertiliser_matches_npk_per_acre():
+    """Data pack check: the paddy calendar's urea/DAP/MOP per acre must supply N 60.7 / P2O5 20.2 / K2O 20.2 kg (±0.5)."""
+    from backend.app import refdata
+    from backend.app.engines import fertiliser
+    from backend.app.services.farm import fert_product
+    cal = [r for r in refdata.rows("crop_calendar") if r["crop_id"] == "paddy" and r["method"] == "transplanted"]
+    if not any(fert_product(r.get("input_id")) for r in cal):
+        import pytest; pytest.skip("real calendar not loaded")
+    need = fertiliser.fixed_plan(cal, 1.0, refdata.rows("fertilisers"), fert_product)["need_kg"]
+    assert abs(need["N"] - 60.7) <= 0.5 and abs(need["P2O5"] - 20.2) <= 0.5 and abs(need["K2O"] - 20.2) <= 0.5, need

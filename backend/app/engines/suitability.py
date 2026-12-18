@@ -54,7 +54,7 @@ def check_water(crop, source):
 
 
 def check_season(crop, month):
-    months = [int(m) for m in (crop.get("sowing_months") or [])]
+    months = crop.get("sowing_month_nums") or [int(m) for m in (crop.get("sowing_months") or []) if str(m).isdigit()]
     if not months:
         return {"check": "season", "result": "unknown", "reason": "no_data"}
     ok = month in months

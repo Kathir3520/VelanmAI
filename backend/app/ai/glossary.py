@@ -6,7 +6,14 @@ THRESHOLD = 85
 
 
 def _terms():
-    return {r["local_term"]: r for r in refdata.rows("glossary")}
+    out = {}
+    for r in refdata.rows("glossary"):
+        for v in r.get("variants") or []:      # Tanglish spellings typed by farmers
+            if len(v) > 3:
+                out.setdefault(v.lower(), r)
+        if r.get("local_term"):
+            out[r["local_term"]] = r
+    return out
 
 
 def correct(text: str):
@@ -20,9 +27,12 @@ def correct(text: str):
         if term in out and terms[term]["standard_ta"] != term:
             out = out.replace(term, terms[term]["standard_ta"]); fixes.append((term, terms[term]["standard_ta"]))
     single = [t for t in terms if " " not in t]
+    std_words = {w for r in terms.values() for w in (r.get("standard_ta") or "").split()}  # already standard: leave alone
     words = out.split()
     for i, w in enumerate(words):
         core = w.strip(".,?!")
+        if core in std_words:
+            continue
         if len(core) < 3 or core in single:
             m = (core, 100, None) if core in single else None
         else:

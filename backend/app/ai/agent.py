@@ -186,6 +186,12 @@ def readback_text(st, lang):
     return T("bot.ask.readback", lang, what=what, details=", ".join(parts))
 
 
+def sent(x):
+    """Data text used inside a sentence: end it with a full stop so sentences don't run together."""
+    x = (x or "").strip()
+    return x if not x or x[-1] in ".?!" else x + "."
+
+
 def fmt(n):
     return str(int(n)) if float(n) == int(float(n)) else str(n)
 
@@ -384,14 +390,21 @@ def answer_dose(st, lang):
     out = []
     if not res["approved"]:
         out.append(T("bot.ask.notApproved", lang, chemical=res["asked_chemical"]))
-    if pest.get("ipm_ta"):
-        out.append(T("bot.ask.ipmFirst", lang, text=pest["ipm_ta"] if ta else pest["ipm_en"]))
-    if pest.get("threshold_ta"):
-        out.append(T("bot.ask.sprayOnlyIf", lang, text=pest["threshold_ta"] if ta else pest["threshold_en"]))
-    for d in cards[:1]:
+    ipm = (pest.get("ipm_ta") if ta else None) or pest.get("ipm_en")
+    if ipm:
+        out.append(sent(T("bot.ask.ipmFirst", lang, text=ipm)))
+    thr = (pest.get("threshold_ta") if ta else None) or pest.get("threshold_en")
+    if pest.get("threshold_not_stated") or not thr:
+        out.append(T("bot.ask.thresholdNotStated", lang))
+    else:
+        out.append(sent(T("bot.ask.sprayOnlyIf", lang, text=thr)))
+    for d in [c for c in cards if c.get("instruction_only") and c.get("total_product")][:1]:
+        out.append(T("bot.ask.releaseLine", lang, chemical=d["chemical_ta"] if ta else d["chemical"], total=fmt(d["total_product"]),
+                     unit=T(f"bot.unit.{d['unit']}", lang), acres=fmt(d["acres"])))
+    for d in [c for c in cards if not c.get("instruction_only")][:1]:
         out.append(T("bot.ask.doseLine", lang, chemical=d["chemical_ta"] if ta else d["chemical"], formulation=d["formulation"],
-                     per_tank=d["per_tank"], unit=T(f"bot.unit.{d['unit']}", lang), tank_l=fmt(d["tank_l"]), tanks=d["tanks"],
-                     waiting_days=d["waiting_days"]))
+                     per_tank=fmt(d["per_tank"]), unit=T(f"bot.unit.{d['unit']}", lang), tank_l=fmt(d["tank_l"]), tanks=d["tanks"]))
+        out.append(T("bot.ask.waitLine", lang, n=d["waiting_days"]) if d.get("waiting_days") else T("bot.ask.waitUnknown", lang))
     out.append(T("bot.ask.measuringCup", lang))
     if len(cards) > 1:
         out.append(T("bot.ask.anotherOption", lang))
@@ -437,6 +450,8 @@ def answer_disease(st, lang, diagnosis=None):
             cands = [s["pest"]] + cands[:1]
         final = cands[0] if hits and (len(hits) == 1 or hits[0]["score"] > 1.5 * hits[1]["score"]) else None
         facts["note"] = "Diagnosis from the farmer's words only (no photo) — say it is a possibility and ask for a photo."
+    if diagnosis and final == "healthy":   # matched healthy reference photos AND the photo check agreed
+        return {}, "", T("bot.ask.photoHealthy", lang), {"template_only": True, "tail": T("bot.ask.healthyTail", lang)}, sources
     infos = [tools.pest_info(c) for c in cands if tools.pest_info(c)]
     facts["candidates"] = infos
     facts["likely"] = final
@@ -453,12 +468,15 @@ def answer_disease(st, lang, diagnosis=None):
     else:
         head = T(f"bot.ask.{via}MayBe", lang, names=T("bot.ask.or", lang).join(nm(i) for i in infos))
     # body (LLM, streamed): explanation only. fallback if the LLM fails or says a number that is not in the data
-    fb = [T("bot.ask.symptomsAre", lang, text=p["symptoms_ta"] if ta else p["symptoms_en"]) if p.get("symptoms_en") else "",
-          T("bot.ask.ipmFirst", lang, text=p["ipm_ta"] if ta else p["ipm_en"]) if (final and p.get("ipm_en")) else ""]
+    tx = lambda k: (p.get(k + "_ta") if ta else None) or p.get(k + "_en")
+    fb = [sent(T("bot.ask.symptomsAre", lang, text=tx("symptoms"))) if p.get("symptoms_en") else "",
+          sent(T("bot.ask.ipmFirst", lang, text=tx("ipm"))) if (final and p.get("ipm_en")) else ""]
     # tail (code): the safety lines
     tail = []
-    if final and p.get("threshold_en"):
-        tail.append(T("bot.ask.chemOnlyIf", lang, text=p["threshold_ta"] if ta else p["threshold_en"]))
+    if final and p.get("threshold_en") and not p.get("threshold_not_stated"):
+        tail.append(sent(T("bot.ask.chemOnlyIf", lang, text=tx("threshold"))))
+    elif final:
+        tail.append(T("bot.ask.thresholdNotStated", lang))
     if not final:
         tail.append(T("bot.ask.notSure", lang))
     tail.append(T("bot.ask.newPhoto", lang))

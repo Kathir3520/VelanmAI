@@ -1,0 +1,10 @@
+nutrient,rating,factor,source_url,verified
+N,L,1.25,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no
+N,M,1.0,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no
+N,H,0.75,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no
+P,L,1.25,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no
+P,M,1.0,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no
+P,H,0.75,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no
+K,L,1.25,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no
+K,M,1.0,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no
+K,H,0.75,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_rice.html,no

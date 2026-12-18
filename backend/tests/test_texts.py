@@ -48,7 +48,7 @@ def test_no_tamil_sentences_left_in_python():
 def test_dose_answer_written_by_code_without_llm(monkeypatch):
     from backend.app.ai import agent, llm
     monkeypatch.setattr(llm, "stream", lambda *a, **k: (_ for _ in ()).throw(AssertionError("LLM must not write dose answers")))
-    st = {"slots": {"crop": "paddy", "pest": "leaf_folder", "acres": 2, "tank_l": 16}, "type": "dose"}
+    st = {"slots": {"crop": "paddy", "pest": "stem_borer", "acres": 2, "tank_l": 16}, "type": "dose"}
     facts, rules, text, extra, sources = agent.answer_dose(st, "ta")
     assert extra["template_only"] and extra["dose_cards"]
     assert "அளவுக் கோப்பை" in text and "காத்திருங்கள்" in text   # measuring cup + waiting period, from ta.json

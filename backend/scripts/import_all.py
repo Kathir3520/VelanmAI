@@ -13,6 +13,7 @@ from backend.app.db import engine, init_db
 from backend.app.models.tables import RefRow
 from backend.app.refschema import DATASETS
 from backend.app import refdata
+from backend.app.refadapt import derive
 
 
 class RowError(Exception):
@@ -56,8 +57,24 @@ def pick_file(spec) -> tuple[Path | None, bool]:
     return None, True
 
 
-def load_dataset(name, spec):
+def load_dataset(name, spec, loaded=None):
     path, is_sample = pick_file(spec)
+    if spec.get("also_sample") and path and not is_sample:
+        rep1, rows1 = _load_file(name, spec, path, False, loaded)
+        stem, ext = spec["file"].rsplit(".", 1)
+        sp = settings.data_dir / "sample" / f"{stem}_sample.{ext}"
+        if sp.exists():
+            rep2, rows2 = _load_file(name, spec, sp, True, loaded)
+            have = {json.loads(r.row_json).get("local_term") for r in rows1}
+            rows2 = [r for r in rows2 if json.loads(r.row_json).get("local_term") not in have]
+            rep1["loaded"] += len(rows2); rep1["unverified"] += len(rows2); rep1["errors"] += rep2["errors"]
+            rep1["file"] += " + sample"
+            rows1 += rows2
+        return rep1, rows1
+    return _load_file(name, spec, path, is_sample, loaded)
+
+
+def _load_file(name, spec, path, is_sample, loaded):
     report = {"dataset": name, "file": str(path.relative_to(settings.data_dir)) if path else "-", "loaded": 0, "rejected": 0,
               "unverified": 0, "sample": is_sample, "errors": []}
     if not path:
@@ -84,8 +101,12 @@ def load_dataset(name, spec):
                     if row.get(col) not in (None,) and row.get(col) not in allowed:
                         raise RowError(f"{col}: '{row.get(col)}' not one of {sorted(allowed)}")
                 for col in spec.get("positive", []):
-                    if row.get(col) is not None and row[col] <= 0:
+                    if row.get(col) is not None and row[col] <= 0 and not (spec.get("positive_unless_notes") and row.get("notes")):
                         raise RowError(f"{col} must be > 0")
+                extra = [c for c in (reader.fieldnames or []) if c not in spec["columns"]]
+                for c in extra:  # keep unknown extra columns as plain text instead of dropping them
+                    row[c] = (raw.get(c) or "").strip() or None
+                row = derive(name, row, loaded or {})
                 verified = row.get("verified") == "yes" if "verified" in spec["columns"] else not is_sample
                 out.append(RefRow(dataset=name, row_json=json.dumps(row, ensure_ascii=False), verified=verified, is_sample=is_sample))
                 report["loaded"] += 1
@@ -99,10 +120,14 @@ def load_dataset(name, spec):
 def run(verbose=True):
     init_db()
     reports = []
+    loaded = {}
+    order = sorted(DATASETS, key=lambda n: (n not in ("inputs", "crop_stages", "glossary"), 0))  # pests/calendar use these
     with Session(engine) as s:
         s.exec(delete(RefRow))
-        for name, spec in DATASETS.items():
-            rep, rows = load_dataset(name, spec)
+        for name in order:
+            spec = DATASETS[name]
+            rep, rows = load_dataset(name, spec, loaded)
+            loaded[name] = [json.loads(r.row_json) for r in rows]
             s.add_all(rows)
             reports.append(rep)
         s.commit()

@@ -1,0 +1,9 @@
+input_id,name_en,name_ta,kind,fertiliser_product,source_url,verified
+urea,Urea,யூரியா,fertiliser,Urea,,no
+dap,DAP,டிஏபி,fertiliser,DAP,,no
+mop,MOP (potash),பொட்டாஷ் (எம்ஓபி),fertiliser,MOP,,no
+fym,Farmyard manure,தொழு உரம்,manure,,,no
+pseudomonas,Pseudomonas fluorescens (bio),சூடோமோனாஸ் (உயிர் மருந்து),bio,,,no
+biofert,Azospirillum + Phosphobacteria (biofertiliser),அசோஸ்பைரில்லம் + பாஸ்போபாக்டீரியா (உயிர் உரம்),bio,,,no
+azos,Azospirillum + Phosphobacteria,அசோஸ்பைரில்லம் + பாஸ்போபாக்டீரியா,bio,,,no
+seed_paddy,Paddy seed,நெல் விதை,seed,,,no

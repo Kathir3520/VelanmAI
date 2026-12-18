@@ -1,0 +1,14 @@
+crop_id,pest_id,chemical,chemical_ta,formulation,dose_ai_g_per_ha,dose_form_per_ha,unit,water_l_per_ha,waiting_days,type,combination_allowed,source_url,verified
+paddy,leaf_folder,Chlorantraniliprole,குளோரான்ட்ரானிலிப்ரோல்,18.5 SC,30,150,ml,500,40,insecticide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,leaf_folder,Flubendiamide,ஃப்ளூபென்டியமைடு,39.35 SC,20,50,ml,500,30,insecticide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,stem_borer,Chlorantraniliprole,குளோரான்ட்ரானிலிப்ரோல்,18.5 SC,30,150,ml,500,40,insecticide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,stem_borer,Fipronil,ஃபிப்ரோனில்,5 SC,50,1000,ml,500,30,insecticide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,bph,Buprofezin,புப்ரோஃபெசின்,25 SC,200,800,ml,500,20,insecticide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,bph,Pymetrozine,பைமெட்ரோசின்,50 WG,150,300,g,500,14,insecticide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,blast,Tricyclazole,டிரைசைக்ளசோல்,75 WP,225,300,g,500,30,fungicide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,blast,Azoxystrobin,அசாக்ஸிஸ்ட்ரோபின்,23 SC,125,500,ml,500,30,fungicide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,sheath_blight,Hexaconazole,ஹெக்சகோனசோல்,5 EC,50,1000,ml,500,30,fungicide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,sheath_blight,Validamycin,வாலிடாமைசின்,3 L,60,2000,ml,500,14,fungicide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,brown_spot,Mancozeb,மான்கோசெப்,75 WP,1500,2000,g,500,15,fungicide,no,https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides,no
+paddy,blast,Pseudomonas fluorescens,சூடோமோனாஸ் ஃப்ளோரசன்ஸ்,1% WP,0,1000,g,500,0,bio,no,https://agritech.tnau.ac.in/crop_protection/rice/crop_prot_crop_insect_rice.html,no
+paddy,sheath_blight,Pseudomonas fluorescens,சூடோமோனாஸ் ஃப்ளோரசன்ஸ்,1% WP,0,1000,g,500,0,bio,no,https://agritech.tnau.ac.in/crop_protection/rice/crop_prot_crop_insect_rice.html,no

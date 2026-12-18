@@ -1,0 +1,62 @@
+crop_id,stage_id,stage_en,stage_ta,from_day,to_day,day_basis,is_estimated,source_url,verified
+paddy,nursery,Nursery,நாற்றங்கால்,0,20,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy,establishment,Transplant & establishment,நடவு,21,34,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy,tillering,Active tillering,தூர் கட்டும் பருவம்,35,44,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy,panicle_init,Panicle initiation,கதிர் உருவாகும் பருவம்,45,69,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy,heading,Heading & flowering,கதிர் வெளிவரும் / பூக்கும் பருவம்,70,85,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy,grain_fill,Grain filling,பால் பிடிக்கும் பருவம்,86,104,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy,maturity,Maturity & harvest,முதிர்ச்சி / அறுவடை,105,112,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy_samba,nursery,Nursery,நாற்றங்கால்,0,37,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy_samba,tillering,Active tillering,தூர் கட்டும் பருவம்,55,84,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy_samba,panicle_init,Panicle initiation,கதிர் உருவாகும் பருவம்,85,114,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy_samba,heading,Heading & flowering,கதிர் வெளிவரும் பருவம்,115,130,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy_samba,maturity,Grain fill & maturity,முதிர்ச்சி,131,157,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+maize,establishment,Germination & establishment,முளைப்பு,1,14,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+maize,vegetative,Vegetative,வளர்ச்சி பருவம்,15,39,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+maize,flowering,Flowering (critical for water 45-65),பூக்கும் பருவம்,40,65,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+maize,maturity,Maturity,முதிர்ச்சி,66,110,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+ragi,nursery,Nursery,நாற்றங்கால்,1,18,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+ragi,vegetative,Vegetative (main field),வளர்ச்சி பருவம்,19,40,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+ragi,flowering,Flowering,பூக்கும் பருவம்,41,75,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+ragi,maturity,Maturity,முதிர்ச்சி,76,100,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+wheat,cri,Crown root initiation,வேர் உருவாகும் பருவம்,15,20,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+wheat,tillering,Active tillering,தூர் கட்டும் பருவம்,35,40,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+wheat,flowering,Flowering,பூக்கும் பருவம்,50,55,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+wheat,grain_fill,Grain filling,மணி பிடிக்கும் பருவம்,70,75,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+wheat,maturity,Maturity,முதிர்ச்சி,76,110,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+groundnut,pre_flowering,Pre-flowering,பூக்கும் முன்,1,25,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+groundnut,flowering,Flowering & pegging (gypsum 40-45 d),பூக்கும் / விழுது இறங்கும் பருவம்,26,60,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+groundnut,maturity,Pod fill & maturity,காய் முதிர்ச்சி,61,102,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+cowpea,vegetative,Vegetative,வளர்ச்சி பருவம்,1,39,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+cowpea,flowering,Flowering (50% at 40-45 d),பூக்கும் பருவம்,40,55,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+cowpea,maturity,Pod fill & maturity,காய் முதிர்ச்சி,56,72,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+bengalgram,vegetative,Vegetative,வளர்ச்சி பருவம்,1,39,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+bengalgram,flowering,Flowering (50% at 40 d),பூக்கும் பருவம்,40,55,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+bengalgram,maturity,Pod fill & maturity,காய் முதிர்ச்சி,56,85,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+horsegram,vegetative,Vegetative,வளர்ச்சி பருவம்,1,44,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+horsegram,flowering,Flowering (50% at 45-50 d),பூக்கும் பருவம்,45,65,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+horsegram,maturity,Pod fill & maturity,காய் முதிர்ச்சி,66,102,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+soybean,vegetative,Vegetative,வளர்ச்சி பருவம்,1,38,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+soybean,flowering,Flowering (50% at 39-41 d),பூக்கும் பருவம்,39,55,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+soybean,maturity,Pod fill & maturity,காய் முதிர்ச்சி,56,95,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+avarai,vegetative,Vegetative,வளர்ச்சி பருவம்,1,34,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+avarai,flowering,First flowering 35-40 d,பூக்கும் பருவம்,35,50,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+avarai,maturity,Pods / harvest,காய் அறுவடை,51,82,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+redgram,vegetative,Vegetative,வளர்ச்சி பருவம்,1,59,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+redgram,flowering,Flowering,பூக்கும் பருவம்,60,90,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+redgram,maturity,Pod fill & maturity,காய் முதிர்ச்சி,91,125,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+blackgram,vegetative,Vegetative,வளர்ச்சி பருவம்,1,31,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+blackgram,flowering,Flowering,பூக்கும் பருவம்,32,51,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+blackgram,maturity,Grain/pod fill & maturity,முதிர்ச்சி,52,68,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+greengram,vegetative,Vegetative,வளர்ச்சி பருவம்,1,26,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+greengram,flowering,Flowering,பூக்கும் பருவம்,27,44,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+greengram,maturity,Grain/pod fill & maturity,முதிர்ச்சி,45,58,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+tenai,vegetative,Vegetative,வளர்ச்சி பருவம்,1,37,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+tenai,flowering,Flowering,பூக்கும் பருவம்,38,62,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+tenai,maturity,Grain/pod fill & maturity,முதிர்ச்சி,63,82,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+samai,vegetative,Vegetative,வளர்ச்சி பருவம்,1,35,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+samai,flowering,Flowering,பூக்கும் பருவம்,36,58,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+samai,maturity,Grain/pod fill & maturity,முதிர்ச்சி,59,78,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+varagu,vegetative,Vegetative,வளர்ச்சி பருவம்,1,49,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+varagu,flowering,Flowering,பூக்கும் பருவம்,50,81,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+varagu,maturity,Grain/pod fill & maturity,முதிர்ச்சி,82,108,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no

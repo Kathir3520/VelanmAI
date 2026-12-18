@@ -1,0 +1,43 @@
+local_term,standard_ta,english,category,region,source,verified
+சுருட்டுப்புழு,இலைச் சுருட்டுப் புழு,leaf folder,pest,all,team draft,no
+சுருட்டு புழு,இலைச் சுருட்டுப் புழு,leaf folder,pest,all,team draft,no
+இலைச்சுருட்டி,இலைச் சுருட்டுப் புழு,leaf folder,pest,delta,team draft,no
+surattu puzhu,இலைச் சுருட்டுப் புழு,leaf folder,pest,tanglish,team draft,no
+குருத்துப்பூச்சி,தண்டுத் துளைப்பான்,stem borer,pest,all,team draft,no
+குருத்துப் பூச்சி,தண்டுத் துளைப்பான்,stem borer,pest,all,team draft,no
+தண்டுப்புழு,தண்டுத் துளைப்பான்,stem borer,pest,south,team draft,no
+புகையான்,புகையான்,brown planthopper,pest,all,team draft,no
+தத்துப்பூச்சி,புகையான்,brown planthopper,pest,all,team draft,no
+குலைநோய்,குலை நோய்,blast,disease,all,team draft,no
+கொலை நோய்,குலை நோய்,blast,disease,delta,team draft,no
+கருகல்,இலைக் கருகல்,leaf blight,disease,all,team draft,no
+பழுப்புப்புள்ளி,பழுப்புப் புள்ளி நோய்,brown spot,disease,all,team draft,no
+மருந்து,பூச்சிக்கொல்லி மருந்து,pesticide,input,all,team draft,no
+மருந்தடிக்க,மருந்து தெளிக்க,spray,action,all,team draft,no
+மருந்து அடிக்கணும்,மருந்து தெளிக்க வேண்டும்,need to spray,action,all,team draft,no
+அடிக்கணும்,தெளிக்க வேண்டும்,need to spray,action,all,team draft,no
+டேங்க்,டேங்க்,tank,unit,all,team draft,no
+டாங்கு,டேங்க்,tank,unit,south,team draft,no
+ஏக்ரா,ஏக்கர்,acre,unit,all,team draft,no
+ஏக்கரு,ஏக்கர்,acre,unit,all,team draft,no
+மா,ஏக்கர்,acre (local unit approx),unit,delta,team draft,no
+யூரியா,யூரியா,urea,fertiliser,all,team draft,no
+யூரியோ,யூரியா,urea,fertiliser,all,team draft,no
+பொட்டாசு,பொட்டாஷ்,potash,fertiliser,all,team draft,no
+பொட்டாஷ்,பொட்டாஷ்,potash,fertiliser,all,team draft,no
+டிஏபி,டிஏபி,DAP,fertiliser,all,team draft,no
+டி ஏ பி,டிஏபி,DAP,fertiliser,all,team draft,no
+நெல்லு,நெல்,paddy,crop,all,team draft,no
+நெல்லுக்கு,நெல்லுக்கு,for paddy,crop,all,team draft,no
+பயிரு,பயிர்,crop,crop,all,team draft,no
+நாத்து,நாற்று,seedling,crop,all,team draft,no
+நாத்தங்கால்,நாற்றங்கால்,nursery,crop,all,team draft,no
+களை வெட்டு,களை எடுப்பு,weeding,action,all,team draft,no
+தூர்,தூர்,tiller,crop,all,team draft,no
+கதிரு,கதிர்,panicle,crop,all,team draft,no
+மஞ்சளா போச்சு,மஞ்சளாக மாறிவிட்டது,turned yellow,symptom,all,team draft,no
+கருகிப்போச்சு,கருகிவிட்டது,dried / burnt,symptom,all,team draft,no
+இலை சுருண்டு,இலை சுருண்டு,leaf rolled,symptom,all,team draft,no
+எவ்ளோ,எவ்வளவு,how much,question,all,team draft,no
+எம்புட்டு,எவ்வளவு,how much,question,south,team draft,no
+எத்தனை நாள்,எத்தனை நாள்,how many days,question,all,team draft,no

@@ -41,6 +41,15 @@ def build_docs():
     for folder in ("knowledge", "contingency"):
         for p in sorted((settings.data_dir / folder).glob("*.md")):
             meta, body = _front_matter(p.read_text(encoding="utf-8"))
+            src = re.search(r"^Source:\s*(\S+)(?:.*verified:\s*(\w+))?", body, re.M)   # data pack style "Source: URL (verified: no)"
+            if src and not meta.get("source_url"):
+                meta["source_url"] = src.group(1)
+                meta["verified"] = (src.group(2) or "no").lower()
+            if not meta.get("title"):
+                h = re.search(r"^#\s+(.+)$", body, re.M)
+                if h:
+                    meta["title"] = h.group(1).strip()
+            mixed = "lang" not in meta   # data pack files hold English and Tamil together
             paras, cur = [], ""
             for para in re.split(r"\n\s*\n", body):
                 cur = (cur + "\n" + para).strip()
@@ -50,8 +59,8 @@ def build_docs():
                 paras.append(cur)
             for i, chunk in enumerate(paras):
                 lang = meta.get("lang", "en")
-                docs.append({"id": f"{p.stem}#{i}", "title": meta.get("title", p.stem), "text_en": chunk if lang == "en" else "",
-                             "text_ta": chunk if lang == "ta" else "", "source_url": meta.get("source_url"), "kind": folder,
+                docs.append({"id": f"{p.stem}#{i}", "title": meta.get("title", p.stem), "text_en": chunk if (lang == "en" or mixed) else "",
+                             "text_ta": chunk if (lang == "ta" or mixed) else "", "source_url": meta.get("source_url"), "kind": folder,
                              "verified": meta.get("verified", "no") == "yes", "sample": False})
     for r in refdata.rows("pests"):
         if r["type"] == "healthy":

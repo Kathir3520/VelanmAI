@@ -22,7 +22,7 @@
     "holdToSpeak": "Hold to speak",
     "step": "Step {{n}} of {{total}}",
     "source": "Source",
-    "unverified": "Unverified",
+    "unverified": "Not yet checked",
     "sample": "Sample data",
     "dataNotLoaded": "Data not loaded yet",
     "undo": "Undo",
@@ -418,7 +418,8 @@
       "g": "g",
       "t": "t",
       "ml": "ml",
-      "bags": "bags"
+      "bags": "bags",
+      "cc": "cc"
     },
     "ask": {
       "q": {
@@ -445,7 +446,7 @@
       "ipmFirst": "First try: {{text}}",
       "sprayOnlyIf": "Spray only if: {{text}}",
       "chemOnlyIf": "Use a chemical only if: {{text}}",
-      "doseLine": "{{chemical}} {{formulation}}: {{per_tank}} {{unit}} per {{tank_l}} litre tank. {{tanks}} tanks. Wait {{waiting_days}} days before harvest.",
+      "doseLine": "{{chemical}} {{formulation}}: {{per_tank}} {{unit}} per {{tank_l}} litre tank. {{tanks}} tanks.",
       "measuringCup": "Use a measuring cup.",
       "anotherOption": "Another approved option is shown below.",
       "fertNext": "Next fertiliser: {{task}} — day {{from}} to {{until}}. {{products}}.",
@@ -476,7 +477,13 @@
         "steady": "steady",
         "up": "rising",
         "down": "falling"
-      }
+      },
+      "waitLine": "Wait {{n}} days before harvest.",
+      "waitUnknown": "Waiting period not stated on label – ask Agri officer.",
+      "releaseLine": "{{chemical}}: not a spray — {{total}} {{unit}} for {{acres}} acres.",
+      "thresholdNotStated": "When to spray is not stated in our data — ask the agriculture officer before spraying.",
+      "photoHealthy": "The leaf in the photo looks healthy — no disease signs matched.",
+      "healthyTail": "Keep checking the field every few days. If spots or damage appear, send a new photo."
     },
     "photo": {
       "blurry": "The photo is blurry. Hold the phone still and take it again.",
@@ -538,5 +545,17 @@
       "calDay": "day {{from}}-{{until}}: {{task}}",
       "pest": "{{name}}. Symptoms: {{symptoms}}. Spray only when: {{threshold}}. Non-chemical / bio options: {{ipm}}."
     }
+  },
+  "dose": {
+    "waitUnknown": "Waiting period not stated on label – ask Agri officer",
+    "notSpray": "Not a spray",
+    "forAcres": "for {{acres}} acres",
+    "range": "Label range {{min}}–{{max}} {{unit}} per hectare. Calculated with the lower amount.",
+    "speech": "{{chemical}} {{formulation}}. {{per_tank}} {{unit}} per {{tank_l}} litre tank. {{tanks}} tanks in total. Total {{total}} {{unit}}.",
+    "speechRelease": "{{chemical}}. Not a spray. {{total}} {{unit}} for {{acres}} acres.",
+    "bio": "bio"
+  },
+  "data": {
+    "notChecked": "Source: TNAU / CIB&RC, not yet checked"
   }
 }

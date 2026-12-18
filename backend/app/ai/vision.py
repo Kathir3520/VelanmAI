@@ -19,6 +19,8 @@ BLUR_MIN = 60.0           # Laplacian variance below this = blurry
 PLANT_MIN = 0.15          # share of leaf-coloured pixels
 SIM_MIN = 0.55            # top cosine similarity needed for a confident match (tune with eval_photos.py)
 TOP_K = 5
+VOTE_MIN = 0.8            # share of the top-5 neighbour vote needed (4 of 5 agree); weaker → "not sure, ask the officer".
+                          # Held-out Paddy Doctor test: 76/100 confident, 3 of them wrong (see PROGRESS.md)
 
 
 # ---------------------------------------------------------------- loading
@@ -93,7 +95,10 @@ def embed(images) -> np.ndarray:
 
 def label_to_pest():
     """Paddy Doctor folder name → our pest_id (from pests.csv paddy_doctor_label)."""
-    return {r["paddy_doctor_label"]: r["pest_id"] for r in refdata.rows("pests") if r.get("paddy_doctor_label")}
+    from ..refadapt import HEALTHY_LABEL
+    m = {r["paddy_doctor_label"]: r["pest_id"] for r in refdata.rows("pests") if r.get("paddy_doctor_label")}
+    m.setdefault(HEALTHY_LABEL, "healthy")   # Paddy Doctor "normal" folder = healthy leaf
+    return m
 
 
 _index_cache = {}
@@ -156,6 +161,8 @@ VERIFY_SCHEMA = {"type": "object", "properties": {
 def verify(im: Image.Image, candidates: list[str]) -> dict:
     pests = {r["pest_id"]: r for r in refdata.rows("pests")}
     lines = [f"- {c}: {pests[c]['name_en']}. Signs: {pests[c].get('symptoms_en', '')}" for c in candidates if c in pests]
+    if "healthy" in candidates:
+        lines.append("- healthy: green healthy leaf, no spots, streaks, drying or damage")
     prompt = ("You check a photo of a paddy (rice) plant for a farmer. Possible problems:\n" + "\n".join(lines) +
               "\nReply JSON: seen = one short sentence describing what is visible on the leaf/plant; "
               "answer = exactly one id from the list above, or UNSURE if the photo does not clearly match one of them. "
@@ -188,7 +195,7 @@ def diagnose(path, crop="paddy") -> dict:
         cands = crop_candidates(crop)
     ver = verify(im, cands)
     top = ret["ranked"][0]["pest_id"] if ret else None
-    agree = bool(ret) and ver["answer"] == top and ret["top_sim"] >= SIM_MIN
+    agree = bool(ret) and ver["answer"] == top and ret["top_sim"] >= SIM_MIN and ret["ranked"][0]["score"] >= VOTE_MIN
     if agree:
         final, conf = top, ret["ranked"][0]["score"]
         candidates = [top]

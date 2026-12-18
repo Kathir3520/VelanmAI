@@ -24,20 +24,59 @@ def is_sample(dataset: str) -> bool:
     return bool(rs) and all(r["_sample"] for r in rs)
 
 
+def _load_json(name):
+    p = settings.data_dir / name
+    return json.loads(p.read_text()) if p.exists() and p.stat().st_size > 10 else None
+
+
 @lru_cache(maxsize=None)
 def claim_rules() -> dict:
-    for name in ("claim_rules.json", "sample/claim_rules_sample.json"):
-        p = settings.data_dir / name
-        if p.exists() and p.stat().st_size > 10:
-            d = json.loads(p.read_text())
-            d["_sample"] = name.startswith("sample")
-            return d
-    return {}
+    """Real claim_rules.json gives deadlines, documents, photos and relief rules; the to-do task list
+    (texts + paths) still comes from the sample file, so the result stays labelled SAMPLE until real tasks arrive."""
+    real, sample = _load_json("claim_rules.json"), _load_json("sample/claim_rules_sample.json")
+    if real and "tasks" in real:
+        return {**real, "_sample": False}
+    if not real:
+        return {**sample, "_sample": True} if sample else {}
+    d = dict(sample or {})
+    d.update({k: v for k, v in real.items() if k not in ("verified",)})
+    if real.get("report_within_hours"):
+        d["deadlines_hours"] = real["report_within_hours"]
+    relief = real.get("state_relief_tn") or {}
+    if relief.get("damage_threshold_pct") is not None:
+        d["relief_threshold_pct"] = relief["damage_threshold_pct"]
+    if relief.get("note_en"):
+        d["latest_relief_note_en"], d["latest_relief_note_ta"] = relief["note_en"], relief.get("note_ta")
+    phone = next((c.get("phone") for c in real.get("report_channels", []) if c.get("phone")), None)
+    if phone:
+        d["helplines"] = {**d.get("helplines", {}), "pmfby": phone}
+    d["verified"] = str(real.get("verified")).lower() == "yes"
+    d["_sample"] = True          # task texts are still sample
+    d["_real_parts"] = ["deadlines_hours", "documents", "photos_required", "relief", "call_script"]
+    return d
 
 
 def reload():
     rows.cache_clear()
     claim_rules.cache_clear()
+
+
+def stages(crop_id):
+    return sorted(where("crop_stages", crop_id=crop_id), key=lambda r: r["from_day"])
+
+
+def stage_at(crop_id, day):
+    """Stage row for a day number (the last stage that has started); None if the crop has no stage data."""
+    st = stages(crop_id)
+    cur = None
+    for r in st:
+        if day >= r["from_day"]:
+            cur = r
+    return cur or (st[0] if st else None)
+
+
+def input_row(input_id):
+    return one("inputs", input_id=input_id) if input_id else None
 
 
 def where(dataset: str, **kw):

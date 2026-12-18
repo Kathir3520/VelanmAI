@@ -12,8 +12,12 @@
   --color-gold: #F9A825;
   --color-gold-light: #FFF8E1;
   --color-bg: #FAFAF5;
-  --color-ink: #1C1C1C;
-  --color-muted: #555B52;
+  --color-ink: #1F2937;
+  --color-ink2: #374151;
+  --color-muted: #6B7280;
+  --color-line: #E5E7EB;
+  --color-surface2: #F5F5F0;
+  --color-warn-ink: #92400E;
   --color-danger: #C62828;
   --color-danger-light: #FFEBEE;
   --color-warn: #EF6C00;

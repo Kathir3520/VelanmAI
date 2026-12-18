@@ -2,7 +2,7 @@
 
 ## Round 2 (from CHANGES_ROUND2.md) — next session: continue from the first unticked item
 - [x] 0. Checkpoint commit before round 2
-- [ ] R2-0. Data packs: farm_data_real import; Paddy Doctor photo matcher (soil pack not provided)
+- [x] R2-0. Data packs: farm_data_real imported (old files in data/_old_samples/); Paddy Doctor photo matcher built (soil pack not provided)
 - [ ] R2-1. My Farm starts empty ("Add crop" only; demo crop only via demo controls)
 - [ ] R2-2. Add crop flow with search suggestions
 - [ ] R2-3. Crop cards with real photos (Wikimedia Commons + CREDITS.md)
@@ -64,6 +64,11 @@
 - Offline: the built app (service worker) keeps schedule, alerts, weather, prices, saved chats, claim to-do, played audio and photos; it shows the saved copy when the internet **or the server** is down (checked with the backend stopped). Fixed: claim timer briefly used the real date instead of the demo clock. README written (start, phone, offline, demo, data, tests, safety).
 - `backend/scripts/demo_check.py --times 2` runs the 6-step demo against the live server with the real models: **all 6 steps passed twice** (18 Dec). Voice question timing: cold start (just after a server restart) speech→text 21 s + answer 29 s; warm speech→text 11 s + final answer 8–16 s.
 - Disk: project uses ~7.1 GB new (venv 1.0, node_modules 0.3, models 5.8 [IndicConformer 4.8], data 0.04) — within the 8 GB budget, not counting gemma4:e4b. Free disk now 30 GB.
+
+## Round 2 — R2-0 data packs (done)
+- Real data pack (`farm_data_real/`) copied into `data/` (old samples + empty templates kept in `data/_old_samples/`). Importer keeps every extra column; `backend/app/refadapt.py` fills the fields the engines use from the new column names (ETL → threshold, bio + cultural control → IPM, stages → day range, `owns_land` → owner rule, sowing month text → month numbers). New `crop_stages.csv` and `inputs.csv` (input names only, no nutrient values). Loaded: 17 crops, 61 stages, 29 calendar tasks, 32 pesticide uses, 9 pests, 5 schemes, 97 glossary words (+25 team-draft words kept as sample), 11 knowledge pages (cited by their `Source:` line). Soil, fertiliser %, weather rules, mandi still SAMPLE.
+- Dose engine: bio options first; Trichogramma egg cards (`bio_release`) and zero-dose seed-treatment rows are "not a spray" (total for your acres, no per-tank amount); label ranges shown, calculated with the minimum; empty or 0 waiting days → "Waiting period not stated on label – ask Agri officer". Tamil threshold/IPM lines come from the Tamil calendar check tasks / Tamil bio product names in the same data (the pack has no Tamil ETL column); where neither exists the English text is shown. Fertiliser: calendar's fixed kg/acre → new test passes (N 60.7, P2O5 20.2, K2O 20.2 per acre). Claim rules: real deadlines (72 h), documents, photos, relief note + 14447 merged over the sample task list (still labelled sample).
+- Photo matcher (DINOv2-small): 200 photos per class in the index, 20 per class held out (`data/test_sets/paddy_doctor_holdout.csv`). Matching alone: 88/100 held-out photos right. A match counts only when 4 of the 5 nearest photos agree AND Gemma's photo check agrees; otherwise "not sure → agriculture officer / 1551". Held-out photos come from the same Paddy Doctor fields, so real farmer photos will do worse — your own test photos are still needed.
 
 ## Speed + fixed texts (after Phase 9, 18 Dec)
 - Decision: keep `gemma4:e4b` (no switch). Gemma stays loaded (`LLM_KEEP_ALIVE=-1`, Ollama shows "Forever"); speech-to-text and Tamil voice are never unloaded (`KEEP_LOADED`). Warm-up at backend start (~17–25 s: Gemma, interpreter, Tamil voice, one real speech-to-text run — its first run alone takes ~10 s); the app shows "தயாராகிறது…" until done (`GET /health` → `ready`). On this 16 GB Mac macOS still moved the idle speech model to swap (16 s on the next question), so a tiny keep-warm run every 20 s when idle keeps it in memory (now 0.7–3.5 s).

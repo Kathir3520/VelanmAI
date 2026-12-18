@@ -23,7 +23,7 @@ def pest_info(pest_id):
         return None
     return {"pest_id": p["pest_id"], "name_en": p["name_en"], "name_ta": p["name_ta"], "type": p["type"],
             "symptoms_en": p.get("symptoms_en"), "symptoms_ta": p.get("symptoms_ta"), "threshold_en": p.get("threshold_text"),
-            "threshold_ta": p.get("threshold_text_ta"), "ipm_en": p.get("ipm_bio_options"), "ipm_ta": p.get("ipm_bio_options_ta"),
+            "threshold_ta": p.get("threshold_text_ta"), "ipm_en": p.get("ipm_bio_options"), "ipm_ta": p.get("ipm_bio_options_ta"), "threshold_not_stated": bool(p.get("threshold_not_stated")),
             "source": _src(p)}
 
 
@@ -50,16 +50,35 @@ def calc_fertiliser(crop, acres, crop_age_days=None, method="transplanted"):
         return {"error": "crop_not_in_data"}
     c = crops[0]
     cal = [r for r in refdata.rows("crop_calendar") if r["crop_id"] == crop and r["method"] == method]
-    splits = [{"task_id": r["task_id"], "n": r.get("split_n_pct") or 0, "p": r.get("split_p_pct") or 0, "k": r.get("split_k_pct") or 0}
-              for r in cal if (r.get("input_id") or "").startswith("fert_")]
-    plan = fertiliser.calc_splits(c, acres, {"N": 1.0, "P": 1.0, "K": 1.0}, splits, refdata.rows("fertilisers"))
+    from ..services.farm import fert_product
     from ..engines.schedule import parse_day
-    rows = {r["task_id"]: r for r in cal}
-    steps = []
-    for sp in splits:
-        r = rows[sp["task_id"]]
-        steps.append({"task_en": r["task_en"], "task_ta": r["task_ta"], "day_from": parse_day(r["due_from_day"], c["duration_days"]),
-                      "day_until": parse_day(r["due_until_day"], c["duration_days"]), "products": plan["per_task"][sp["task_id"]]})
+    ferts = refdata.rows("fertilisers")
+    fixed = [r for r in cal if fert_product(r.get("input_id"))]
+    if fixed:
+        plan = fertiliser.fixed_plan(fixed, acres, ferts, fert_product)
+        groups = {}
+        for r in fixed:   # tasks on the same days = one step (e.g. basal DAP + urea + potash)
+            groups.setdefault((r["due_from_day"], r["due_until_day"]), []).append(r)
+        steps = []
+        for (f, u), rs in groups.items():
+            d0 = parse_day(f, c["duration_days"])
+            stg = refdata.one("crop_stages", crop_id=crop, stage_id=rs[0].get("stage")) or refdata.stage_at(crop, d0)
+            one = len(rs) == 1
+            steps.append({"task_en": rs[0]["task_en"] if one or not stg else stg["stage_en"],
+                          "task_ta": rs[0]["task_ta"] if one or not stg else stg["stage_ta"],
+                          "day_from": d0, "day_until": parse_day(u, c["duration_days"]),
+                          "products": [p for r in rs for p in plan["per_task"].get(r["task_id"], [])]})
+        steps.sort(key=lambda x: x["day_from"])
+    else:
+        splits = [{"task_id": r["task_id"], "n": r.get("split_n_pct") or 0, "p": r.get("split_p_pct") or 0, "k": r.get("split_k_pct") or 0}
+                  for r in cal if (r.get("input_id") or "").startswith("fert_")]
+        plan = fertiliser.calc_splits(c, acres, {"N": 1.0, "P": 1.0, "K": 1.0}, splits, ferts)
+        rows = {r["task_id"]: r for r in cal}
+        steps = []
+        for sp in splits:
+            r = rows[sp["task_id"]]
+            steps.append({"task_en": r["task_en"], "task_ta": r["task_ta"], "day_from": parse_day(r["due_from_day"], c["duration_days"]),
+                          "day_until": parse_day(r["due_until_day"], c["duration_days"]), "products": plan["per_task"][sp["task_id"]]})
     nxt = None
     if crop_age_days is not None:
         nxt = next((s for s in steps if s["day_until"] >= crop_age_days), None)

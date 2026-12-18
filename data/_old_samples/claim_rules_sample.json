@@ -1,0 +1,90 @@
+{
+  "_note": "SAMPLE — check every task against the PMFBY Operational Guidelines and the latest Tamil Nadu relief Government Order before use.",
+  "verified": false,
+  "deadlines_hours": 72,
+  "helplines": {"pmfby": "14447", "kcc": "1551"},
+  "relief_threshold_pct": 33,
+  "latest_relief_note_en": "Relief amount: data not loaded. Ask your VAO or check the latest Tamil Nadu Government Order.",
+  "latest_relief_note_ta": "நிவாரணத் தொகை: தரவு ஏற்றப்படவில்லை. கிராம நிர்வாக அலுவலரிடம் கேளுங்கள் அல்லது சமீபத்திய அரசாணையைப் பாருங்கள்.",
+  "relief_go_url": "",
+  "sources": [
+    {"label": "PMFBY Operational Guidelines", "url": "https://pmfby.gov.in/pdf/Revamped%20PMFBY%20Operational%20Guidelines.pdf"},
+    {"label": "PMFBY portal", "url": "https://pmfby.gov.in"}
+  ],
+  "tasks": {
+    "call_14447": {
+      "text_en": "Call 14447 (crop insurance helpline) and report the loss. Write down the docket number.",
+      "text_ta": "14447 (பயிர் காப்பீட்டு உதவி எண்) அழைத்து இழப்பைத் தெரிவியுங்கள். டாக்கெட் எண்ணை எழுதி வையுங்கள்.",
+      "help_tips_en": "If nobody answers, try again after 1 hour, and also inform your bank and the agriculture office in writing.",
+      "help_tips_ta": "யாரும் எடுக்கவில்லை என்றால் 1 மணி நேரம் கழித்து மீண்டும் அழையுங்கள். வங்கிக்கும் வேளாண் அலுவலகத்துக்கும் எழுத்துப்பூர்வமாகத் தெரிவியுங்கள்.",
+      "kind": "call", "deadline_hours": 72
+    },
+    "inform_bank": {
+      "text_en": "Inform the bank branch where you took the crop loan (or where insurance was paid).",
+      "text_ta": "பயிர்க் கடன் வாங்கிய (அல்லது காப்பீடு கட்டிய) வங்கிக் கிளைக்குத் தெரிவியுங்கள்.",
+      "help_tips_en": "Take a copy of your loan passbook and the docket number.",
+      "help_tips_ta": "கடன் புத்தக நகலும் டாக்கெட் எண்ணும் எடுத்துச் செல்லுங்கள்.",
+      "kind": "visit"
+    },
+    "inform_aao": {
+      "text_en": "Inform the Assistant Agriculture Officer (AAO) / VAO in writing about the damage.",
+      "text_ta": "உதவி வேளாண் அலுவலர் / கிராம நிர்வாக அலுவலருக்கு சேதத்தை எழுத்துப்பூர்வமாகத் தெரிவியுங்கள்.",
+      "help_tips_en": "Show them the report from this app and the photos.",
+      "help_tips_ta": "இந்த ஆப்பின் அறிக்கையையும் புகைப்படங்களையும் காட்டுங்கள்.",
+      "kind": "visit"
+    },
+    "keep_photos": {
+      "text_en": "Keep the damaged crop as it is until the survey. Do not clear the field.",
+      "text_ta": "கணக்கெடுப்பு முடியும் வரை சேதமடைந்த பயிரை அப்படியே வையுங்கள். வயலைச் சுத்தம் செய்யாதீர்கள்.",
+      "help_tips_en": "The surveyor must see the damage. Photos from this app help as extra proof.",
+      "help_tips_ta": "ஆய்வாளர் சேதத்தைப் பார்க்க வேண்டும். இந்த ஆப் புகைப்படங்கள் கூடுதல் சான்றாக உதவும்.",
+      "kind": "action"
+    },
+    "documents": {
+      "text_en": "Keep ready: chitta/adangal, Aadhaar, bank passbook, insurance receipt.",
+      "text_ta": "தயாராக வையுங்கள்: சிட்டா/அடங்கல், ஆதார், வங்கிப் புத்தகம், காப்பீட்டு ரசீது.",
+      "help_tips_en": "Adangal is given by the VAO. Ask for it early.",
+      "help_tips_ta": "அடங்கல் கிராம நிர்வாக அலுவலரிடம் கிடைக்கும். முன்பே கேளுங்கள்.",
+      "kind": "documents"
+    },
+    "surveyor_visit": {
+      "text_en": "Be at the field when the insurance surveyor visits. Show all damaged areas.",
+      "text_ta": "காப்பீட்டு ஆய்வாளர் வரும்போது வயலில் இருங்கள். சேதமான எல்லா இடங்களையும் காட்டுங்கள்.",
+      "help_tips_en": "Ask the surveyor for a copy or the reference of the survey.",
+      "help_tips_ta": "ஆய்வின் நகல் அல்லது குறிப்பு எண்ணை ஆய்வாளரிடம் கேளுங்கள்.",
+      "kind": "visit"
+    },
+    "late_written": {
+      "text_en": "72 hours have passed. Still inform 14447, the bank and the agriculture office in writing today and keep a copy.",
+      "text_ta": "72 மணி நேரம் கடந்துவிட்டது. இருந்தாலும் இன்றே 14447, வங்கி, வேளாண் அலுவலகத்துக்கு எழுத்துப்பூர்வமாகத் தெரிவித்து நகல் வையுங்கள்.",
+      "help_tips_en": "Explain why it was late. Decisions are made by the insurer.",
+      "help_tips_ta": "தாமதத்துக்கான காரணத்தைச் சொல்லுங்கள். முடிவு காப்பீட்டு நிறுவனத்துடையது.",
+      "kind": "call"
+    },
+    "vao_relief": {
+      "text_en": "Ask the VAO to include your field in the government crop-damage survey (for state relief).",
+      "text_ta": "அரசு பயிர் சேதக் கணக்கெடுப்பில் உங்கள் வயலைச் சேர்க்க கிராம நிர்வாக அலுவலரிடம் கேளுங்கள் (மாநில நிவாரணத்துக்காக).",
+      "help_tips_en": "State relief is usually given only when damage is 33% or more, as decided by the official survey.",
+      "help_tips_ta": "அதிகாரப்பூர்வ கணக்கெடுப்பில் சேதம் 33% அல்லது அதற்கு மேல் என்றால் மட்டுமே பொதுவாக மாநில நிவாரணம் கிடைக்கும்.",
+      "kind": "visit"
+    },
+    "insure_next": {
+      "text_en": "For next season: insure your crop under PMFBY before the cut-off date.",
+      "text_ta": "அடுத்த பருவத்துக்கு: கடைசி தேதிக்கு முன் PMFBY-யில் பயிரைக் காப்பீடு செய்யுங்கள்.",
+      "help_tips_en": "Ask at your bank or Common Service Centre.",
+      "help_tips_ta": "உங்கள் வங்கி அல்லது பொது சேவை மையத்தில் கேளுங்கள்.",
+      "kind": "action"
+    }
+  },
+  "paths": {
+    "insured_on_time": ["call_14447", "keep_photos", "inform_bank", "inform_aao", "documents", "surveyor_visit", "vao_relief"],
+    "insured_late": ["late_written", "keep_photos", "inform_bank", "inform_aao", "documents", "surveyor_visit", "vao_relief"],
+    "not_insured": ["vao_relief", "inform_aao", "keep_photos", "documents", "insure_next"]
+  },
+  "help_ops_allowed": ["add", "complete", "edit"],
+  "help_add_tasks": {
+    "bring_adangal": {"text_en": "Get adangal from the VAO and take it to the office.", "text_ta": "கிராம நிர்வாக அலுவலரிடம் அடங்கல் வாங்கி அலுவலகத்துக்குக் கொண்டு செல்லுங்கள்."},
+    "call_again": {"text_en": "Call 14447 again later today.", "text_ta": "இன்று பிறகு மீண்டும் 14447 அழையுங்கள்."},
+    "ask_aao": {"text_en": "Ask the Assistant Agriculture Officer what to do next.", "text_ta": "அடுத்து என்ன செய்வது என்று உதவி வேளாண் அலுவலரிடம் கேளுங்கள்."}
+  }
+}
