@@ -254,7 +254,11 @@
     "bestMarket": "Best market after transport",
     "trend": "Last 14 days",
     "markets": "Markets",
-    "transportNote": "Transport cost estimated at ₹{{rate}}/km per quintal"
+    "transportNote": "Transport cost estimated at ₹{{rate}}/km per quintal",
+    "quintal": "quintal",
+    "transport": "transport",
+    "from": "from {{v}}",
+    "noCrop": "No crop found"
   },
   "demo": {
     "title": "Demo controls",

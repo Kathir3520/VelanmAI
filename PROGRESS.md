@@ -45,6 +45,9 @@
 - Checked: full Tamil flow in the browser at 390 px (story → 4 questions → photos with a blurry retake → report → to-do → "14447 not answering" adds "call again"); spoken answer returns Tamil audio; printed PDF is one A4 page with correct Tamil. Tests now use their own temporary database (no more test rows in `data/app.db`). 39 tests pass.
 - Claim rules are still the SAMPLE file (badge shown) until the real PMFBY/relief rules are filled in.
 
+## Phase 8 — Mandi (done)
+- Mandi tab: "Sample data — production would use Agmarknet/eNAM." banner and a sample badge on every card; my crops (from My Farm) pinned at the top with price per kg, change vs yesterday, trend ("falling 3 days") and a "good day to sell?" line worked out in code from the trend; all crops below with search and district filter; tap a crop → best market after transport from the farmer's village (₹10/km per quintal, from `.env`), 14-day line chart, min/max/modal per market (per kg and per quintal), Listen.
+- Checked in the browser at 390 px in Tamil and English. 40 tests pass.
+
 ## Next
-- Phase 8 — Mandi screens (sample prices per kg, my crop pinned, trend, best market after transport, "Sample data" label).
 - Phase 9 — polish, offline, accessibility, README, run the demo script twice.
