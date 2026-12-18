@@ -1,0 +1,71 @@
+{
+ "wer": 33.333333333333336,
+ "cer": 20.512820512820515,
+ "rows": [
+  {
+   "clip": "e01.wav",
+   "ref": "How much urea should I apply for two acres of paddy",
+   "text": "How much யூரியா should I play for two accrees of Paddy?",
+   "error": "",
+   "listening_label": " Listening… 0:00 · tap to stop",
+   "wait_s": 1.8,
+   "audio_s": 5.5,
+   "we": 3,
+   "wn": 11,
+   "ce": 11,
+   "cn": 41
+  },
+  {
+   "clip": "e02.wav",
+   "ref": "My paddy leaves are turning yellow",
+   "text": "My patty leaves ஏக்கர் turning yellow.",
+   "error": "",
+   "listening_label": " Listening… 0:00 · tap to stop",
+   "wait_s": 0.9,
+   "audio_s": 4.4,
+   "we": 2,
+   "wn": 6,
+   "ce": 8,
+   "cn": 29
+  },
+  {
+   "clip": "e03.wav",
+   "ref": "When should I transplant samba paddy",
+   "text": "When should I transplant Samma Patty?",
+   "error": "",
+   "listening_label": " Listening… 0:00 · tap to stop",
+   "wait_s": 0.9,
+   "audio_s": 4.6,
+   "we": 2,
+   "wn": 6,
+   "ce": 3,
+   "cn": 31
+  },
+  {
+   "clip": "e04.wav",
+   "ref": "Can I spray pesticide today",
+   "text": "Henni spray pesticide today.",
+   "error": "",
+   "listening_label": " Listening… 0:00 · tap to stop",
+   "wait_s": 0.9,
+   "audio_s": 4.5,
+   "we": 2,
+   "wn": 5,
+   "ce": 3,
+   "cn": 23
+  },
+  {
+   "clip": "e05.wav",
+   "ref": "What is the price of paddy in Thanjavur",
+   "text": "What is the price of patty and thangiver?",
+   "error": "",
+   "listening_label": " Listening… 0:00 · tap to stop",
+   "wait_s": 2.1,
+   "audio_s": 4.7,
+   "we": 3,
+   "wn": 8,
+   "ce": 7,
+   "cn": 32
+  }
+ ]
+}

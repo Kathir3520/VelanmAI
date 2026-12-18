@@ -67,6 +67,7 @@ class MsgIn(BaseModel):
     text: str = Field(default="", max_length=1000)
     image_id: Optional[int] = None
     spoke: bool = False
+    unclear: bool = False  # speech the app was not sure about: Ask confirms once
 
 
 @router.post("/chats/{cid}/messages")
@@ -76,7 +77,7 @@ def post_message(cid: int, body: MsgIn):
             raise HTTPException(404, "chat not found")
     if not body.text.strip() and not body.image_id:
         raise HTTPException(400, "empty message")
-    return sse(agent.handle(cid, body.text.strip(), body.image_id, body.spoke))
+    return sse(agent.handle(cid, body.text.strip(), body.image_id, body.spoke, unclear=body.unclear))
 
 
 class ConfirmIn(BaseModel):
@@ -100,6 +101,7 @@ def confirm(mid: int, body: ConfirmIn = ConfirmIn()):
         lang = st.get("lang", "ta")
         q = T("bot.ask.fixWhat", lang)
         st["questions"] = max(0, st.get("questions", 0) - 1)
+        st["awaiting"] = "fix"  # the next words correct the read-back (e.g. "2 acres, 10 litre")
         agent.save_state(cid, st)
         yield from agent.emit_text(q, None)
         yield ("done", {"message_id": agent.save_msg(cid, "assistant", q, lang)})

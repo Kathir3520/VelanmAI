@@ -1,4 +1,5 @@
 """Fix local words in transcripts using glossary.csv (rapidfuzz, threshold 85)."""
+import re
 from rapidfuzz import fuzz, process
 from .. import refdata
 
@@ -33,7 +34,9 @@ def correct(text: str):
         core = w.strip(".,?!")
         if core in std_words:
             continue
-        if len(core) < 3 or core in single:
+        latin = not re.search(r"[\u0B80-\u0BFF]", core)
+        if len(core) < 3 or core in single or latin:
+            # English letters: exact Tanglish variants only (fuzzy matching turned "are" into "acre")
             m = (core, 100, None) if core in single else None
         else:
             m = process.extractOne(core, single, scorer=fuzz.ratio, score_cutoff=THRESHOLD)

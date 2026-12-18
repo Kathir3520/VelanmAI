@@ -84,6 +84,30 @@ def build_docs():
         ta = T("bot.index.scheme", "ta", name=r["name_ta"], benefit=r.get("benefit_ta"), who=r.get("who_ta"), documents=r.get("documents_ta"), where=r.get("where_to_apply_ta"))
         docs.append({"id": f"scheme:{r['scheme_id']}", "title": r["name_en"], "text_en": en, "text_ta": ta, "kind": "scheme",
                      "source_url": r.get("official_url"), "verified": bool(r["_verified"]), "sample": bool(r["_sample"])})
+    seen = set()
+    for r in refdata.rows("crops"):
+        if r["crop_id"] in seen:
+            continue
+        seen.add(r["crop_id"])
+        v = dict(name=r["name_en"], name_ta=r["name_ta"], variety=r.get("variety"), days=r.get("duration_days"), months=r.get("sowing_months"),
+                 soil=r.get("soil_pref"), water=r.get("water_need"), organic=r.get("organic_inputs"))
+        en = T("bot.index.crop", "en", **v) + (f" Note: {r['notes']}" if r.get("notes") else "")
+        docs.append({"id": f"crop:{r['crop_id']}", "title": r["name_en"], "text_en": en, "text_ta": T("bot.index.crop", "ta", **v), "kind": "crop",
+                     "crop": r["crop_id"], "source_url": r.get("source_url"), "verified": bool(r["_verified"]), "sample": bool(r["_sample"]),
+                     "aliases": " ".join(r.get("aliases") or []) if isinstance(r.get("aliases"), list) else (r.get("aliases") or "")})
+    pests = {p["pest_id"]: p for p in refdata.rows("pests")}
+    crops = {c["crop_id"]: c for c in refdata.rows("crops")}
+    for r in refdata.rows("pesticide_use"):  # no dose numbers here: doses only come from the dose engine after a read-back
+        p, c = pests.get(r["pest_id"], {}), crops.get(r["crop_id"], {})
+        mix = r.get("combination_allowed") in (True, "yes")
+        en = T("bot.index.pesticide", "en", chemical=r["chemical"], type=r.get("type"), pest=p.get("name_en", r["pest_id"]), crop=c.get("name_en", r["crop_id"]),
+               wait=r.get("waiting_days") if r.get("waiting_days") not in (None, "") else "not stated", mix=T("bot.ask.mixYes" if mix else "bot.ask.mixNo", "en"))
+        ta = T("bot.index.pesticide", "ta", chemical=r.get("chemical_ta") or r["chemical"], type=r.get("type"), pest=p.get("name_ta", r["pest_id"]),
+               crop=c.get("name_ta", r["crop_id"]), wait=r.get("waiting_days") if r.get("waiting_days") not in (None, "") else "—",
+               mix=T("bot.ask.mixYes" if mix else "bot.ask.mixNo", "ta"))
+        docs.append({"id": f"use:{r['pest_id']}:{r['chemical']}", "title": f"{r['chemical']} — {p.get('name_en', r['pest_id'])}", "text_en": en, "text_ta": ta,
+                     "kind": "pesticide", "pest_id": r["pest_id"], "crop": r["crop_id"], "chemical": r["chemical"],
+                     "source_url": r.get("source_url"), "verified": bool(r["_verified"]), "sample": bool(r["_sample"])})
     return docs
 
 
@@ -98,7 +122,7 @@ def save_index():
 @lru_cache(maxsize=1)
 def _index():
     docs = json.loads(INDEX.read_text()) if INDEX.exists() else build_docs()
-    corpus = [tokens(f"{d['title']} {d['text_en']} {d['text_ta']} {d.get('pest_id', '')}") for d in docs]
+    corpus = [tokens(f"{d['title']} {d['text_en']} {d['text_ta']} {d.get('pest_id', '')} {d.get('aliases', '')}") for d in docs]
     return docs, BM25Okapi(corpus)
 
 

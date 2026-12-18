@@ -1,5 +1,18 @@
 # Progress log
 
+## Round 3 (AI quality; brief pasted in chat on 18 Dec) — next session: continue from the first unticked item
+Priority 1 → 6; 1 and 2 must be done. Soil folders (tn_district_soil/, village_soil_12_districts/) were NOT found on this Mac yet.
+- [x] 1a. "Let me check…" root cause found: a fixed "OK, let me check." was streamed first, then 2–3 slow Gemma steps; if one failed or Gemma returned no text, the reply stayed only that line (and the UI kept it on error). Removed all placeholders; empty Gemma output now retries once, then answers from the facts; a safety net always ends with a real reply.
+- [x] 1b. Speech fixed (user's "speech recognition first" message): clip saved + probed (data/uploads/voice_debug), ffmpeg 16 kHz mono + loudnorm, silero-vad trimming, < 0.5 s → "I didn't hear you"; 3 Tamil models compared on 30 FLEURS clips + 10 farm sentences (tests/voice/MODEL_COMPARE.md) → IndicConformer RNNT default, CTC fallback; English = Whisper base + farm-word hint; glossary no longer changes English words; Gemma "what did the farmer mean" clean-up; unclear speech → "You said: …, correct?" once; text goes to the input box first; tap or hold mic, live timer, 30 s max; optional "Better voice" (Chrome Web Speech, off by default) in About → Settings.
+- [ ] 1c. Ask pipeline: code routing (done) → BM25 search (crops + pesticide uses added to index) → one Gemma call with facts + last 8 turns → stream (done). Still to do: first words are slow (7–20 s) — shorten facts/prompt; fix weak answers (Q4 en said 18–22 days for samba; Q5 ta no photo request; Q9 ta no crop; a stray Korean token once); ask_check.py must be 20/20 (was 18/20).
+- [ ] 1d. Voice reads answer sentence by sentence; Stop + Replay work (check).
+- [ ] 1e. Chat history drawer (New chat, past chats with title/date, open, long-press rename/delete; follow-ups open the right chat).
+- [ ] 2. My Farm: one-line alerts (max 3 + See all); Add crop District → Block → Village (searchable, saved, pre-filled) → acres → sown? date; crop page = day planner (date strip, task cards with Commons photo, tick, speaker, why+source, missed in amber, "Day 42 of 112"); Schemes = own bottom tab.
+- [ ] 3. Weather simple (village, big temp, rain chance, max 2 lines of what to do, 7 one-line days).
+- [ ] 4. Disaster Claim conversation first (mic + text → extract crop/cause/date/damage/area → read back → ask only missing → then photos/report/to-do).
+- [ ] 5. Soil data (if the folders appear): tn_district_soil/SOIL_IMPORT_FOR_CLAUDE_CODE.md then village_soil_12_districts/VILLAGE_SOIL_IMPORT_FOR_CLAUDE_CODE.md.
+- [ ] 6. Finish: tests, ask_check.py, 10 voice recordings (voice_ui_check), demo_check --times 2, commit, simple report.
+
 ## Round 2 (from CHANGES_ROUND2.md) — next session: continue from the first unticked item
 - [x] 0. Checkpoint commit before round 2
 - [x] R2-0. Data packs: farm_data_real imported (old files in data/_old_samples/); Paddy Doctor photo matcher built (soil pack not provided)

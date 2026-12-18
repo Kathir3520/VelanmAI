@@ -47,6 +47,8 @@ export function ChatScreen() {
   const endRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
   const spokeRef = useRef(false)
+  const voiceRef = useRef<{ text: string; clear: boolean } | null>(null)  // last spoken text waiting in the input box
+  const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => { player.onChange = setSpeaking; return () => { player.onChange = null } }, [])
   useEffect(() => { api('/speech/warm', { method: 'POST' }).catch(() => {}) }, [])  // load voice models while the farmer reads the screen
@@ -113,14 +115,14 @@ export function ChatScreen() {
     }
   }
 
-  const send = async (text: string, opts: { spoke?: boolean; imageId?: number; imageUrl?: string } = {}) => {
+  const send = async (text: string, opts: { spoke?: boolean; unclear?: boolean; imageId?: number; imageUrl?: string } = {}) => {
     text = text.trim()
     if ((!text && !opts.imageId) || busy) return
     const id = chatId ?? (await start())
     spokeRef.current = !!opts.spoke
     setMsgs((ms) => [...ms.map((m) => ({ ...m, question: undefined })), { ...blank('user', text), imageUrl: opts.imageUrl }])
     setInput('')
-    await runStream(`/ask/chats/${id}/messages`, { text, spoke: !!opts.spoke, image_id: opts.imageId ?? null }, !!opts.spoke)
+    await runStream(`/ask/chats/${id}/messages`, { text, spoke: !!opts.spoke, unclear: !!opts.unclear, image_id: opts.imageId ?? null }, !!opts.spoke)
   }
 
   const answerReadback = async (m: Msg, ok: boolean) => {
@@ -145,7 +147,17 @@ export function ChatScreen() {
     if (fileRef.current) fileRef.current.value = ''
   }
 
-  const onVoice = (tr: Transcript) => send(tr.text, { spoke: true })
+  // spoken words go into the input box first: the farmer can fix them, then press send
+  const onVoice = (tr: Transcript) => {
+    voiceRef.current = { text: tr.text, clear: tr.clear !== false }
+    setInput(tr.text)
+    setTimeout(() => inputRef.current?.focus(), 50)
+  }
+  const sendInput = () => {
+    const v = voiceRef.current
+    voiceRef.current = null
+    send(input, v ? { spoke: true, unclear: !v.clear && v.text === input } : {})
+  }
   const last = msgs[msgs.length - 1]
   const empty = msgs.length === 0 || (msgs.length === 1 && msgs[0].role === 'assistant' && !busy && !msgs[0].text)
 
@@ -185,16 +197,17 @@ export function ChatScreen() {
       )}
 
       <div className="border-t border-line pt-2 pb-1 bg-bg">
+        {voiceRef.current && input && <div className="text-[13px] text-muted mb-1.5">{t('ask.voiceCheck')}</div>}
         <div className="flex items-end gap-2">
           <button onClick={() => fileRef.current?.click()} disabled={busy} aria-label={t('ask.photo')}
             className="min-w-12 min-h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center disabled:opacity-50"><Camera /></button>
-          <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={1} placeholder={t('ask.placeholder')} maxLength={1000}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input) } }}
+          <textarea ref={inputRef} value={input} onChange={(e) => { setInput(e.target.value); if (!e.target.value) voiceRef.current = null }} rows={input.length > 40 ? 3 : 1} placeholder={t('ask.placeholder')} maxLength={1000}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendInput() } }}
             className="flex-1 min-h-12 max-h-28 resize-none rounded-xl border border-line px-3 py-2.5 text-[16px] focus:border-primary outline-none" />
           {input.trim()
-            ? <button onClick={() => send(input)} disabled={busy} aria-label={t('ask.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50">
+            ? <button onClick={sendInput} disabled={busy} aria-label={t('ask.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50">
                 {busy ? <Loader2 className="animate-spin" /> : <Send />}</button>
-            : <MicButton onText={onVoice} compact main />}
+            : <MicButton onText={onVoice} onPartial={(x) => setInput(x)} compact main />}
         </div>
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
       </div>

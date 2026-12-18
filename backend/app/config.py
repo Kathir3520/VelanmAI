@@ -18,6 +18,14 @@ class Settings:
     tts_en_model = _get("TTS_EN_MODEL", "facebook/mms-tts-eng")
     asr_ta_model = _get("ASR_TA_MODEL", "ai4bharat/indic-conformer-600m-multilingual")
     whisper_model = _get("WHISPER_MODEL", "base")
+    # Round 3 speech: which engine reads Tamil / English speech (names of engines in ai/stt.py; models from the lines above/below)
+    asr_ta_engine = _get("ASR_TA_ENGINE", "conformer")        # conformer | whisper_ta | mlx_whisper
+    asr_conformer_decoder = _get("ASR_CONFORMER_DECODER", "ctc")  # ctc | rnnt
+    asr_ta_fallback = _get("ASR_TA_FALLBACK", "")             # used if the main Tamil engine fails
+    asr_en_engine = _get("ASR_EN_ENGINE", "faster_whisper")   # faster_whisper (WHISPER_MODEL) | mlx_whisper
+    asr_whisper_ta_model = _get("ASR_WHISPER_TA_MODEL", "vasista22/whisper-tamil-medium")
+    asr_mlx_model = _get("ASR_MLX_MODEL", "mlx-community/whisper-large-v3-turbo")
+    voice_debug = _get("VOICE_DEBUG", "1") == "1"             # keep the last 30 received clips in data/uploads/voice_debug
     vision_embed_model = _get("VISION_EMBED_MODEL", "facebook/dinov2-small")
     min_free_disk_gb = float(_get("MIN_FREE_DISK_GB", "8"))
     db_path = str((ROOT / _get("DB_PATH", "./data/app.db")).resolve())

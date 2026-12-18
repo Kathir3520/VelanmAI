@@ -14,18 +14,18 @@ from sqlmodel import Session
 from .. import refdata
 from ..db import engine
 from ..models.tables import Chat, Message
-from . import interpreter, tools, llm, guards, tts, textnorm
+from . import interpreter, tools, llm, guards, tts, textnorm, answer as rag_answer
 from .. import clock
 from ..texts import T, TP
 
 log = logging.getLogger("agent")
 _tts_pool = ThreadPoolExecutor(max_workers=1)
 _work = ThreadPoolExecutor(max_workers=4)  # slow steps (Gemma, photo check) run here so voice clips can be sent meanwhile
-MAX_QUESTIONS = 3
+MAX_QUESTIONS = 1  # Round 3: at most one question back; other gaps get defaults that the read-back shows
 NOT_SURE_SCORE = 2.0
 
 REQUIRED = {
-    "dose": ["crop", "pest", "acres", "tank_l"],
+    "dose": ["pest", "crop", "tank_l", "acres"],
     "fertiliser": ["crop", "acres", "crop_age_days"],
     "disease": ["crop", "symptoms", "crop_age_days"],
     "when_to_spray": ["crop", "place"],
@@ -103,6 +103,12 @@ def options_for(slot, st, lang):
 def fill_awaited(slot, text, st):
     """Try to read the answer to the question we just asked without the LLM."""
     t = interpreter.words_to_digits(text)
+    if slot == "fix":  # after "No, change it" on a read-back: take whatever the farmer corrected
+        cs = interpreter.code_slots(interpreter.glossary.correct(text)[0])
+        if not cs:
+            return None
+        st["slots"].update(cs)
+        return "fixed"
     if slot in ("acres", "tank_l", "crop_age_days"):
         n = interpreter.parse_number_for(slot, t)
         return n
@@ -145,6 +151,10 @@ def infer(st):
         for k, v in profile_defaults().items():
             if k in REQUIRED.get(st.get("type"), ["crop"]) and not s.get(k):
                 s[k] = v
+    if not s.get("pest") and s.get("chemical"):
+        uses = {(r["crop_id"], r["pest_id"]) for r in refdata.rows("pesticide_use") if r["chemical"].lower() == str(s["chemical"]).lower()}
+        if len(uses) == 1:
+            s["crop"], s["pest"] = s.get("crop") or next(iter(uses))[0], next(iter(uses))[1]
     if not s.get("crop") and s.get("pest"):
         p = refdata.one("pests", pest_id=s["pest"])
         if p:
@@ -197,6 +207,10 @@ def fmt(n):
 
 
 # ---------------------------------------------------------------- streaming helpers
+class EmptyAnswer(ValueError):
+    pass
+
+
 class Speaker:
     """Speaks sentences in order in a background thread; yields audio events as they finish."""
 
@@ -224,7 +238,7 @@ class Speaker:
 
 def voice_chunks(sentence, limit=70):
     """Cut a long sentence at ; : , so each voice clip is short (the text on screen is unchanged)."""
-    sentence = sentence.strip()
+    sentence = sentence.strip().lstrip("-*• ").strip()
     if not sentence:
         return []
     if len(sentence) <= limit:
@@ -334,20 +348,24 @@ def guarded_stream(messages, allowed, speaker, fallback_text):
                     raise ValueError(f"blocked: {guards.bad_numbers(sent, allowed)}")
                 shown.append(sent)
                 yield from emit_text(sent, speaker)
+                if m.group() == "\n":  # keep list lines on their own line
+                    yield ("token", {"text": "\n"})
         if buf.strip():
             if not check(buf):
                 raise ValueError("blocked tail")
             shown.append(buf.strip())
             yield from emit_text(buf.strip(), speaker)
+        if not shown:
+            raise EmptyAnswer("empty answer from the model")
     except ValueError as e:
         log.warning("answer %s — regenerating", e)
         yield ("step", {"key": "guard"})
         try:
-            retry = (yield from waiting(_work.submit(llm.chat, messages + [{"role": "assistant", "content": " ".join(shown)},
-                                         {"role": "user", "content": "Continue the answer. Use ONLY numbers that appear in FACTS. Do not repeat what you already said."}],
-                             temperature=0.0), speaker))["content"]
+            again = messages if not shown else messages + [{"role": "assistant", "content": " ".join(shown)},
+                                         {"role": "user", "content": "Continue the answer. Use ONLY numbers that appear in FACTS. Do not repeat what you already said."}]
+            retry = (yield from waiting(_work.submit(llm.chat, again, temperature=0.0), speaker))["content"] or ""
             sents = textnorm.split_sentences(retry)
-            if all(check(x) for x in sents):
+            if sents and all(check(x) for x in sents):
                 for x in sents:
                     shown.append(x)
                     yield from emit_text(x, speaker)
@@ -544,50 +562,49 @@ def answer_price(st, lang):
     return {}, "", " ".join(out), {"template_only": True}, res["sources"]
 
 
-def answer_general(st, lang, text, english_query):
-    """Gemma chooses tools (function calling); code runs them; then Gemma writes the answer from the results."""
-    facts = {}
-    sources = []
-    if st.get("alert"):
-        facts["alert_shown_to_farmer"] = st["alert"]
-    msgs = [{"role": "system", "content": "Decide which tools are needed to answer the farmer. Call tools with English arguments. "
-                                          "For any farming fact, call search_knowledge."},
-            *history(st["chat_id"], 4), {"role": "user", "content": f"{text}\n(English: {english_query})"}]
-    steps = []
-    try:
-        m = llm.chat(msgs, tools=tools.TOOL_SPECS, temperature=0.2)
-        calls = (m.get("tool_calls") or [])[:3]
-    except Exception as e:
-        log.warning("tool choice failed: %s", e)
-        calls = []
-    if not calls and not st.get("alert"):
-        calls = [{"function": {"name": "search_knowledge", "arguments": {"query": english_query}}}]
-    for c in calls:
-        name = c["function"]["name"]
-        args = c["function"].get("arguments") or {}
-        if isinstance(args, str):
-            try:
-                args = json.loads(args)
-            except json.JSONDecodeError:
-                args = {}
-        if name not in tools.RUNNERS:
-            continue
-        steps.append({"search_knowledge": "search", "find_schemes": "search", "get_weather": "weather", "get_mandi": "search"}[name])
-        try:
-            r = tools.RUNNERS[name](args)
-        except Exception as e:
-            r = {"error": str(e)}
-        facts[name] = r
-        sources += r.get("sources", []) if isinstance(r, dict) else []
-    top = max([facts[k].get("top_score", 99) for k in facts if k == "search_knowledge"] or [99])
-    if not facts or (list(facts) == ["search_knowledge"] and top < NOT_SURE_SCORE):
-        return None, steps
-    rules = "Answer the farmer's question using FACTS only. If FACTS are not about the question, say you are not sure and suggest the officer or 1551."
-    return (facts, rules, L(NOT_SURE, lang), {}, sources), steps
+def answer_rag(st, lang, text):
+    """Round 3: search the data → one Gemma call with facts + last 8 turns → streamed answer (see answer.py)."""
+    standard = st.get("standard_text") or text
+    problem = bool(st.get("problem"))
+    hits, crop, pest, msgs, sources, facts = rag_answer.prepare(st, lang, text, standard, history(st["chat_id"], 17), problem)
+    extra = {"messages": msgs}
+    if problem:
+        extra["photo_request"] = True
+    pest = pest or st["slots"].get("pest")
+    if pest and any(r["pest_id"] == pest for r in refdata.rows("pesticide_use")) and not interpreter.NO_CHEM_RX.search(standard):
+        p = refdata.one("pests", pest_id=pest)
+        if p:
+            extra["dose_offer"] = {"pest": pest, "text": T("bot.ask.doseOffer", lang, name=p["name_ta"] if lang == "ta" else p["name_en"])}
+    if crop:
+        st["slots"]["crop"] = st["slots"].get("crop") or crop
+    return facts, "", rag_answer.fallback_from_facts(hits, lang), extra, sources
 
 
 # ---------------------------------------------------------------- main entry
-def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = False, confirm: bool = False):
+def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = False, confirm: bool = False, unclear: bool = False):
+    """Safety net: whatever fails inside, the farmer gets a real reply (officer / 1551), never a half or empty one."""
+    got_done = False
+    try:
+        for ev in _handle(chat_id, text, image_id, spoke, confirm, unclear):
+            got_done = got_done or ev[0] == "done"
+            yield ev
+    except Exception as e:
+        log.exception("ask failed: %s", e)
+        if got_done:
+            return
+        try:
+            lang = load(chat_id).get("lang", "ta")
+        except Exception:
+            lang = "ta"
+        msg = L(NOT_SURE, lang)
+        yield ("token", {"text": " " + msg})
+        yield ("done", {"message_id": save_msg(chat_id, "assistant", msg, lang, extra={"not_sure": True})})
+
+
+YES_RX = re.compile(r"^\s*(ஆம்|ஆமா|ஆமாம்|சரி|சரிதான்|yes|yeah|yep|correct|right|ok)\b", re.I)
+
+
+def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = False, confirm: bool = False, unclear: bool = False):
     st = load(chat_id)
     st["chat_id"] = chat_id
     st.setdefault("slots", {})
@@ -604,6 +621,25 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
                 img_url = f"/api/uploads/{ph.path}" if ph else None
         save_msg(chat_id, "user", text or "", lang, extra={"image_id": image_id, "image_url": img_url, "spoke": spoke})
     st["spoke"] = spoke if not confirm else st.get("spoke", False)
+    # unclear speech: confirm once ("You said: …, correct?") before answering
+    if not confirm and st.get("confirm_text"):
+        pending = st.pop("confirm_text")
+        if YES_RX.match(text or ""):
+            text, st["spoke"] = pending, True
+        elif text.strip() == T("bot.ask.no", lang):
+            msg = T("bot.ask.sayAgain", lang)
+            yield from emit_text(msg, None)
+            save_state(chat_id, st)
+            yield ("done", {"message_id": save_msg(chat_id, "assistant", msg, lang)}); return
+    elif unclear and spoke and text and not image_id and not st.get("awaiting"):
+        msg = T("bot.ask.youSaid", lang, text=text)
+        opts = [{"label": T("bot.ask.yes", lang), "value": T("bot.ask.yes", lang)}, {"label": T("bot.ask.no", lang), "value": T("bot.ask.no", lang)}]
+        st["confirm_text"] = text
+        save_state(chat_id, st)
+        yield ("question", {"text": msg, "options": opts, "photo": False, "slot": "confirm_speech"})
+        yield from emit_text(msg, None)
+        yield ("done", {"message_id": save_msg(chat_id, "assistant", msg, lang, extra={"question": {"slot": "confirm_speech", "options": opts, "photo": False}})})
+        return
     speaker = Speaker(lang, chat_id)
     english_query = text
     steps_done = []
@@ -623,7 +659,8 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         if aw and text:
             v = fill_awaited(aw, text, st)
             if v is not None:
-                st["slots"][aw] = v
+                if aw != "fix":
+                    st["slots"][aw] = v
                 filled = True
         if not filled or len(text.split()) > 4:
             yield ("step", {"key": "understand"})
@@ -634,15 +671,12 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
                     label_photo = _v.looks_like_label_request(text, st)
                 except Exception:
                     pass
-            ctx = {"type": st.get("type"), "slots": st["slots"]} if st.get("type") else None
-            if image_id:  # first words at once: the photo check takes a few seconds
-                yield from say("bot.ask.ackPhoto")
-            elif text and interpreter.needs_llm(text, ctx):  # Gemma has to read the question (~3 s): say so at once
-                yield from say("bot.ask.ackCheck")
-            if label_photo:  # "I bought this, how much?" + bottle photo: the photo says what it is; no need to wait for the interpreter
+            if label_photo:  # "I bought this, how much?" + bottle photo: the photo says what it is
                 it = {**interpreter.code_slots(text), "type": "dose", "lang": "ta" if interpreter.TA_RE.search(text) else interpreter.detect_lang(text)}
             else:
-                it = (yield from waiting(_work.submit(interpreter.interpret, text, context=ctx), speaker)) if text else {}
+                it = interpreter.route(text) if text else {}
+            st["problem"] = bool(it.get("problem"))
+            st["standard_text"] = it.get("standard_text") or text
             english_query = it.get("english_query", text)
             new_type = it.get("type")
             keep = aw and st.get("type") and len(text.split()) <= 4  # a short reply to our question is not a new question
@@ -669,9 +703,6 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
                     st["slots"][k] = it[k]
             if st.get("type") == "disease" and not st["slots"].get("symptoms") and it.get("symptoms"):
                 st["slots"]["symptoms"] = it["symptoms"]
-            if it.get("lang") and not interpreter.TA_RE.search(text or ""):
-                lang = st["lang"] = it["lang"]
-                speaker.lang = lang
         st["awaiting"] = None
         st.pop("readback_ok", None) if st.get("type") not in READBACK_TYPES else None
 
@@ -679,8 +710,6 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     diagnosis = None
     if image_id and not confirm:
         st.setdefault("photo_ids", []).append(image_id)
-        if not said:
-            yield from say("bot.ask.ackPhoto")
         yield ("step", {"key": "photo"})
         try:
             from . import vision
@@ -771,8 +800,6 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     if st.get("pending_photo") and st.get("type") == "disease":
         from . import vision
         fut = vision.start_diagnosis(*st["pending_photo"])
-        if not fut.done() and not said:
-            yield from say("bot.ask.ackPhoto")
         yield ("step", {"key": "photo"})
         try:
             yield from waiting(fut, speaker)
@@ -798,13 +825,17 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
             yield ("step", {"key": "weather"}); result = answer_spray_time(st, lang)
         elif typ == "price":
             yield ("step", {"key": "search"}); result = answer_price(st, lang)
-        else:
-            result, extra_steps = yield from waiting(_work.submit(answer_general, st, lang, text, english_query), speaker)
-            for k in extra_steps:
-                yield ("step", {"key": k})
     except Exception as e:
         log.exception("tool error: %s", e)
         result = None
+    if not result:  # general question, or a tool that failed: search the data and let Gemma answer from it
+        typ = typ if typ in ("general",) else "general"
+        yield ("step", {"key": "search"})
+        try:
+            result = answer_rag(st, lang, text)
+        except Exception as e:
+            log.exception("search failed: %s", e)
+            result = None
 
     if not result:
         msg = L(NOT_SURE, lang)
@@ -831,10 +862,11 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         extra = {k: v for k, v in extra.items() if k != "template_only"}
     else:
         final_text = None
-    user_texts = [m["content"] for m in history(chat_id, 8) if m["role"] == "user"]
+    user_texts = [m["content"] for m in history(chat_id, 16)]  # the farmer's words and our earlier (checked) answers
     allowed = guards.allowed_numbers(facts, user_texts)
-    msgs = [{"role": "system", "content": system_prompt(lang, rules, typ in ("dose", "disease", "general"))},
-            {"role": "user", "content": f"FACTS (JSON):\n{json.dumps(facts, ensure_ascii=False, default=str)[:6000]}\n\nFarmer's question: {text or '(see earlier)'}"}]
+    msgs = extra.pop("messages", None) or [
+        {"role": "system", "content": system_prompt(lang, rules, typ in ("dose", "disease", "general"))},
+        {"role": "user", "content": f"FACTS (JSON):\n{json.dumps(facts, ensure_ascii=False, default=str)[:6000]}\n\nFarmer's question: {text or '(see earlier)'}"}]
     if final_text is None:
         gen = guarded_stream(msgs, allowed, speaker, fallback)
         try:
@@ -853,8 +885,13 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     for s_ in sources:
         if s_ and s_.get("url") and s_["url"] not in [d["url"] for d in dedup]:
             dedup.append(s_)
+    if not (final_text or "").strip():  # never an empty reply
+        final_text = L(NOT_SURE, lang)
+        yield from emit_text(final_text, speaker)
     if extra.get("dose_offer"):
         yield ("dose_offer", extra["dose_offer"])
+    if extra.get("photo_request"):
+        yield ("photo_request", {"reason": "problem"})
     yield ("sources", {"sources": dedup})
     extra_save = {k: v for k, v in extra.items() if v}
     if diagnosis:

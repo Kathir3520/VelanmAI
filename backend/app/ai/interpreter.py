@@ -75,7 +75,19 @@ def match_chemical(text: str):
     for r in refdata.rows("pesticide_use"):
         if r["chemical"].lower() in t or (r.get("chemical_ta") and r["chemical_ta"] in text):
             return r["chemical"]
-    return None
+    # Tamil spellings vary (ட்ரைசைக்ளசோல் / டிரைசைக்ளசோல்): fuzzy match each Tamil word against the Tamil names
+    from rapidfuzz import fuzz
+    words = [w for w in re.findall(r"[\u0B80-\u0BFF]{5,}", text)]
+    best = None
+    for r in refdata.rows("pesticide_use"):
+        ta = (r.get("chemical_ta") or "").split(" (")[0].split()[0] if r.get("chemical_ta") else ""
+        if len(ta) < 5:
+            continue
+        for w in words:
+            sc = fuzz.ratio(ta_norm(w), ta_norm(ta))
+            if sc >= 75 and (not best or sc > best[0]):
+                best = (sc, r["chemical"])
+    return best[1] if best else None
 
 
 def parse_number_for(slot: str, text: str):
@@ -124,7 +136,7 @@ QUICK = [
 ]
 
 
-DOSE_RX = re.compile(r"மருந்து|எவ்வளவு|எவ்ளோ|எவ்ளவு|அளவு|\bdose\b|how much|evlo|marunthu", re.I)
+DOSE_RX = re.compile(r"மருந்து|பூச்சிக்கொல்லி|பூஞ்சைக்கொல்லி|எவ்வளவு|எவ்ளோ|எவ்ளவு|அளவு|\bdose\b|how much|evlo|marunthu", re.I)
 FERT_RX = re.compile(r"யூரியா|உரம்|பொட்டாஷ்|டிஏபி|\burea\b|fertili[sz]er|\bdap\b|potash|\bmop\b", re.I)
 
 
@@ -215,3 +227,38 @@ def interpret(text: str, context: dict | None = None) -> dict:
         out["crop"] = None
     out["corrections"] = fixes
     return out
+
+
+# ---------------------------------------------------------------- Round 3: code-only routing (no Gemma call before the answer)
+NO_CHEM_RX = re.compile(r"இல்லாமல்|இல்லாம|without|no chemical|organic|இயற்கை|உயிரியல்|bio\b|natural", re.I)
+AMOUNT_RX = re.compile(r"எவ்வளவு|எவ்ளோ|எவ்ளவு|எத்தனை|அளவு|how much|how many|evlo|\bkg\b|கிலோ|per tank|டேங்க", re.I)
+CHEM_WORD = re.compile(r"\b([a-z]{3,}(?:phos|fos|thrin|zole|carb|fen|mide|cide|zeb|prid|ram|sulf|xam|ate))\b", re.I)
+PROBLEM_RX = re.compile(r"மஞ்சள|புள்ளி|காய்ந்|காய்ஞ்|கருக|வாடி|வாடு|அழுக|ஓட்டை|துளை|பூச்சி|புழு|நோய|சுருண்|சுருட்ட|வெள்ளை|பழுப்ப|"
+                        r"yellow|spot|dry|drying|wilt|rot|hole|insect|pest|worm|disease|curl|white|brown|dying|damage|problem", re.I)
+
+
+def route(text: str) -> dict:
+    """Decide by code what kind of message this is. Only dose / fertiliser / price / spray-time need data tools;
+    everything else is answered by search + one Gemma call. Returns the same shape as quick()."""
+    lang = "ta" if TA_RE.search(text) else detect_lang(text)
+    fixed, fixes = glossary.correct(text) if lang == "ta" else (text, [])  # glossary = Tamil / Tanglish words only
+    cs = code_slots(fixed)
+    base = {"lang": lang, "standard_text": fixed, "english_query": fixed, "pest": None, "chemical": None, "acres": None, "tank_l": None,
+            "crop_age_days": None, "place": None, "symptoms": None, "corrections": fixes, "crop": None}
+    no_chem = bool(NO_CHEM_RX.search(fixed))
+    chem = cs.get("chemical")
+    if not chem and not no_chem:
+        m = CHEM_WORD.search(fixed)
+        if m and AMOUNT_RX.search(fixed):
+            chem = m.group(1).capitalize()  # a product the data does not list: the dose engine says it is not approved
+    if not no_chem and (chem or cs.get("pest")) and (DOSE_RX.search(fixed) or AMOUNT_RX.search(fixed)) and not FERT_RX.search(fixed):
+        return {**base, **cs, "chemical": chem, "type": "dose"}
+    if FERT_RX.search(fixed) and AMOUNT_RX.search(fixed) and not cs.get("pest") and not chem:
+        return {**base, **{k: v for k, v in cs.items() if k in ("crop", "acres", "crop_age_days")}, "type": "fertiliser"}
+    for typ, rx in QUICK:
+        if rx.search(fixed) and len(text.split()) <= 12:
+            if typ == "when_to_spray" and AMOUNT_RX.search(fixed):
+                break
+            return {**base, "crop": cs.get("crop"), "type": typ}
+    problem = bool(PROBLEM_RX.search(fixed)) and not re.search(r"என்றால் என்ன|என்ன நோய் இது|what is|explain", fixed, re.I)
+    return {**base, **{k: v for k, v in cs.items() if k in ("crop", "pest")}, "type": "general", "problem": problem}

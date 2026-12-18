@@ -12,15 +12,13 @@ _lock = threading.Lock()
 def _run():
     t0 = time.time()
     try:
-        from .ai import llm, stt, tts, interpreter
+        from .ai import llm, stt, tts
         llm.chat([{"role": "user", "content": "hi"}], temperature=0)                 # load Gemma, keep it loaded
         STATE["done"].append("llm")
-        interpreter.interpret("நெல் வயலில் களை எப்போது எடுக்க வேண்டும்?")  # not shown to farmers: sample input that caches the interpreter instructions
-        STATE["done"].append("interpreter")
         f = tts.synth("வணக்கம், இன்று என்ன கேள்வி?", "ta")  # not shown to farmers: loads the Tamil voice
         STATE["done"].append("tts")
         _clip["bytes"] = (settings.audio_dir / f).read_bytes()
-        stt.transcribe(_clip["bytes"], "ta")                                          # load + first run of speech-to-text
+        stt.warm()                                                                     # load + first run of the speech engines
         STATE["done"].append("stt")
     except Exception as e:  # the app still works; the first answer is just slower
         log.warning("warm-up failed: %s", e)
@@ -48,6 +46,6 @@ def keep_hot():
     if time.time() - stt.LAST_USED["t"] < 15:
         return  # used recently: already in memory
     try:
-        stt.transcribe(_clip["bytes"], "ta", keepalive=True)
+        stt.transcribe(_clip["bytes"], "ta")
     except Exception as e:
         log.warning("keep-hot failed: %s", e)

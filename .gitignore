@@ -15,3 +15,5 @@ data/claims/
 .DS_Store
 .pytest_cache/
 models_cache/
+!tests/voice/farm/*.wav
+!tests/voice/farm_en/*.wav

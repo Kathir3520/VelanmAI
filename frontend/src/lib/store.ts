@@ -6,6 +6,8 @@ export type Lang = 'ta' | 'en'
 interface AppState {
   language: Lang | null
   muted: boolean
+  webSpeech: boolean
+  setWebSpeech: (w: boolean) => void
   demoOpen: boolean
   setLanguage: (l: Lang) => void
   setMuted: (m: boolean) => void
@@ -17,12 +19,14 @@ export const useApp = create<AppState>()(
     (set) => ({
       language: null,
       muted: false,
+      webSpeech: false,
+      setWebSpeech: (webSpeech) => set({ webSpeech }),
       demoOpen: false,
       setLanguage: (language) => set({ language }),
       setMuted: (muted) => set({ muted }),
       setDemoOpen: (demoOpen) => set({ demoOpen }),
     }),
-    { name: 'farm-app', partialize: (s) => ({ language: s.language, muted: s.muted }) },
+    { name: 'farm-app', partialize: (s) => ({ language: s.language, muted: s.muted, webSpeech: s.webSpeech }) },
   ),
 )
 

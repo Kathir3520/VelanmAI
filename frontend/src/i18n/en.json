@@ -18,8 +18,8 @@
     "stop": "Stop",
     "replay": "Replay",
     "speak": "Speak",
-    "listening": "Listening… release to send",
-    "holdToSpeak": "Hold to speak",
+    "listening": "Listening…",
+    "holdToSpeak": "Tap or hold to speak",
     "step": "Step {{n}} of {{total}}",
     "source": "Source",
     "unverified": "Not yet checked",
@@ -33,7 +33,11 @@
     "perKg": "per kg",
     "perQuintal": "per quintal",
     "gettingReady": "Getting ready… the first answer may take a little longer.",
-    "micError": "Microphone not available"
+    "micError": "Microphone not available",
+    "tapToStop": "tap to stop",
+    "recognising": "Writing what you said…",
+    "didntHear": "I didn't hear you, please try again",
+    "voiceFailed": "Voice is not working now. Please type."
   },
   "nav": {
     "farm": "My Farm",
@@ -220,7 +224,9 @@
     "step_guard": "Checked numbers",
     "photoFailed": "Could not send the photo. Please try again or type your question.",
     "getDose": "Get the dose",
-    "checkingPhoto": "Checking the photo…"
+    "checkingPhoto": "Checking the photo…",
+    "voiceCheck": "Check the words, then press send",
+    "youSaid": "You said: “{{text}}”. Is that right?"
   },
   "weather": {
     "title": "Weather",
@@ -486,7 +492,15 @@
       "releaseLine": "{{chemical}}: not a spray — {{total}} {{unit}} for {{acres}} acres.",
       "thresholdNotStated": "When to spray is not stated in our data — ask the agriculture officer before spraying.",
       "photoHealthy": "The leaf in the photo looks healthy — no disease signs matched.",
-      "healthyTail": "Keep checking the field every few days. If spots or damage appear, send a new photo."
+      "healthyTail": "Keep checking the field every few days. If spots or damage appear, send a new photo.",
+      "mixYes": "allowed",
+      "mixNo": "not allowed",
+      "fallbackIntro": "From {{title}}:",
+      "photoAsk": "Send a clear photo of the affected leaf or plant and I will check it.",
+      "youSaid": "You said: “{{text}}”. Is that right?",
+      "yes": "Yes",
+      "no": "No, I will say it again",
+      "sayAgain": "OK. Please say or type your question again."
     },
     "photo": {
       "blurry": "The photo is blurry. Hold the phone still and take it again.",
@@ -546,7 +560,9 @@
     "index": {
       "scheme": "{{name}}: {{benefit}}. Who: {{who}}. Documents: {{documents}}. Apply at: {{where}}.",
       "calDay": "day {{from}}-{{until}}: {{task}}",
-      "pest": "{{name}}. Symptoms: {{symptoms}}. Spray only when: {{threshold}}. Non-chemical / bio options: {{ipm}}."
+      "pest": "{{name}}. Symptoms: {{symptoms}}. Spray only when: {{threshold}}. Non-chemical / bio options: {{ipm}}.",
+      "crop": "{{name}} ({{name_ta}}), variety {{variety}}, about {{days}} days. Sowing season in Tamil Nadu: {{months}}. Soil: {{soil}}. Water need: {{water}}. Organic inputs: {{organic}}.",
+      "pesticide": "{{chemical}} ({{type}}) is listed for {{pest}} in {{crop}}. Waiting days before harvest: {{wait}}. Mixing with other pesticides: {{mix}}. The app calculates the exact dose for your acres and tank."
     },
     "followup": {
       "notice": "{{days}} days ago you asked about {{problem}} on your {{crop}}.",
@@ -677,5 +693,10 @@
     "reply": "Reply",
     "dismiss": "Dismiss",
     "pick": "Pick one, then press Reply"
+  },
+  "settings": {
+    "title": "Settings",
+    "webSpeech": "Better voice (uses Chrome's online speech, needs internet)",
+    "webSpeechNote": "Free, but not open source and your voice goes to Google. Off by default: the app's own speech model on this computer is used."
   }
 }
