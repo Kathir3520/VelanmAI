@@ -23,14 +23,27 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         navigateFallbackDenylist: [/^\/api/],
         runtimeCaching: [
-          { urlPattern: /\/api\/(weather|alerts|farm|schemes|mandi)/, handler: 'NetworkFirst', options: { cacheName: 'api-data', networkTimeoutSeconds: 4 } },
-          { urlPattern: /\/api\/audio\//, handler: 'CacheFirst', options: { cacheName: 'audio' } },
+          // Saved data (schedule, alerts, weather, prices, saved chats, claim to-do): network first, saved copy when offline or the server is down
+          {
+            urlPattern: /\/api\/(weather|alerts|farm|schemes|mandi|profile|ask\/chats\/\d+$|claims\/(latest|\d+$|\d+\/tasks))/, method: 'GET', handler: 'NetworkFirst',
+            options: {
+              cacheName: 'api-data', networkTimeoutSeconds: 4,
+              plugins: [{ fetchDidSucceed: async ({ response }) => { if (response.status >= 500) throw new Error('server down'); return response } }],
+            },
+          },
+          { urlPattern: /\/api\/audio\//, handler: 'CacheFirst', options: { cacheName: 'audio', expiration: { maxEntries: 400 } } },
+          { urlPattern: /\/api\/(uploads|refphotos)\//, handler: 'CacheFirst', options: { cacheName: 'photos', expiration: { maxEntries: 200 } } },
         ],
       },
     }),
   ],
   server: {
     host: true,
+    proxy: { '/api': { target: API, rewrite: (p) => p.replace(/^\/api/, '') } },
+  },
+  preview: {
+    host: true,
+    port: 4173,
     proxy: { '/api': { target: API, rewrite: (p) => p.replace(/^\/api/, '') } },
   },
 })

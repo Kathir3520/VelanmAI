@@ -18,12 +18,13 @@ interface Todo {
 }
 
 function useCountdown(deadline?: string, serverNow?: string) {
-  const skew = useRef(0)
+  // app clock (demo clock) = server time when the data came + time passed since then
+  const [got, setGot] = useState(() => ({ server: serverNow, at: Date.now() }))
+  if (got.server !== serverNow) setGot({ server: serverNow, at: Date.now() })
   const [, tick] = useState(0)
-  useEffect(() => { if (serverNow) skew.current = new Date(serverNow).getTime() - Date.now() }, [serverNow])
   useEffect(() => { const i = setInterval(() => tick((x) => x + 1), 30000); return () => clearInterval(i) }, [])
-  if (!deadline) return null
-  return new Date(deadline).getTime() - (Date.now() + skew.current)   // uses the app's (demo) clock
+  if (!deadline || !serverNow) return null
+  return new Date(deadline).getTime() - (new Date(serverNow).getTime() + (Date.now() - got.at))
 }
 
 export function TodoList({ cid }: { cid: number }) {
