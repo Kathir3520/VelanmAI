@@ -30,12 +30,14 @@
 html, body, #root { height: 100%; }
 body {
   margin: 0; background: var(--color-bg); color: var(--color-ink);
-  font-family: var(--font-sans); font-size: 18px; line-height: 1.5;
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
 }
-:lang(ta) body, [lang="ta"] { line-height: 1.6; }
+:lang(ta) body, [lang="ta"] { line-height: 1.55; }
+/* long Tamil words must wrap, never overflow */
+body { overflow-wrap: break-word; }
 button { cursor: pointer; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 .fade-in { animation: fadeIn 180ms ease-out; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

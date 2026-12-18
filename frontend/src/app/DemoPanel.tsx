@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { CloudRain, FastForward, RotateCcw, X } from 'lucide-react'
+import { CloudRain, FastForward, RotateCcw, X, Sprout } from 'lucide-react'
 import { useApp } from '../lib/store'
 import { api } from '../lib/api'
 import { BigButton } from '../components/ui'
@@ -25,15 +25,16 @@ export function DemoPanel() {
   const rainOn = st.data?.simulate_rain
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end no-print" onClick={() => setDemoOpen(false)}>
-      <div className="bg-white w-full max-w-[480px] mx-auto rounded-t-3xl p-5 flex flex-col gap-3" onClick={(e) => e.stopPropagation()}>
-        <div className="flex justify-between items-center"><h2 className="text-xl font-bold">🎬 {t('demo.title')}</h2>
+      <div className="bg-white w-full max-w-[480px] mx-auto rounded-t-2xl p-4 flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-between items-center"><h2 className="text-[18px] font-semibold">{t('demo.title')}</h2>
           <button className="min-h-12 min-w-12 flex items-center justify-center" onClick={() => setDemoOpen(false)} aria-label={t('app.close')}><X /></button></div>
         <div className="text-muted">{st.data && t('demo.currentDay', { date: st.data.today })}</div>
         <BigButton disabled={busy} variant={rainOn ? 'danger' : 'secondary'} icon={<CloudRain />} onClick={() => run('/demo/simulate-rain', { on: !rainOn })}>
-          {rainOn ? `✓ ${t('demo.rainOn')}` : t('demo.simulateRain')}</BigButton>
+          {rainOn ? t('demo.rainOn') : t('demo.simulateRain')}</BigButton>
+        <BigButton disabled={busy} variant="secondary" icon={<Sprout />} onClick={async () => { await run('/demo/load-crop', { day: 40 }); setDemoOpen(false); nav('/farm') }}>{t('demo.loadCrop')}</BigButton>
         <BigButton disabled={busy} variant="secondary" icon={<FastForward />} onClick={() => run('/demo/skip-day', { days: 1 })}>{t('demo.skipDay')}</BigButton>
         <div className="flex gap-2">
-          <input type="number" aria-label={t('demo.dayN')} value={day} min={0} max={200} onChange={(e) => setDay(parseInt(e.target.value || '0'))} className="w-24 min-h-14 rounded-2xl border-2 border-gray-300 text-center text-xl" />
+          <input type="number" aria-label={t('demo.dayN')} value={day} min={0} max={200} onChange={(e) => setDay(parseInt(e.target.value || '0'))} className="w-20 min-h-11 rounded-lg border border-line text-center text-[16px]" />
           <BigButton disabled={busy} variant="secondary" onClick={() => run('/demo/skip-to-day', { day })}>{t('demo.skipTo')} {day}</BigButton>
         </div>
         <BigButton disabled={busy} variant="ghost" icon={<RotateCcw />} onClick={async () => { await run('/demo/reset'); setDemoOpen(false); nav('/farm') }}>{t('demo.reset')}</BigButton>

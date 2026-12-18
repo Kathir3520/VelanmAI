@@ -11,6 +11,45 @@ from ..services import farm as svc
 from ..engines import dose as dose_engine
 
 router = APIRouter(prefix="/farm", tags=["farm"])
+PHOTO_DIR = svc.ROOT / "frontend" / "public" / "crops"
+
+
+def crop_item(c):
+    photo = PHOTO_DIR / f"{c['crop_id']}.jpg"
+    return {"crop_id": c["crop_id"], "name_en": c["name_en"], "name_ta": c["name_ta"], "variety": c["variety"],
+            "support_level": c.get("support_level") or "full", "aliases": c.get("aliases") or [],
+            "duration_days": c["duration_days"], "nursery_days": c.get("nursery_days") or 0,
+            "photo": f"/crops/{c['crop_id']}.jpg" if photo.exists() else None, **refdata.meta(c)}
+
+
+def _score(q, c):
+    """0-100: how well the typed text matches a crop's Tamil / English name or a local alias."""
+    from rapidfuzz import fuzz
+    q = q.strip().lower()
+    names = [c["name_en"].lower(), c["name_ta"], c["crop_id"].replace("_", " ")] + [a.lower() for a in (c.get("aliases") or [])]
+    words = [w for n in names for w in n.replace("(", " ").replace(")", " ").replace("-", " ").split()]
+    if any(n.startswith(q) for n in names + words):
+        return 100
+    if len(q) < 3:
+        return 0
+    return max(max(fuzz.partial_ratio(q, n) for n in names), max(fuzz.ratio(q, w) for w in words))
+
+
+@router.get("/crop-search")
+def crop_search(q: str = "", s: Session = Depends(get_session)):
+    """Typed text → suggestions (Tamil, English or Tanglish). Empty text → 'best for your land now' + all crops A–Z."""
+    crops = list(refdata.rows("crops"))
+    if q.strip():
+        ranked = sorted(((_score(q, c), c) for c in crops), key=lambda x: (-x[0], x[1]["name_en"]))
+        return {"items": [crop_item(c) for sc, c in ranked if sc >= 70][:8]}
+    p = svc.get_profile(s)
+    soil, dsoil = svc.soil_rows(p.district, p.village) if p and p.village else (None, None)
+    from ..engines import suitability
+    best = suitability.alternatives(crops, None, soil, dsoil.get("dominant_texture") if dsoil else None, None, clock.today().month, n=4)
+    by_id = {c["crop_id"]: c for c in crops}
+    return {"best": [{**crop_item(by_id[b["crop_id"]]), "colour": b["colour"]} for b in best if b["colour"] == "green"],
+            "all": [crop_item(c) for c in sorted(crops, key=lambda c: c["name_en"])],
+            "soil_sample": bool(soil and soil.get("_sample"))}
 
 
 @router.get("/options")
@@ -36,15 +75,23 @@ def options():
             "sample": refdata.is_sample("soil_village") or refdata.is_sample("crops")}
 
 
+@router.get("/stages/{crop_id}")
+def crop_stages(crop_id: str):
+    return {"stages": svc.stage_list(crop_id, -1)}
+
+
 class CropIn(BaseModel):
     crop_id: str = Field(max_length=40)
-    variety: str = Field(max_length=40)
+    variety: Optional[str] = Field(default=None, max_length=60)
     acres: float = Field(gt=0, le=1000)
     method: Literal["transplanted", "direct"] = "transplanted"
     water_source: Optional[Literal["borewell", "canal", "rain"]] = None
     planted: bool = False
     days_ago: Optional[int] = Field(default=None, ge=0, le=400)
     tasks_done: list[str] = []
+    sowing_date: Optional[date] = None          # new farmer: planned sowing date; existing: date sown / transplanted
+    date_kind: Literal["sown", "transplanted"] = "sown"
+    stage_id: Optional[str] = Field(default=None, max_length=40)   # existing farmer picked the stage instead of a date
 
 
 def _get_fc(s, fid) -> FarmCrop:
@@ -64,11 +111,27 @@ def _profile(s):
 @router.post("/crops")
 def add_crop(body: CropIn, s: Session = Depends(get_session)):
     _profile(s)
-    if not svc.crop_row(body.crop_id, body.variety):
+    crop = svc.crop_row(body.crop_id, body.variety)
+    if not crop:
         raise HTTPException(400, "unknown crop/variety")
     today = clock.today()
-    sowing = today - timedelta(days=body.days_ago or 0) if body.planted else today
-    fc = FarmCrop(crop_id=body.crop_id, variety=body.variety, acres=body.acres, method=body.method, water_source=body.water_source,
+    if body.planted:
+        if body.stage_id:
+            st = refdata.one("crop_stages", crop_id=body.crop_id, stage_id=body.stage_id)
+            if not st:
+                raise HTTPException(400, "unknown stage")
+            sowing = today - timedelta(days=st["from_day"])
+        elif body.sowing_date:
+            sowing = body.sowing_date
+        else:
+            sowing = today - timedelta(days=body.days_ago or 0)
+        if body.date_kind == "transplanted":   # plan days count from nursery sowing (data pack: transplant ~ nursery_days)
+            sowing -= timedelta(days=crop.get("nursery_days") or 0)
+        if sowing > today:
+            raise HTTPException(400, "sowing date is in the future")
+    else:
+        sowing = body.sowing_date or today
+    fc = FarmCrop(crop_id=body.crop_id, variety=crop["variety"], acres=body.acres, method=body.method, water_source=body.water_source,
                   sowing_date=sowing, status="active" if body.planted else "planned", path="existing" if body.planted else "new",
                   tasks_done_json=json.dumps(body.tasks_done))
     s.add(fc); s.commit(); s.refresh(fc)
@@ -87,9 +150,9 @@ def delete_crop(fid: int, s: Session = Depends(get_session)):
 
 @router.post("/crops/{fid}/start")
 def start_schedule(fid: int, s: Session = Depends(get_session)):
-    """New farmer pressed 'Start my schedule': Day 0 = today."""
+    """New farmer pressed 'Start my schedule': Day 0 = the planned sowing date (today if it has already passed)."""
     fc = _get_fc(s, fid)
-    fc.sowing_date = clock.today(); fc.status = "active"
+    fc.sowing_date = max(fc.sowing_date, clock.today()); fc.status = "active"
     s.add(fc); s.commit(); s.refresh(fc)
     svc.create_tasks(s, fc)
     return {"ok": True}

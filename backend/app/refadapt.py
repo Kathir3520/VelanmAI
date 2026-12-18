@@ -76,7 +76,8 @@ def derive(name: str, row: dict, loaded: dict) -> dict:
         if not row.get("threshold_text_ta"):
             # Tamil wording from the same data: the calendar's Tamil check task for this pest (it names the threshold)
             chk = [c for c in loaded.get("crop_calendar", []) if c.get("pest_id") == row["pest_id"] and c.get("is_check_task") == "yes"]
-            if chk and row.get("etl") and not row["etl"].lower().startswith("not stated"):
+            # only when that Tamil task really carries a number from the threshold (e.g. "10% மேல்")
+            if chk and row.get("etl") and not row["etl"].lower().startswith("not stated") and re.search(r"\d", chk[0]["task_ta"] or ""):
                 row["threshold_text_ta"] = chk[0]["task_ta"]
         if not row.get("ipm_bio_options_ta"):
             bio = [r for r in loaded.get("pesticide_use", []) if r["pest_id"] == row["pest_id"] and r.get("type") in ("bio", "bio_release")

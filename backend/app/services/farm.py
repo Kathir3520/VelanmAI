@@ -6,6 +6,8 @@ from .. import refdata, clock
 from ..db import engine
 from ..models.tables import Profile, FarmCrop, TaskInstance
 from ..engines import fertiliser, suitability, schedule
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[3]
 
 def fert_product(input_id):
     """crop_calendar.input_id -> fertilisers.csv product name (via inputs.csv), or None if not a fertiliser."""
@@ -118,12 +120,45 @@ def task_view(ti: TaskInstance, fc: FarmCrop, crop, plan, today):
          "due_until": ti.due_until.isoformat(), "late_until": ti.late_until.isoformat(),
          "day": (ti.due_date - fc.sowing_date).days, "weather_condition": row.get("weather_condition") or "none",
          "is_check": row.get("is_check_task") == "yes", "inputs": task_inputs(row, fc, crop, plan),
-         "stage": row.get("stage"), **refdata.meta(row)}
+         "stage": row.get("stage"), "if_missed": row.get("if_missed"), "late_day": (ti.late_until - fc.sowing_date).days,
+         "weather_need": row.get("weather_need"), **refdata.meta(row)}
+    stg = refdata.one("crop_stages", crop_id=fc.crop_id, stage_id=row.get("stage")) if row.get("stage") else None
+    if stg:
+        v["stage_en"], v["stage_ta"] = stg["stage_en"], stg["stage_ta"]
+    v["catch"] = catch_up(v["status"], row.get("if_missed"))
     if v["is_check"] and row.get("pest_id"):
         pest = refdata.one("pests", pest_id=row["pest_id"])
         if pest:
             v["pest"] = pest_view(pest)
     return v
+
+
+def catch_up(status, if_missed):
+    """Which catch-up advice (texts in ta.json / en.json farm.catch.*) fits a missed task. Rules come from if_missed in the calendar."""
+    if status == "skipped":
+        return "too_late"
+    if status != "late_ok":
+        return None
+    return {"skip": "skip", "do_now": "do_late", "do_late": "do_late", "do_now_reduce_note": "do_late_check",
+            "shift_schedule": "shift", "note": "note"}.get(if_missed or "", "do_late")
+
+
+def stage_list(crop_id, day):
+    out = []
+    for r in refdata.stages(crop_id):
+        out.append({"stage_id": r["stage_id"], "stage_en": r["stage_en"], "stage_ta": r["stage_ta"], "from_day": r["from_day"],
+                    "to_day": r["to_day"], "estimated": str(r.get("is_estimated") or "").startswith("yes")})
+    cur = refdata.stage_at(crop_id, day)
+    for x in out:
+        x["current"] = bool(cur) and x["stage_id"] == cur["stage_id"]
+        x["done"] = day > x["to_day"]
+    return out
+
+
+def crop_facts(crop):
+    """Basic-plan crops: facts straight from crops.csv (no daily tasks)."""
+    return {k: crop.get(k) for k in ("variety", "duration_days", "seed_rate_kg_per_acre", "npk_n_kg_per_ha", "npk_p_kg_per_ha",
+                                      "npk_k_kg_per_ha", "water_need", "organic_inputs", "notes", "sowing_months")} | refdata.meta(crop)
 
 
 def pest_view(p):
@@ -149,6 +184,9 @@ def crop_summary(s: Session, fc: FarmCrop, profile: Profile, full=False):
         "name_en": crop["name_en"], "name_ta": crop["name_ta"], **prog, "stage": stage,
         "stage_en": st_row["stage_en"] if st_row else None, "stage_ta": st_row["stage_ta"] if st_row else None,
         "support_level": crop.get("support_level") or "full",
+        "has_plan": bool(calendar(fc.crop_id, fc.method)), "stages": stage_list(fc.crop_id, prog["day"]),
+        "next_task": next(({"text_en": t["text_en"], "text_ta": t["text_ta"], "day": t["day"], "due_date": t["due_date"], "status": t["status"]}
+                           for t in tasks if t["status"] in ("do_now", "late_ok", "upcoming")), None),
         "today_tasks": [t for t in tasks if t["status"] in ("do_now", "late_ok")],
         # missed = recently late tasks only (older skipped ones are just noise for the farmer)
         "missed": [t for t in tasks if (t["status"] == "late_ok") or (t["status"] == "skipped" and t["stored_status"] != "skipped"
@@ -157,6 +195,7 @@ def crop_summary(s: Session, fc: FarmCrop, profile: Profile, full=False):
     }
     if full:
         out["tasks"] = tasks
+        out["facts"] = crop_facts(crop)
         active_checks = [t["pest"]["pest_id"] for t in tasks if t.get("pest") and t["status"] in ("do_now", "late_ok", "upcoming")
                          and date.fromisoformat(t["due_date"]) <= today + timedelta(days=14)]
         watch = [p for p in refdata.where("pests", crop_id=fc.crop_id)

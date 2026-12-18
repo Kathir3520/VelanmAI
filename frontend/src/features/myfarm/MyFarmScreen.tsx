@@ -1,16 +1,17 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { FarmHome } from './FarmHome'
-import { SetupFlow } from './SetupFlow'
+import { AddCropFlow } from './AddCropFlow'
 import { PlanScreen } from './PlanScreen'
-import { CropStatus } from './CropStatus'
+import { CropDetail } from './CropDetail'
 import { InvestigateScreen } from './InvestigateScreen'
 
 export function MyFarmScreen() {
   return (
     <Routes>
       <Route index element={<FarmHome />} />
-      <Route path="setup" element={<SetupFlow />} />
-      <Route path="crop/:id" element={<CropStatus />} />
+      <Route path="add" element={<AddCropFlow />} />
+      <Route path="setup" element={<Navigate to="/farm/add" replace />} />
+      <Route path="crop/:id" element={<CropDetail />} />
       <Route path="crop/:id/plan" element={<PlanScreen />} />
       <Route path="alert/:id" element={<InvestigateScreen />} />
     </Routes>

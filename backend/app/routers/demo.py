@@ -68,6 +68,28 @@ def skip_to_day(body: SkipToIn):
     return {**_state(), "new_alerts": alert_svc.run_rules()}
 
 
+class DemoCropIn(BaseModel):
+    day: int = Field(default=40, ge=0, le=150)
+
+
+@router.post("/load-crop")
+def load_crop(body: DemoCropIn = DemoCropIn()):
+    """Demo only (hidden panel): Orathanadu farmer with 2 acres of paddy planted `day` days ago. Never added by default."""
+    _guard()
+    from ..services import farm as farm_svc
+    with Session(engine) as s:
+        p = s.get(T.Profile, 1) or T.Profile(id=1)
+        p.district, p.village = p.district or "Thanjavur", p.village or "Orathanadu"
+        s.add(p); s.commit()
+        crop = farm_svc.crop_row("paddy")
+        fc = T.FarmCrop(crop_id="paddy", variety=crop["variety"], acres=2, method="transplanted", water_source="canal",
+                        sowing_date=clock.today() - timedelta(days=body.day), status="active", path="existing")
+        s.add(fc); s.commit(); s.refresh(fc)
+        farm_svc.create_tasks(s, fc)
+        fid = fc.id
+    return {**_state(), "farm_crop_id": fid, "new_alerts": alert_svc.run_rules()}
+
+
 @router.post("/reset")
 def reset():
     _guard()

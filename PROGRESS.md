@@ -3,13 +3,17 @@
 ## Round 2 (from CHANGES_ROUND2.md) — next session: continue from the first unticked item
 - [x] 0. Checkpoint commit before round 2
 - [x] R2-0. Data packs: farm_data_real imported (old files in data/_old_samples/); Paddy Doctor photo matcher built (soil pack not provided)
-- [ ] R2-1. (STOPPED HERE — usage limit. Backend read done; plan: crop search endpoint with rapidfuzz on name_en/name_ta/aliases + 'best for your land now', POST /farm/crops with sowing_date / days_ago / stage_id / sown-vs-transplanted (sowing = transplant − nursery_days), /demo/load-crop, catch-up texts per if_missed in ta/en.json, new AddCropFlow + CropDetail screens; DoseCard already in the new style) My Farm starts empty ("Add crop" only; demo crop only via demo controls)
-- [ ] R2-2. Add crop flow with search suggestions
+- [x] R2-1. My Farm starts empty ("Add crop" only); demo crop only via hidden demo panel (/demo/load-crop)
+- [x] R2-2. Add crop flow: search (rapidfuzz, Tamil/English/Tanglish, first letter), best-for-your-land row, place asked once, acres or cents, planted? → date / days ago / stage, sown vs transplanted
 - [ ] R2-3. Crop cards with real photos (Wikimedia Commons + CREDITS.md)
 - [ ] R2-4. Crop detail page: today / missed / next 7 days / stage timeline / alerts
 - [ ] R2-5. Crop health follow-up reminders
 - [ ] R2-6. Professional UI pass + screenshots in docs/screenshots/round2/
 - [ ] R2-7. Tests, demo_check x2, README, NEEDS_FROM_YOU, commit (no push)
+
+## Round 2 — R2-1/R2-2 My Farm empty + Add crop (done)
+- My Farm opens empty with one "Add crop" button. Add crop asks one thing per screen with a back button: crop (search with live suggestions; "nel", "ulundu", "நெ", "M" and typos like "groundnt" all work), place (only the first time), land (acres or cents, 100 cents = 1 acre), planted or not; then the planned sowing date, or when it was planted (date / days ago / pick the stage; transplanted dates add the nursery days).
+- Tasks now show a "why" line (the threshold if the data gives one with a number, otherwise what to look for, otherwise the stage) and catch-up advice for missed tasks from if_missed / late_until_day. Tested in the browser at 390 px; 51 tests pass.
 
 ## Phase 0 — Machine & model checks (done)
 - Mac: Apple M2 (arm64), 16 GB RAM. Free disk at start 22 GB. Ollama 0.40.21, Python 3.11, Node 25, ffmpeg present.
