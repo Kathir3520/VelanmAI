@@ -4,11 +4,12 @@ A Tamil-first phone web app for paddy farmers in Tamil Nadu. Everything runs **o
 
 | Tab | What it does |
 |---|---|
-| **என் வயல் / My Farm** | Starts empty with one **Add crop** button. Add crop asks one thing per screen (crop search in Tamil / English / Tanglish with real photos, place once, acres or cents, already planted?). New crop → "is it suitable?" card → shopping list → plan. Planted crop → today, missed tasks with catch-up advice, next 7 days, stage timeline. Weather alerts and crop health follow-ups ("2 days ago you asked about leaf spots — how is the crop now?") at the top. |
-| **கேளுங்கள் / Ask** | Speak or type a question in Tamil. One question back at a time, read-back before any dose, dose card written by code (never by the AI), waiting period, source link, voice answer. Photo of a leaf or a pesticide label works too. |
-| **வானிலை / Weather** | 7-day forecast (Open-Meteo, free) and spray-time advice. |
+| **என் வயல் / My Farm** | Starts empty with one **Add crop** button. Add crop asks one thing per screen (crop search in Tamil / English / Tanglish with real photos, place = searchable District → (Block) → Village, pre-filled, acres or cents, already planted?). New crop → "is it suitable?" card → shopping list → plan. Crop page = a day planner: swipe the date strip (Today, Tomorrow, Wed 24 …), task cards with a photo, tick box and speaker (tap for why + source), missed tasks in amber with catch-up advice, "Day 42 of 112". One-line weather alerts (max 3, See all) and crop health follow-ups at the top. |
+| **கேளுங்கள் / Ask** | Speak (tap or hold the mic; the words go into the box first) or type a question in Tamil or English. General questions are answered from the app's own pages (search, then one Gemma answer, 3–6 short sentences + one-line source); crop problems end with a photo request. Chat history drawer (menu): New chat, past chats, rename, delete. One question back at a time, read-back before any dose, dose card written by code (never by the AI), waiting period, source link, voice answer. Photo of a leaf or a pesticide label works too. |
+| **வானிலை / Weather** | Village, big temperature, rain chance today, at most 2 lines of what to do, 7 one-line days (Open-Meteo, free). |
+| **திட்டங்கள் / Schemes** | Government schemes for you / all, by category, with documents and official link. |
 | **சந்தை விலை / Mandi** | Prices per kg, my crop pinned, trend, best market after transport. **Sample data.** |
-| **பேரிடர் இழப்பீடு / Disaster Claim** (red pill, top bar) | Tell what happened → 4 guided photos → Tamil + English report (PDF) → to-do list with the 72-hour timer, call 14447, "Need help?". |
+| **பேரிடர் இழப்பீடு / Disaster Claim** (red pill, top bar) | Starts with "What happened to your crop?" (big mic or text) → read-back of what it understood → only the missing questions → 4 guided photos → Tamil + English report (PDF) → to-do list with the 72-hour timer, call 14447, "Need help?". |
 
 ## Start it
 
@@ -48,7 +49,7 @@ Install a built copy to test offline: `npm --prefix frontend run build && npm --
 ```
 
 Demo script (Round 2):
-1. My Farm is empty → **Add crop** → type "nel" → paddy → Orathanadu → 2 acres → "Yes, planted" → stage "tillering" → the crop page shows **today**, **missed tasks with catch-up advice**, next 7 days and the stage timeline.
+1. My Farm is empty → **Add crop** → type "nel" → paddy → Orathanadu → 2 acres → "Yes, planted" → stage "tillering" → the crop page (day planner) shows **Today** with **missed tasks in amber + catch-up advice**; swipe to the next days.
 2. Demo panel → simulate rain → red alert ("moved because rain is expected") → Listen.
 3. Ask by voice about the leaf folder dose → read-back → dose card + text + voice answer with source.
 4. Ask with a leaf photo → matched reference photos → diagnosis, or "not sure → officer / 1551".
