@@ -48,7 +48,7 @@ export function TaskRow({ task }: { task: any }) {
             {task.verified === false && <span className="text-warn-ink"> · {task.sample ? t('app.sample') : t('app.unverified')}</span>}</div>
           {inputs.map((x: string) => <div key={x} className="text-[14px] font-medium text-ink2 mt-1">{x}</div>)}
           {task.stored_status === 'moved' && task.moved_reason && (
-            <div className="text-[13px] text-warn-ink flex gap-1 items-start mt-1"><CloudRain size={16} strokeWidth={1.75} className="shrink-0 mt-0.5" />{t('farm.moved', { reason: task.moved_reason })}</div>)}
+            <div className="text-[13px] text-warn-ink flex gap-1 items-start mt-1"><CloudRain size={16} strokeWidth={1.75} className="shrink-0 mt-0.5" />{t(`farm3.movedBy.${task.moved_reason}`, { defaultValue: t('farm.moved', { reason: task.moved_reason }), date: fmtDate(task.due_date, i18n.language) })}</div>)}
           {catchText && <div className="text-[13px] text-warn-ink mt-1">{catchText}</div>}
           {why && <div className="text-[13px] text-muted mt-1">{t('farm3.why', { text: why })}</div>}
         </div>

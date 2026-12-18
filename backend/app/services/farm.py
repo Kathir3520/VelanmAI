@@ -187,7 +187,9 @@ def crop_summary(s: Session, fc: FarmCrop, profile: Profile, full=False):
         "has_plan": bool(calendar(fc.crop_id, fc.method)), "stages": stage_list(fc.crop_id, prog["day"]),
         "next_task": next(({"text_en": t["text_en"], "text_ta": t["text_ta"], "day": t["day"], "due_date": t["due_date"], "status": t["status"]}
                            for t in tasks if t["status"] in ("do_now", "late_ok", "upcoming")), None),
-        "today_tasks": [t for t in tasks if t["status"] in ("do_now", "late_ok")],
+        # today = open tasks + ones finished whose window is still open (so a tick stays visible today)
+        "today_tasks": [t for t in tasks if t["status"] in ("do_now", "late_ok")
+                        or (t["status"] in ("done", "no_problem", "problem") and t["due_date"] <= today.isoformat() <= t["due_until"])],
         # missed = recently late tasks only (older skipped ones are just noise for the farmer)
         "missed": [t for t in tasks if (t["status"] == "late_ok") or (t["status"] == "skipped" and t["stored_status"] != "skipped"
                    and date.fromisoformat(t["late_until"]) >= today - timedelta(days=7))],

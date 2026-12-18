@@ -30,7 +30,7 @@ export function CropDetail() {
     if (!confirmDel) { setConfirmDel(true); setTimeout(() => setConfirmDel(false), 4000); return }
     await api(`/farm/crops/${id}`, { method: 'DELETE' }); refresh(); nav('/farm')
   }
-  const todayTasks = c.today_tasks.filter((x: any) => x.status === 'do_now')
+  const todayTasks = c.today_tasks.filter((x: any) => !['late_ok', 'skipped', 'upcoming'].includes(x.status))
   const missed = c.missed
   const upcoming = c.next7.filter((x: any) => x.status === 'upcoming')
   const byDay: Record<string, any[]> = {}

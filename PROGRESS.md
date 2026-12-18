@@ -6,10 +6,14 @@
 - [x] R2-1. My Farm starts empty ("Add crop" only); demo crop only via hidden demo panel (/demo/load-crop)
 - [x] R2-2. Add crop flow: search (rapidfuzz, Tamil/English/Tanglish, first letter), best-for-your-land row, place asked once, acres or cents, planted? → date / days ago / stage, sown vs transplanted
 - [x] R2-3. Crop cards with real photos (17 Wikimedia Commons photos, 19–58 KB each, credits in frontend/public/crops/CREDITS.md, About page)
-- [ ] R2-4. Crop detail page: today / missed / next 7 days / stage timeline / alerts
+- [x] R2-4. Crop detail page: today (tick, Listen, why) / missed + catch-up / next 7 days by day / stage timeline / this crop's alerts; basic crops: timeline + facts + note
 - [ ] R2-5. Crop health follow-up reminders
 - [ ] R2-6. Professional UI pass + screenshots in docs/screenshots/round2/
 - [ ] R2-7. Tests, demo_check x2, README, NEEDS_FROM_YOU, commit (no push)
+
+## Round 2 — R2-4 crop detail page (done)
+- Tap a crop card → its page: header (photo, day, stage, days to harvest, Listen), this crop's alerts, Today (tick boxes saved on the server and still shown after ticking), Missed with catch-up advice or "Nothing missed", Next 7 days grouped by date, stage timeline bar (current stage highlighted, estimated stages marked), full schedule on demand.
+- Rain/wind-moved tasks say why in words ("Moved to 20 Dec because rain is expected…"). Basic-plan crops (e.g. blackgram) show the timeline, facts from crops.csv with source + "not yet checked" tag, and "Detailed daily plan available for paddy; basic plan for this crop."
 
 ## Round 2 — R2-3 crop photos (done)
 - 17 real crop photos from Wikimedia Commons (CC0 / CC BY / CC BY-SA / public domain only), found through the free Commons API, each checked by eye (growing plants, no seed piles or drawings), 400 px wide, all under 60 KB (total ~640 KB). Author, licence and link for each are in `frontend/public/crops/CREDITS.md`; a new About page says "Photo: Wikimedia Commons" and links to it. A plain leaf placeholder shows if a photo is missing.

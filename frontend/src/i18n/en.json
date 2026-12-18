@@ -636,7 +636,11 @@
     "deleteConfirm": "Delete this crop?",
     "seeAll": "See all tasks",
     "hideAll": "Hide tasks",
-    "whyLook": "look for: {{text}}"
+    "whyLook": "look for: {{text}}",
+    "movedBy": {
+      "rain": "Moved to {{date}} because rain is expected — fertiliser or spray would wash away.",
+      "wind": "Moved to {{date}} because of strong wind — spray would drift."
+    }
   },
   "about": {
     "title": "About this app",
