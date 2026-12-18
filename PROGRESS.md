@@ -35,10 +35,10 @@
 - Safety in code: doses, tanks, waiting days, prices and spray windows are written by code from the data files; the AI only writes short advice, and every AI sentence passes a number guard (unknown numbers are blocked, tested with a fake "999 ml"). Unknown chemical names (e.g. monocrotophos) always go to the full interpreter → "not approved, do not use".
 - Measured: clear questions understood by code in ~0.3 s; answer starts ~1 s after "Yes" (warm). Voice: 8/8 question types right on SYNTHETIC clips (mean char error 0.09) — real farmer voice notes still needed. 28 tests pass.
 
-## ⏸ PAUSED — 17 Dec 2026 (night)
-**Done:** Phases 0–5 (setup, skeleton, data layer, My Farm, weather + alerts, Ask with voice). All committed; 28 tests pass; app runs.
-**Stopped exactly at:** the start of Phase 6 (photos). I had only read the spec (section 6.4) and checked that `gemma4:e4b` can see images (Ollama lists "vision"). No Phase 6 code written yet. `backend/app/ai/vision.py` is still a stub (photo questions say "not built yet"), and the chat's 📷 button posts to `/photos`, which doesn't exist yet, so it shows a friendly "could not send the photo" message.
-**Next 3 steps:**
-1. `POST /photos` (save upload + quality check: blur via Laplacian, size, mostly-green) and `routers/photos.py` with `/photos/{id}/diagnose` and `/photos/{id}/read-label`.
-2. `ai/vision.py`: DINOv2-small index from `data/paddy_doctor/` (`scripts/build_photo_index.py`; show "photo data not loaded" until the images arrive), Gemma vision verifier (one candidate or UNSURE), label reader (photo of a bottle → chemical → dose flow); fill `looks_like_label_request`, `diagnose_for_chat` and `read_label_for_chat` used by `agent.handle`.
-3. `scripts/eval_photos.py` (correct / unsure / wrong on `data/test_sets/photos`), browser test of photo → matches → dose card, then commit Phase 6 and go on to Phase 7 (Disaster Claim).
+## Phase 6 — Photos (done, waiting for reference photos)
+- Photo upload with quality check (blurry / too small / too dark / no leaf → retake message), DINOv2-small matching against verified Paddy Doctor photos (`build_photo_index.py`), Gemma 4 vision double-check (must pick a listed candidate or UNSURE), confidence gate: a final diagnosis only when photo match and vision agree; otherwise "may be X or Y, not sure → officer/1551". Label reader: bottle photo → chemical → dose flow (known: dose card; unknown/banned like Monocrotophos: "do not use" + approved option).
+- Checked by hand: label read correctly (Chlorantraniliprole 18.5% SC) in ~6 s warm, banned label refused, retake on blurry photo, photo answer honest when matching data is missing, DINOv2 runs offline. 34 tests pass.
+- **Not yet scored:** `data/paddy_doctor/` and `data/test_sets/photos/` are empty, so photo matching shows "data not loaded" and `eval_photos.py` has nothing to score. When the photos arrive: run `build_photo_index`, then `eval_photos` and tune `SIM_MIN` in `ai/vision.py`.
+
+## Next
+- Phase 7 — Disaster Claim (claim chat, 4 guided photos with GPS/time, Tamil+English print-to-PDF report, to-do from claim_rules.json, 72-hour timer, Call 14447, Need help updates).

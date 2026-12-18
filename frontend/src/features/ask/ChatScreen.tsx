@@ -17,7 +17,7 @@ interface Msg {
   steps: string[]; doses: Dose[]; question?: { options: Opt[]; photo: boolean; slot?: string }
   readback?: { summary: string; message_id: number; answered?: 'yes' | 'fix' }
   photoRequest?: boolean; matches?: { photos: any[]; final?: string; seen?: string }
-  imageUrl?: string; streaming?: boolean; error?: boolean; notSure?: boolean
+  imageUrl?: string; streaming?: boolean; error?: boolean; notSure?: boolean; doseOffer?: { pest: string; text: string }
 }
 
 const blank = (role: Msg['role'], text = ''): Msg => ({ role, text, audio: [], sources: [], steps: [], doses: [] })
@@ -28,7 +28,7 @@ function fromServer(m: any): Msg {
     ...blank(m.role, m.text), id: m.id, lang: m.lang, audio: m.audio || [], sources: m.sources || [],
     doses: x.dose_cards || [], question: x.question, imageUrl: x.image_url,
     readback: x.readback ? { summary: x.readback.summary, message_id: m.id, answered: x.readback_answer } : undefined,
-    photoRequest: !!x.photo_request, notSure: !!x.not_sure,
+    photoRequest: !!x.photo_request, notSure: !!x.not_sure, doseOffer: x.dose_offer || undefined,
     matches: x.diagnosis?.matches?.length ? { photos: x.diagnosis.matches, final: x.diagnosis.final, seen: x.diagnosis.seen } : undefined,
   }
 }
@@ -97,6 +97,7 @@ export function ChatScreen() {
         else if (type === 'photo_request') patchLast((m) => ({ ...m, photoRequest: true }))
         else if (type === 'sources') patchLast((m) => ({ ...m, sources: d.sources || [] }))
         else if (type === 'error') patchLast((m) => ({ ...m, error: true, text: m.text || t('app.errorGeneric') }))
+        else if (type === 'dose_offer') patchLast((m) => ({ ...m, doseOffer: d }))
         else if (type === 'done') patchLast((m) => ({ ...m, id: d.message_id, streaming: false }))
       }, ctrl.signal)
     } catch (e: any) {
@@ -220,7 +221,7 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
         </div>
       )}
       <div className={`max-w-[92%] rounded-2xl rounded-bl-sm px-4 py-3 text-lg leading-relaxed break-words [overflow-wrap:anywhere] ${m.error ? 'bg-danger-light text-danger' : 'bg-white border border-gray-200'}`}>
-        {m.text ? m.text : m.streaming ? <TypingDots /> : null}
+        {m.text ? m.text : m.streaming ? (m.steps[m.steps.length - 1] === 'photo' ? <span className="text-muted">{t('ask.checkingPhoto')} <TypingDots /></span> : <TypingDots />) : null}
         {m.error && <div className="mt-1 text-base flex items-center gap-1"><AlertTriangle size={16} /> {t('ask.notSure')}</div>}
         {!m.streaming && m.text && !m.error && (
           <div className="mt-2 flex items-center gap-2 flex-wrap">
@@ -253,6 +254,10 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
             ))}
           </div>
         </div>
+      )}
+
+      {isLast && !busy && m.doseOffer && (
+        <button onClick={() => onOption(m.doseOffer!.text)} className="min-h-12 px-4 rounded-full bg-primary text-white font-semibold text-base">💧 {t('ask.getDose')}</button>
       )}
 
       {isLast && !busy && (m.question?.options?.length || m.question?.photo || m.photoRequest) ? (

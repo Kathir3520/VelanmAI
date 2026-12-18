@@ -18,6 +18,9 @@ app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin, "htt
                    allow_methods=["*"], allow_headers=["*"])
 app.mount("/audio", StaticFiles(directory=settings.audio_dir), name="audio")
 app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
+_ref = settings.audio_dir.parent / "paddy_doctor"
+_ref.mkdir(exist_ok=True)
+app.mount("/refphotos", StaticFiles(directory=_ref), name="refphotos")  # verified Paddy Doctor reference photos
 
 @app.get("/health")
 def health():

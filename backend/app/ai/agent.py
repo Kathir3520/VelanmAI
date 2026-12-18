@@ -89,8 +89,12 @@ def options_for(slot, st, lang):
         return out
     if slot == "pest":
         crop = st["slots"].get("crop")
-        return [{"label": p["name_ta"] if ta else p["name_en"], "value": p["name_ta"] if ta else p["name_en"]}
-                for p in refdata.rows("pests") if p["type"] != "healthy" and (not crop or p["crop_id"] == crop)][:8]
+        pests = [p for p in refdata.rows("pests") if p["type"] != "healthy" and (not crop or p["crop_id"] == crop)]
+        chem = (st["slots"].get("chemical") or "").lower()
+        if chem:  # a known product: list the problems it is approved for first (others stay available)
+            ok = {r["pest_id"] for r in refdata.rows("pesticide_use") if r["chemical"].lower() == chem}
+            pests.sort(key=lambda p: p["pest_id"] not in ok)
+        return [{"label": p["name_ta"] if ta else p["name_en"], "value": p["name_ta"] if ta else p["name_en"]} for p in pests][:8]
     if slot == "acres":
         return [{"label": f"{n} {'ஏக்கர்' if ta else 'acre'}", "value": f"{n} {'ஏக்கர்' if ta else 'acres'}"} for n in (0.5, 1, 2, 3, 5)]
     if slot == "tank_l":
@@ -283,8 +287,11 @@ def guarded_stream(messages, allowed, speaker, fallback_text):
                 return " ".join(shown)
         except Exception as e2:
             log.warning("retry failed: %s", e2)
-        shown.append(fallback_text)
-        yield from emit_text(fallback_text, speaker)
+        # template answer from tool results; skip sentences the reader has already seen
+        rest = [x for x in textnorm.split_sentences(fallback_text) if x not in shown] if shown else [fallback_text]
+        for x in rest:
+            shown.append(x)
+            yield from emit_text(x, speaker)
     except Exception as e:  # LLM down / timeout -> template answer
         log.warning("llm failed: %s", e)
         shown.append(fallback_text)
@@ -360,10 +367,14 @@ def answer_fertiliser(st, lang):
 def answer_disease(st, lang, diagnosis=None):
     s = st["slots"]
     ta = lang == "ta"
-    facts = {"crop": s.get("crop"), "crop_age_days": s.get("crop_age_days"), "farmer_says": s.get("symptoms")}
+    facts = {"crop": s.get("crop"), "crop_age_days": s.get("crop_age_days"), "farmer_says": s.get("symptoms"), "new_photo_after_days": 5}
     sources = []
     if diagnosis:
-        facts["photo_result"] = diagnosis
+        facts["photo_result"] = {"seen_in_photo": diagnosis.get("seen"), "matched_verified_photos": bool(diagnosis.get("matches")),
+                                 "confident": bool(diagnosis.get("final"))}
+        if not diagnosis.get("index_loaded"):
+            facts["note"] = ("Reference photo matching data is not loaded, so this is only a possibility from looking at the photo. "
+                             "Say clearly you are not sure and suggest the agriculture officer or 1551.")
         cands = [c["pest_id"] for c in diagnosis.get("candidates", [])][:2]
         final = diagnosis.get("final")
     else:
@@ -396,7 +407,8 @@ def answer_disease(st, lang, diagnosis=None):
              "what to do today, organic/bio option first, a chemical only if needed above the threshold (the farmer can tap 'Get dose' for exact amounts), "
              "prevention, then 'send a new photo in 5 days'. If photo_result exists, first say what was seen in the photo. "
              "If likely is null also suggest the agriculture officer or 1551.")
-    extra = {"dose_offer": {"pest": final} if final and facts["approved_treatments"] else None}
+    extra = {"dose_offer": {"pest": final, "text": (f"{p['name_ta']} மருந்து எவ்வளவு?" if ta else f"How much medicine for {p['name_en']}?")}
+                           if final and facts["approved_treatments"] else None}
     return facts, rules, " ".join(x for x in fb if x), extra, sources
 
 
@@ -515,7 +527,13 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     if not confirm:
         lang = interpreter.detect_lang(text) if text else lang
         st["lang"] = lang
-        save_msg(chat_id, "user", text or ("📷" if image_id else ""), lang, extra={"image_id": image_id, "spoke": spoke})
+        img_url = None
+        if image_id:
+            from ..models.tables import Photo
+            with Session(engine) as ses:
+                ph = ses.get(Photo, image_id)
+                img_url = f"/api/uploads/{ph.path}" if ph else None
+        save_msg(chat_id, "user", text or ("📷" if image_id else ""), lang, extra={"image_id": image_id, "image_url": img_url, "spoke": spoke})
     st["spoke"] = spoke if not confirm else st.get("spoke", False)
     speaker = Speaker(lang, chat_id)
     english_query = text
@@ -531,10 +549,23 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
                 filled = True
         if not filled or len(text.split()) > 4:
             yield ("step", {"key": "understand"})
-            it = interpreter.interpret(text, context={"type": st.get("type"), "slots": st["slots"]} if st.get("type") else None) if text else {}
+            label_photo = False
+            if image_id and text:
+                try:
+                    from . import vision as _v
+                    label_photo = _v.looks_like_label_request(text, st)
+                except Exception:
+                    pass
+            if label_photo:  # "I bought this, how much?" + bottle photo: the photo says what it is; no need to wait for the interpreter
+                it = {**interpreter.code_slots(text), "type": "dose", "lang": "ta" if interpreter.TA_RE.search(text) else interpreter.detect_lang(text)}
+            else:
+                it = interpreter.interpret(text, context={"type": st.get("type"), "slots": st["slots"]} if st.get("type") else None) if text else {}
             english_query = it.get("english_query", text)
             new_type = it.get("type")
-            if new_type in REQUIRED or new_type in ("price",):
+            keep = aw and st.get("type") and len(text.split()) <= 4  # a short reply to our question is not a new question
+            if keep:
+                pass
+            elif new_type in REQUIRED or new_type in ("price",):
                 if st.get("type") and new_type != st.get("type") and not aw:
                     st["slots"] = {"crop": st["slots"].get("crop")}
                     st["questions"] = 0
@@ -606,6 +637,11 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     if miss and st["questions"] < MAX_QUESTIONS:
         slot = miss[0]
         q = L(Q[slot], lang)
+        lab = st.get("label") or {}
+        if lab.get("chemical") and not st.get("label_said"):  # say what we read on the label (use the photo in the answer)
+            what = " ".join(x for x in (lab.get("chemical_raw") or lab["chemical"], lab.get("strength"), lab.get("formulation")) if x)
+            q = (f"லேபிளில் படித்தது: {what}. " if lang == "ta" else f"I read on the label: {what}. ") + q
+            st["label_said"] = True
         st["awaiting"] = slot
         st["questions"] += 1
         opts = options_for(slot, st, lang)
@@ -708,6 +744,8 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     for s_ in sources:
         if s_ and s_.get("url") and s_["url"] not in [d["url"] for d in dedup]:
             dedup.append(s_)
+    if extra.get("dose_offer"):
+        yield ("dose_offer", extra["dose_offer"])
     yield ("sources", {"sources": dedup})
     extra_save = {k: v for k, v in extra.items() if v}
     if diagnosis:

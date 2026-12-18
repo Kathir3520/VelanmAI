@@ -21,10 +21,10 @@ Every row needs the `source_url` it came from. Put `verified=yes` only after a p
 - [ ] `data/glossary.csv` — 50–100 local farming words (local word → standard Tamil → English).
 
 ## Photos / voice for testing
-- [ ] **Paddy Doctor images — needed next (Phase 6, photo diagnosis)** (needs a Kaggle login): download "paddy-disease-classification" from Kaggle, then copy **only** these folders, ~100 images each, into `data/paddy_doctor/<folder>/`: `normal`, `blast`, `brown_spot`, `bacterial_leaf_blight`, `hispa` (or `tungro`). Delete the zip afterwards (disk space!).
-- [ ] 20 of your own paddy leaf photos → `data/test_sets/photos/` + fill `labels.csv` (image, expected_label).
+- [ ] **Paddy Doctor images — needed next (Phase 6, photo diagnosis)** (needs a Kaggle login): download "paddy-disease-classification" from Kaggle, then copy **only** these folders, ~100 images each, into `data/paddy_doctor/<folder>/`: `normal`, `blast`, `brown_spot`, `bacterial_leaf_blight`, `hispa` (or `tungro`). Delete the zip afterwards (disk space!). Then run `.venv/bin/python -m backend.scripts.build_photo_index` (or ask me to).
+- [ ] 20 of your own paddy leaf photos → `data/test_sets/photos/` + fill `labels.csv` (image, expected_label = a pest_id such as `blast`, `brown_spot`, `bacterial_leaf_blight`, `hispa`, `healthy`). Then `eval_photos` gives correct / unsure / wrong.
 - [ ] 30 WhatsApp voice notes (today's voice test used only synthetic robot-voice clips: 8/8 understood, but real farmer voices are needed for a true score) (Tamil farming questions, 4 regions) → convert to `.wav` in `data/test_sets/voice/` + fill `labels.csv` (audio, expected_text, expected_intent, region).
 - [ ] 4 photos for the disaster-claim demo (whole field, damage close-up, field corner, other damage).
 
 ## Optional (disk space)
-- [ ] You have about 28 GB free now (checked 17 Dec). Ollama also holds `gemma3:12b` (8.2 GB) and `llama3` (4.7 GB) which this project does not use. If you don't need them: `ollama rm gemma3:12b llama3` frees ~13 GB. I will not delete them myself.
+- [ ] You have about 37 GB free now (checked 18 Dec). Ollama also holds `gemma3:12b` (8.2 GB) and `llama3` (4.7 GB) which this project does not use. If you don't need them: `ollama rm gemma3:12b llama3` frees ~13 GB. I will not delete them myself.

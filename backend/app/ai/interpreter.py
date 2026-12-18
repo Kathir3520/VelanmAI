@@ -50,15 +50,22 @@ def match_crop(text: str):
     return None
 
 
+def ta_norm(x: str) -> str:
+    """Spelling-tolerant form: no spaces, doubled Tamil consonants at word joins collapsed (இலைச் சுருட்டுப் புழு == இலை சுருட்டு புழு)."""
+    x = re.sub(r"\s+", "", x.lower())
+    return re.sub(r"([\u0b95-\u0bb9])\u0bcd(?=\1)", "", x).replace("\u0bcd", "")
+
+
 def match_pest(text: str):
     t = text.lower()
+    tn = ta_norm(text)
     best = None
     for p in refdata.rows("pests"):
         if p["type"] == "healthy":
             continue
         names = [p["name_en"].lower(), p["name_ta"], p["pest_id"].replace("_", " ")] + [n.lower() for n in (p.get("local_names") or [])]
         for n in names:
-            if n and n in t or (n and n in text):
+            if n and (n in t or n in text or (len(ta_norm(n)) >= 4 and ta_norm(n) in tn)):
                 if not best or len(n) > best[1]:
                     best = (p["pest_id"], len(n))
     return best[0] if best else None

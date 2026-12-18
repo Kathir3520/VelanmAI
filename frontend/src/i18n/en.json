@@ -210,7 +210,9 @@
     "ex4": "Can I spray today?",
     "step_understand": "Understood",
     "step_guard": "Checked numbers",
-    "photoFailed": "Could not send the photo. Please try again or type your question."
+    "photoFailed": "Could not send the photo. Please try again or type your question.",
+    "getDose": "Get the dose",
+    "checkingPhoto": "Checking the photo…"
   },
   "weather": {
     "title": "Weather",

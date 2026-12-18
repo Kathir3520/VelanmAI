@@ -26,7 +26,7 @@ export function DoseCard({ d }: { d: Dose }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 font-bold text-lg break-words [overflow-wrap:anywhere]">{bio ? <Leaf className="text-ok" /> : <FlaskConical className="text-primary" />}
-            {ta ? d.chemical_ta || d.chemical : d.chemical}</div>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{ta ? d.chemical_ta || d.chemical : d.chemical}</span></div>
           <div className="text-muted text-base">{d.formulation} {bio && `· ${ta ? 'உயிர் மருந்து' : 'bio'}`}</div>
         </div>
         <ListenButton text={doseSpeech(d, i18n.language)} compact />
