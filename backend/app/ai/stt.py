@@ -9,6 +9,7 @@ from .lazy import Lazy
 log = logging.getLogger("stt")
 MAX_SECONDS = 60
 _pool = ThreadPoolExecutor(max_workers=1)
+LAST_USED = {"t": 0.0}
 
 
 def _load_whisper():
@@ -64,6 +65,8 @@ def _transcribe(wav: np.ndarray, lang_hint: str):
     return {"lang": lang, "text": (text or "").strip(), "lang_prob": round(float(info.language_probability), 2)}
 
 
-def transcribe(data: bytes, lang_hint: str = "ta"):
+def transcribe(data: bytes, lang_hint: str = "ta", keepalive: bool = False):
+    import time
+    LAST_USED["t"] = time.time()
     wav = to_wav16k(data)
     return _pool.submit(_transcribe, wav, lang_hint).result(timeout=settings.asr_timeout)

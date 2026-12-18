@@ -8,17 +8,12 @@ from .. import refdata, clock
 from ..db import engine
 from ..models.tables import Claim, ClaimMessage, ClaimTask, Photo, Alert
 from ..ai import llm, interpreter, tools
+from ..texts import T, TP
 
 log = logging.getLogger("claim")
 
-CAUSES = {  # id: (ta, en)
-    "heavy_rain": ("கனமழை / வெள்ளம்", "Heavy rain / flood"),
-    "cyclone": ("புயல் / பலத்த காற்று", "Cyclone / strong wind"),
-    "drought": ("வறட்சி", "Drought"),
-    "pest": ("பூச்சி / நோய்", "Pest / disease"),
-    "fire": ("தீ", "Fire"),
-    "other": ("மற்றவை", "Other"),
-}
+# Fixed sentences: frontend/src/i18n/ta.json / en.json -> bot.claim.*
+CAUSES = {k: TP(f"bot.claim.cause.{k}") for k in ("heavy_rain", "cyclone", "drought", "pest", "fire", "other")}
 CAUSE_WORDS = {
     "heavy_rain": r"மழை|வெள்ள|தண்ணீர் தேங்|rain|flood|water",
     "cyclone": r"புயல்|காற்று|cyclone|wind|storm",
@@ -33,19 +28,9 @@ DK = r"தெரியாது|தெரியல|தெரியலை|don.?t 
 
 # Question order. Never asked twice: each slot is asked at most once ("asked" list in claim state).
 SLOTS = ["farmer_name", "village", "survey_no", "event_at", "crop", "acres", "cause", "insured", "loanee"]
-Q = {
-    "farmer_name": ("உங்கள் பெயர் என்ன?", "What is your name?"),
-    "village": ("உங்கள் வயல் எந்த ஊரில் உள்ளது?", "Which village is your field in?"),
-    "survey_no": ("வயலின் சர்வே எண் என்ன? (சிட்டா/அடங்கலில் இருக்கும்)", "What is the survey number of the field? (It is on your chitta/adangal)"),
-    "event_at": ("இது எப்போது நடந்தது?", "When did this happen?"),
-    "crop": ("எந்த பயிர் சேதமானது?", "Which crop was damaged?"),
-    "acres": ("எத்தனை ஏக்கர் சேதம்?", "How many acres are damaged?"),
-    "cause": ("சேதத்துக்கு காரணம் என்ன?", "What caused the damage?"),
-    "insured": ("இந்த பயிருக்கு PMFBY பயிர் காப்பீடு செய்தீர்களா?", "Is this crop insured under PMFBY?"),
-    "loanee": ("இந்த பயிருக்கு வங்கியில் பயிர்க் கடன் வாங்கினீர்களா?", "Did you take a crop loan from a bank for this crop?"),
-}
-FIRST_Q = ("உங்கள் பயிருக்கு என்ன ஆனது? பேசுங்கள் அல்லது எழுதுங்கள்.", "What happened to your crop? Speak or type.")
-PHOTOS_MSG = ("நன்றி. இப்போது 4 புகைப்படங்கள் எடுங்கள்.", "Thank you. Now take 4 photos.")
+Q = {k: TP(f"bot.claim.q.{k}") for k in SLOTS}
+FIRST_Q = TP("bot.claim.first")
+PHOTOS_MSG = TP("bot.claim.photos")
 PHOTO_SLOTS = ["field", "closeup", "corner", "other"]
 
 
@@ -214,11 +199,11 @@ def apply(c: Claim, slot, v):
 # ---------------------------------------------------------------- conversation
 def options_for(slot, lang):
     ta = lang == "ta"
-    yn = [("ஆம்", "Yes"), ("இல்லை", "No"), ("தெரியாது", "Don't know")]
+    yn = [T(f"bot.claim.{k}", lang) for k in ("yes", "no", "dontKnow")]
     if slot in ("insured", "loanee"):
-        return [{"label": a if ta else b, "value": a if ta else b} for a, b in (yn if slot == "insured" else yn[:2])]
+        return [{"label": x, "value": x} for x in (yn if slot == "insured" else yn[:2])]
     if slot == "event_at":
-        return [{"label": x, "value": x} for x in (["இன்று", "நேற்று", "2 நாள் முன்", "3 நாள் முன்"] if ta else ["Today", "Yesterday", "2 days ago", "3 days ago"])]
+        return [{"label": x, "value": x} for x in (T(f"bot.claim.days.{k}", lang) for k in ("today", "yesterday", "d2", "d3"))]
     if slot == "cause":
         return [{"label": L(v, lang), "value": L(v, lang)} for v in CAUSES.values()]
     if slot == "crop":
@@ -228,12 +213,12 @@ def options_for(slot, lang):
                 seen.add(r["crop_id"]); out.append({"label": r["name_ta"] if ta else r["name_en"], "value": r["name_ta"] if ta else r["name_en"]})
         return out[:6]
     if slot == "acres":
-        return [{"label": f"{x} {'ஏக்கர்' if ta else 'acres'}", "value": f"{x} {'ஏக்கர்' if ta else 'acres'}"} for x in ("0.5", "1", "2", "3", "5")]
+        return [{"label": f"{x} {T('bot.unit.acres', lang)}", "value": f"{x} {T('bot.unit.acres', lang)}"} for x in ("0.5", "1", "2", "3", "5")]
     if slot == "village":
         return [{"label": (r.get("village_ta") if ta else None) or r["village"], "value": (r.get("village_ta") if ta else None) or r["village"]}
                 for r in refdata.rows("soil_village")][:8]
     if slot == "survey_no":
-        return [{"label": "தெரியாது" if ta else "Don't know", "value": "தெரியாது" if ta else "Don't know"}]
+        return [{"label": T("bot.claim.dontKnow", lang), "value": T("bot.claim.dontKnow", lang)}]
     return []
 
 
@@ -264,7 +249,7 @@ def heard_text(c: Claim, got: dict):
         r = refdata.one("crops", crop_id=got["crop"])
         parts.append((r["name_ta"] if ta else r["name_en"]) if r else got["crop"])
     if got.get("acres"):
-        parts.append(f"{fmt(got['acres'])} {'ஏக்கர்' if ta else 'acres'}")
+        parts.append(f"{fmt(got['acres'])} {T('bot.unit.acres', c.lang)}")
     if got.get("cause"):
         parts.append(L(CAUSES[got["cause"]], c.lang))
     if got.get("event_at"):
@@ -273,7 +258,7 @@ def heard_text(c: Claim, got: dict):
         parts.append((got["village"].get("village_ta") if ta else None) or got["village"]["village"])
     if not parts:
         return ""
-    return ("புரிந்தது: " if ta else "Understood: ") + ", ".join(parts) + "."
+    return T("bot.claim.understood", c.lang, details=", ".join(parts))
 
 
 def fmt(n):
@@ -446,20 +431,7 @@ SIT_WORDS = {
 }
 HELP_SCHEMA = {"type": "object", "properties": {"situation": {"type": "string", "enum": SITUATIONS}}, "required": ["situation"]}
 
-SIT_TEXT = {  # simple explanation + next step (fixed text; the task wording comes from claim_rules.json)
-    "not_insured": ("சரி. காப்பீடு இல்லை என்றால், அரசு சேதக் கணக்கெடுப்பு வழியாக நிவாரணம் கேட்கலாம். பட்டியலைப் புதுப்பித்தேன்.",
-                    "OK. If you are not insured, you can still ask for state relief through the government damage survey. I updated your list."),
-    "bring_documents": ("சரி. அவர்கள் கேட்ட ஆவணங்களைக் கொண்டு செல்லுங்கள். பட்டியலில் சேர்த்தேன்.",
-                        "OK. Take the documents they asked for. I added it to your list."),
-    "surveyor_coming": ("நல்லது. ஆய்வாளர் வரும் நாளில் வயலில் இருங்கள். சேதமான பயிரை அப்படியே வையுங்கள்.",
-                        "Good. Be at the field on the day the surveyor comes. Keep the damaged crop as it is."),
-    "below_33": ("அதிகாரப்பூர்வ கணக்கெடுப்பு முடிவுதான் இறுதி. காப்பீடு செய்திருந்தால், காப்பீட்டு கோரிக்கையைத் தொடருங்கள். சந்தேகம் இருந்தால் உதவி வேளாண் அலுவலரிடம் கேளுங்கள்.",
-                 "The official survey decides. If you are insured, continue your insurance claim. If in doubt, ask the Assistant Agriculture Officer."),
-    "no_answer": ("பரவாயில்லை. இன்று பிறகு மீண்டும் அழையுங்கள். பட்டியலில் சேர்த்தேன்.", "No problem. Call again later today. I added it to your list."),
-    "docket_given": ("நல்லது. டாக்கெட் எண்ணை கீழே உள்ள பெட்டியில் எழுதி வையுங்கள்.", "Good. Write the docket number in the box below."),
-    "unknown": ("எனக்கு உறுதியாகத் தெரியவில்லை. உதவி வேளாண் அலுவலரிடம் கேளுங்கள். பட்டியலில் சேர்த்தேன்.",
-                "I am not sure. Please ask the Assistant Agriculture Officer. I added it to your list."),
-}
+SIT_TEXT = {k: TP(f"bot.claim.help.{k}") for k in ("not_insured", "bring_documents", "surveyor_coming", "below_33", "no_answer", "docket_given", "unknown")}
 
 
 def classify_help(text: str) -> str:
@@ -555,8 +527,7 @@ def reminders():
             key = f"claim:{c.id}:{now.date()}"
             if s.exec(select(Alert).where(Alert.dedupe_key == key)).first():
                 continue
-            ta = (f"பயிர் இழப்பீடு: இன்னும் {len(pend)} வேலை பாக்கி." + (f" காப்பீட்டுக்குத் தெரிவிக்க {hours} மணி நேரம் உள்ளது." if hours is not None else ""))
-            en = (f"Crop loss claim: {len(pend)} tasks pending." + (f" {hours} hours left to inform insurance." if hours is not None else ""))
+            ta, en = (T("bot.alert.claimPending", lg, n=len(pend)) + (T("bot.alert.claimHours", lg, h=hours) if hours is not None else "") for lg in ("ta", "en"))
             s.add(Alert(level="yellow", type="claim_reminder", text_key="claim_reminder", for_date=now.date(), dedupe_key=key,
                         data_json=json.dumps({"claim_id": c.id, "text": {"ta": ta, "en": en}}, ensure_ascii=False)))
             s.commit()

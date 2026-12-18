@@ -2,7 +2,7 @@ import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Sprout, MessageCircle, CloudSun, IndianRupee, Siren, Languages } from 'lucide-react'
 import { useRef } from 'react'
-import { OfflineBanner } from '../components/ui'
+import { OfflineBanner, ReadyBanner } from '../components/ui'
 import { useApp } from '../lib/store'
 import { DemoPanel } from './DemoPanel'
 
@@ -60,6 +60,7 @@ export function Layout() {
         <div className="flex items-center gap-2"><LangToggle /><ClaimButton /></div>
       </header>
       <OfflineBanner />
+      <ReadyBanner />
       <main className={`flex-1 px-4 ${fullHeight ? 'pb-[84px] min-h-0 flex flex-col' : 'pb-28 pt-3'}`}><Outlet /></main>
       <nav className="fixed bottom-0 left-0 right-0 z-20 no-print">
         <div className="max-w-[480px] mx-auto bg-white border-t border-gray-200 grid grid-cols-4">

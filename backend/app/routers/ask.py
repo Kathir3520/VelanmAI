@@ -2,6 +2,7 @@ import json
 from typing import Optional
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
+from ..texts import T
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 from ..db import engine
@@ -97,7 +98,7 @@ def confirm(mid: int, body: ConfirmIn = ConfirmIn()):
     def fix():
         st = agent.load(cid)
         lang = st.get("lang", "ta")
-        q = "எதை மாற்ற வேண்டும்? சரியான விவரத்தைச் சொல்லுங்கள்." if lang == "ta" else "What should I change? Tell me the correct detail."
+        q = T("bot.ask.fixWhat", lang)
         st["questions"] = max(0, st.get("questions", 0) - 1)
         agent.save_state(cid, st)
         yield from agent.emit_text(q, None)

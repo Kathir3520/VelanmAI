@@ -13,7 +13,6 @@ SCHEMA = {
     "type": "object",
     "properties": {
         "lang": {"type": "string", "enum": ["ta", "en"]},
-        "standard_text": {"type": "string"},
         "english_query": {"type": "string"},
         "type": {"type": "string", "enum": TYPES},
         "crop": {"type": ["string", "null"]},
@@ -25,7 +24,7 @@ SCHEMA = {
         "place": {"type": ["string", "null"]},
         "symptoms": {"type": ["string", "null"]},
     },
-    "required": ["lang", "standard_text", "english_query", "type"],
+    "required": ["lang", "english_query", "type"],
 }
 
 
@@ -51,7 +50,7 @@ def match_crop(text: str):
 
 
 def ta_norm(x: str) -> str:
-    """Spelling-tolerant form: no spaces, doubled Tamil consonants at word joins collapsed (இலைச் சுருட்டுப் புழு == இலை சுருட்டு புழு)."""
+    """Spelling-tolerant form: no spaces, doubled Tamil consonants at word joins collapsed (இலைச் சுருட்டுப் புழு == இலை சுருட்டு புழு)."""  # not shown to farmers
     x = re.sub(r"\s+", "", x.lower())
     return re.sub(r"([\u0b95-\u0bb9])\u0bcd(?=\1)", "", x).replace("\u0bcd", "")
 
@@ -158,6 +157,11 @@ def quick(text: str):
     return None
 
 
+def needs_llm(text: str, context: dict | None = None) -> bool:
+    """True when interpret() will have to wait for Gemma (the code-only quick path cannot read it)."""
+    return bool(context) or quick(text) is None
+
+
 def interpret(text: str, context: dict | None = None) -> dict:
     if not context:
         q = quick(text)
@@ -169,7 +173,6 @@ def interpret(text: str, context: dict | None = None) -> dict:
     sys = (
         "You convert a farmer's message (Tamil, Tanglish or English, often spoken and messy) into JSON.\n"
         "lang: 'ta' if the farmer wrote Tamil or Tanglish (Tamil in English letters), else 'en'.\n"
-        "standard_text: the message rewritten in clear standard Tamil (if lang ta) or English.\n"
         "english_query: a short English search query for the farming question.\n"
         "type: dose (how much pesticide/medicine to use), disease (crop looks sick, identify problem), fertiliser (fertiliser/urea amount or timing), "
         "when_to_spray (is it OK to spray / weather for spraying), price (market rate), scheme (government scheme/subsidy/insurance), general, greeting.\n"
@@ -177,11 +180,12 @@ def interpret(text: str, context: dict | None = None) -> dict:
         "chemical: pesticide product/chemical name if mentioned, else null. acres, tank_l (litres), crop_age_days: numbers if said, else null. "
         "place: village/town if said. symptoms: short English description of symptoms if described.\n"
         "Never guess values that were not said. Use null.\n"
-        + ("Local words: " + "; ".join(f"{g['local_term']} = {g['standard_ta']} ({g['english']})" for g in gl) + "\n" if gl else "")
-        + (f"Conversation so far (for context): {context}\n" if context else "")
     )
+    # The system text stays the same on every call, so Ollama reuses its cached work; what changes goes in the user message.
+    user = (("Local words: " + "; ".join(f"{g['local_term']} = {g['standard_ta']} ({g['english']})" for g in gl) + "\n" if gl else "")
+            + (f"Conversation so far (for context): {context}\n" if context else "") + f"Farmer's message: {fixed}")
     try:
-        out = llm.chat_json([{"role": "system", "content": sys}, {"role": "user", "content": fixed}], schema=SCHEMA)
+        out = llm.chat_json([{"role": "system", "content": sys}, {"role": "user", "content": user}], schema=SCHEMA)
     except Exception:
         out = {}
     out = out or {}

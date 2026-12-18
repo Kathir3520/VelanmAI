@@ -24,6 +24,8 @@ class Lazy:
 
     def unload_if_idle(self):
         with self.lock:
+            if self.name in settings.keep_loaded:
+                return  # pinned in .env KEEP_LOADED
             if self.obj is not None and time.time() - self.last > settings.model_idle_unload_s:
                 self.obj = None
                 gc.collect()

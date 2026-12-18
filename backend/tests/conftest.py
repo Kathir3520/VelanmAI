@@ -2,6 +2,7 @@
 import os, tempfile
 _tmp = tempfile.mkdtemp(prefix="farmtest_")
 os.environ["DB_PATH"] = os.path.join(_tmp, "test.db")
+os.environ["WARMUP_ON_START"] = "false"  # tests must not load the real models
 
 import pytest  # noqa: E402
 

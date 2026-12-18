@@ -60,18 +60,13 @@ def quality(path, purpose="ask") -> dict:
             "brightness": round(bright, 2), "width": w, "height": h}
 
 
-RETAKE = {
-    "blurry": ("புகைப்படம் மங்கலாக உள்ளது. கையை அசைக்காமல் மீண்டும் எடுங்கள்.", "The photo is blurry. Hold the phone still and take it again."),
-    "small": ("புகைப்படம் மிகச் சிறியது. இலையின் அருகில் சென்று எடுங்கள்.", "The photo is too small. Go closer to the leaf."),
-    "dark": ("புகைப்படம் இருட்டாக உள்ளது. வெளிச்சத்தில் எடுங்கள்.", "The photo is too dark. Take it in daylight."),
-    "no_leaf": ("இலை தெரியவில்லை. பாதிக்கப்பட்ட இலையை அருகில் வைத்து எடுங்கள்.", "I cannot see a leaf. Take a close-up of the affected leaf."),
-}
+RETAKE_KEYS = ("blurry", "small", "dark", "no_leaf")  # sentences: ta.json / en.json -> bot.photo.*
 
 
 def retake_text(problems):
-    p = problems[0] if problems else "blurry"
-    ta, en = RETAKE.get(p, RETAKE["blurry"])
-    return {"ta": ta, "en": en}
+    from ..texts import T
+    p = problems[0] if problems and problems[0] in RETAKE_KEYS else "blurry"
+    return {"ta": T(f"bot.photo.{p}", "ta"), "en": T(f"bot.photo.{p}", "en")}
 
 
 # ---------------------------------------------------------------- 2. DINOv2 photo matching
@@ -277,6 +272,30 @@ def diagnose_for_chat(image_id, crop):
     if not d.get("retake"):
         save_diagnosis(image_id, d)
     return d
+
+
+# Leaf photos are checked in the background, so the app can ask "how many days old?" while Gemma looks at the photo.
+from concurrent.futures import ThreadPoolExecutor
+_bg = ThreadPoolExecutor(max_workers=1)
+_jobs = {}
+
+
+def photo_quality(image_id):
+    return quality(_photo_path(image_id), "ask")
+
+
+def start_diagnosis(image_id, crop):
+    key = (image_id, crop)
+    if key not in _jobs:
+        _jobs[key] = _bg.submit(diagnose_for_chat, image_id, crop)
+    return _jobs[key]
+
+
+def diagnosis_result(image_id, crop, timeout=120):
+    try:
+        return start_diagnosis(image_id, crop).result(timeout=timeout)
+    finally:
+        _jobs.pop((image_id, crop), None)
 
 
 def read_label_for_chat(image_id):

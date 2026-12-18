@@ -8,7 +8,7 @@ Yields (event, data) tuples which the router turns into Server-Sent Events:
   step {key} · token {text} · audio {url, n} · question {text, options, photo, slot} · readback {summary, message_id}
   dose {cards} · photo_request {reason} · sources [..] · done {message_id} · error {message}
 """
-import json, logging, re, time
+import json, logging, queue, re, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from sqlmodel import Session
 from .. import refdata
@@ -16,9 +16,11 @@ from ..db import engine
 from ..models.tables import Chat, Message
 from . import interpreter, tools, llm, guards, tts, textnorm
 from .. import clock
+from ..texts import T, TP
 
 log = logging.getLogger("agent")
 _tts_pool = ThreadPoolExecutor(max_workers=1)
+_work = ThreadPoolExecutor(max_workers=4)  # slow steps (Gemma, photo check) run here so voice clips can be sent meanwhile
 MAX_QUESTIONS = 3
 NOT_SURE_SCORE = 2.0
 
@@ -30,17 +32,9 @@ REQUIRED = {
 }
 READBACK_TYPES = {"dose", "fertiliser"}
 
-Q = {
-    "crop": ("எந்த பயிருக்கு?", "Which crop is it for?"),
-    "pest": ("எந்த பூச்சி அல்லது நோய்? தெரியவில்லை என்றால் புகைப்படம் அனுப்புங்கள்.", "Which pest or disease? If you don't know, send a photo."),
-    "acres": ("எத்தனை ஏக்கருக்கு?", "For how many acres?"),
-    "tank_l": ("உங்கள் ஸ்ப்ரே டேங்க் எத்தனை லிட்டர்?", "How many litres is your spray tank?"),
-    "crop_age_days": ("பயிர் விதைத்து எத்தனை நாள் ஆச்சு?", "How many days since sowing?"),
-    "place": ("எந்த ஊர்?", "Which village or town?"),
-    "symptoms": ("பயிரின் புகைப்படம் அனுப்புங்கள், அல்லது இலையில் என்ன தெரிகிறது என்று சொல்லுங்கள்.", "Send a photo of the crop, or tell me what you see on the leaves."),
-}
-NOT_SURE = ("எனக்கு உறுதியாகத் தெரியவில்லை. உங்கள் உதவி வேளாண் அலுவலரைக் கேளுங்கள், அல்லது கிசான் அழைப்பு மையம் 1551 அழையுங்கள்.",
-            "I am not sure about this. Please ask your Assistant Agriculture Officer or call the Kisan Call Centre 1551.")
+# Every fixed sentence lives in frontend/src/i18n/ta.json / en.json under "bot" (never written by the LLM).
+Q = {k: TP(f"bot.ask.q.{k}") for k in ("crop", "pest", "acres", "tank_l", "crop_age_days", "place", "symptoms")}
+NOT_SURE = TP("bot.ask.notSure")
 
 
 def L(pair, lang):
@@ -96,11 +90,11 @@ def options_for(slot, st, lang):
             pests.sort(key=lambda p: p["pest_id"] not in ok)
         return [{"label": p["name_ta"] if ta else p["name_en"], "value": p["name_ta"] if ta else p["name_en"]} for p in pests][:8]
     if slot == "acres":
-        return [{"label": f"{n} {'ஏக்கர்' if ta else 'acre'}", "value": f"{n} {'ஏக்கர்' if ta else 'acres'}"} for n in (0.5, 1, 2, 3, 5)]
+        return [{"label": f"{n} {T('bot.unit.acre', lang)}", "value": f"{n} {T('bot.unit.acres', lang)}"} for n in (0.5, 1, 2, 3, 5)]
     if slot == "tank_l":
-        return [{"label": f"{n} {'லிட்டர்' if ta else 'L'}", "value": f"{n} {'லிட்டர்' if ta else 'litre'}"} for n in (10, 15, 16, 20)]
+        return [{"label": f"{n} {T('bot.unit.L', lang)}", "value": f"{n} {T('bot.unit.litre', lang)}"} for n in (10, 15, 16, 20)]
     if slot == "crop_age_days":
-        return [{"label": f"{n} {'நாள்' if ta else 'days'}", "value": f"{n} {'நாள்' if ta else 'days'}"} for n in (15, 30, 45, 60, 90)]
+        return [{"label": f"{n} {T('bot.unit.days', lang)}", "value": f"{n} {T('bot.unit.days', lang)}"} for n in (15, 30, 45, 60, 90)]
     if slot == "place":
         return [{"label": (r.get("village_ta") if ta else r["village"]) or r["village"], "value": r["village"]} for r in refdata.rows("soil_village")][:8]
     return []
@@ -183,13 +177,13 @@ def readback_text(st, lang):
     if s.get("chemical"):
         parts.append(s["chemical"])
     if s.get("acres"):
-        parts.append(f"{fmt(s['acres'])} {'ஏக்கர்' if ta else 'acres'}")
+        parts.append(f"{fmt(s['acres'])} {T('bot.unit.acres', lang)}")
     if s.get("tank_l"):
-        parts.append(f"{fmt(s['tank_l'])} {'லிட்டர் டேங்க்' if ta else 'litre tank'}")
+        parts.append(T("bot.ask.rbTank", lang, n=fmt(s["tank_l"])))
     if s.get("crop_age_days") is not None and st["type"] == "fertiliser":
-        parts.append(f"{fmt(s['crop_age_days'])} {'நாள் பயிர்' if ta else 'days old'}")
-    what = ("மருந்து அளவு" if st["type"] == "dose" else "உர அளவு") if ta else ("spray dose" if st["type"] == "dose" else "fertiliser amount")
-    return (f"நீங்க கேட்டது: {what} — {', '.join(parts)}. சரியா?" if ta else f"You asked: {what} — {', '.join(parts)}. Is that right?")
+        parts.append(T("bot.ask.rbAge", lang, n=fmt(s["crop_age_days"])))
+    what = T("bot.ask.readbackDose" if st["type"] == "dose" else "bot.ask.readbackFert", lang)
+    return T("bot.ask.readback", lang, what=what, details=", ".join(parts))
 
 
 def fmt(n):
@@ -204,8 +198,8 @@ class Speaker:
         self.lang, self.futs, self.sent, self.files = lang, [], 0, []
 
     def add(self, sentence):
-        if sentence.strip():
-            self.futs.append(_tts_pool.submit(tts.synth, sentence, self.lang))
+        for chunk in voice_chunks(sentence):  # short pieces: the first clip is ready quickly
+            self.futs.append(_tts_pool.submit(tts.synth, chunk, self.lang))
 
     def ready(self, wait=False):
         while self.sent < len(self.futs):
@@ -220,6 +214,69 @@ class Speaker:
             if name:
                 self.files.append(name)
                 yield ("audio", {"url": f"/api/audio/{name}", "n": len(self.files)})
+
+
+def voice_chunks(sentence, limit=70):
+    """Cut a long sentence at ; : , so each voice clip is short (the text on screen is unchanged)."""
+    sentence = sentence.strip()
+    if not sentence:
+        return []
+    if len(sentence) <= limit:
+        return [sentence]
+    parts = re.split(r"(?<=[;:,])\s+", sentence)
+    out, cur = [], ""
+    for part in parts:
+        if cur and len(cur) + 1 + len(part) > limit:
+            out.append(cur); cur = part
+        else:
+            cur = f"{cur} {part}".strip()
+    if cur:
+        out.append(cur)
+    if len(out) > 1 and len(out[0]) < 12:  # never a tiny first clip like "First:"
+        out[:2] = [out[0] + " " + out[1]]
+    return out
+
+
+def waiting(fut, speaker):
+    """Wait for a background step while still sending finished voice clips. Use: result = yield from waiting(...)."""
+    while not fut.done():
+        if speaker:
+            yield from speaker.ready()
+        time.sleep(0.05)
+    if speaker:
+        yield from speaker.ready()
+    return fut.result()
+
+
+def pumped(make_gen):
+    """Run a blocking generator (the LLM stream) in a thread. Yields its items, and None every 50 ms while waiting."""
+    q, stop = queue.Queue(), threading.Event()
+
+    def run():
+        try:
+            for x in make_gen():
+                if stop.is_set():
+                    break
+                q.put(("v", x))
+        except Exception as e:
+            q.put(("e", e))
+        q.put(("d", None))
+    threading.Thread(target=run, daemon=True).start()
+    try:
+        while True:
+            try:
+                kind, x = q.get(timeout=0.05)
+            except queue.Empty:
+                yield None
+                continue
+            if kind == "v":
+                yield x
+            elif kind == "e":
+                raise x
+            else:
+                return
+    finally:
+        stop.set()
 
 
 def tts_timeout():
@@ -254,7 +311,11 @@ def guarded_stream(messages, allowed, speaker, fallback_text):
         return not guards.bad_numbers(sentence, allowed) and not guards.unsafe_phrases(sentence)
 
     try:
-        for piece in llm.stream(messages):
+        for piece in pumped(lambda: llm.stream(messages)):
+            if speaker:  # send each voice clip the moment it is ready (voice starts after the first sentence)
+                yield from speaker.ready()
+            if piece is None:
+                continue
             buf += piece
             while True:
                 m = SENT_END.search(buf)
@@ -276,9 +337,9 @@ def guarded_stream(messages, allowed, speaker, fallback_text):
         log.warning("answer %s — regenerating", e)
         yield ("step", {"key": "guard"})
         try:
-            retry = llm.chat(messages + [{"role": "assistant", "content": " ".join(shown)},
+            retry = (yield from waiting(_work.submit(llm.chat, messages + [{"role": "assistant", "content": " ".join(shown)},
                                          {"role": "user", "content": "Continue the answer. Use ONLY numbers that appear in FACTS. Do not repeat what you already said."}],
-                             temperature=0.0)["content"]
+                             temperature=0.0), speaker))["content"]
             sents = textnorm.split_sentences(retry)
             if all(check(x) for x in sents):
                 for x in sents:
@@ -306,7 +367,7 @@ def system_prompt(lang, kind_rules, pesticide=True):
         "You are a friendly farm helper for Tamil Nadu farmers. " + lang_rule + "\n"
         "Rules: short sentences (max 15 words each). Write numbers as digits. Every number, dose, price, date and pest/disease name you say MUST come "
         "from FACTS below — never invent one. If FACTS do not answer the question, say you are not sure and suggest the agriculture officer or Kisan Call Centre 1551. "
-        + ("Tell them to use a measuring cup (Tamil: அளவுக் கோப்பை); never suggest measuring with a bottle cap. Always mention the waiting days before harvest when you mention a pesticide. "
+        + ("Tell them to use a measuring cup (Tamil: அளவுக் கோப்பை); never suggest measuring with a bottle cap. Always mention the waiting days before harvest when you mention a pesticide. "  # not shown to farmers: LLM instruction
            "Mention non-chemical options before chemicals. Do not mix pesticides unless FACTS say mixing is allowed. " if pesticide else "") +
         "Answer only what was asked; no extra advice. No markdown, no bullet symbols, no headings. Maximum 7 sentences.\n" + kind_rules
     )
@@ -314,54 +375,43 @@ def system_prompt(lang, kind_rules, pesticide=True):
 
 # ---------------------------------------------------------------- answers per type
 def answer_dose(st, lang):
+    """Every line here is a dose or safety line, so code writes it from ta.json / en.json (instant, no LLM)."""
     s = st["slots"]
     res = tools.calc_dose(s["crop"], s["pest"], s.get("chemical"), float(s["acres"]), float(s["tank_l"]))
     pest = res.get("pest") or {}
     ta = lang == "ta"
     cards = res["doses"]
-    fb, tail = [], []
+    out = []
     if not res["approved"]:
-        fb.append(f"{res['asked_chemical']} இந்தப் பிரச்சனைக்கு அனுமதிக்கப்பட்ட மருந்து அல்ல. இதைப் பயன்படுத்தாதீர்கள்." if ta
-                  else f"{res['asked_chemical']} is not approved for this problem. Do not use it.")
+        out.append(T("bot.ask.notApproved", lang, chemical=res["asked_chemical"]))
     if pest.get("ipm_ta"):
-        fb.append(("முதலில்: " + pest["ipm_ta"]) if ta else ("First try: " + pest["ipm_en"]))
+        out.append(T("bot.ask.ipmFirst", lang, text=pest["ipm_ta"] if ta else pest["ipm_en"]))
     if pest.get("threshold_ta"):
-        fb.append(("இப்படி இருந்தால் மட்டும் தெளியுங்கள்: " + pest["threshold_ta"]) if ta else ("Spray only if: " + pest["threshold_en"]))
+        out.append(T("bot.ask.sprayOnlyIf", lang, text=pest["threshold_ta"] if ta else pest["threshold_en"]))
     for d in cards[:1]:
-        u = "மில்லி" if d["unit"] == "ml" else "கிராம்"
-        tail.append(f"{d['chemical_ta']} {d['formulation']}: ஒரு {fmt(d['tank_l'])} லிட்டர் டேங்குக்கு {d['per_tank']} {u}. {d['tanks']} டேங்க். அறுவடைக்கு முன் {d['waiting_days']} நாள் காத்திருங்கள்."
-                  if ta else f"{d['chemical']} {d['formulation']}: {d['per_tank']} {d['unit']} per {fmt(d['tank_l'])} litre tank. {d['tanks']} tanks. Wait {d['waiting_days']} days before harvest.")
-    tail.append("அளவுக் கோப்பை பயன்படுத்துங்கள்." if ta else "Use a measuring cup.")
+        out.append(T("bot.ask.doseLine", lang, chemical=d["chemical_ta"] if ta else d["chemical"], formulation=d["formulation"],
+                     per_tank=d["per_tank"], unit=T(f"bot.unit.{d['unit']}", lang), tank_l=fmt(d["tank_l"]), tanks=d["tanks"],
+                     waiting_days=d["waiting_days"]))
+    out.append(T("bot.ask.measuringCup", lang))
     if len(cards) > 1:
-        tail.append("வேறு அனுமதிக்கப்பட்ட மருந்தும் கீழே உள்ளது." if ta else "Another approved option is shown below.")
-    facts = {"question": "pesticide dose", "pest": pest, "approved_for_asked_chemical": res["approved"], "asked_chemical": res.get("asked_chemical"),
-             "dose_cards": [{k: (fmt(d[k]) if k == "tank_l" else d[k]) for k in ("chemical", "chemical_ta", "formulation", "type", "unit", "per_tank", "tank_l", "tanks", "total_product", "acres", "waiting_days", "mixing_allowed")} for d in cards]}
-    facts = {"approved_for_asked_chemical": res["approved"], "asked_chemical": res.get("asked_chemical"),
-             "pest": {k: pest.get(k) for k in ("name_en", "name_ta", "ipm_en", "ipm_ta", "threshold_en", "threshold_ta")}}
-    rules = ("Write at most 3 short sentences and NO dose numbers (the exact dose is added after your text by the app): "
-             "(1) only if approved_for_asked_chemical is false: say clearly not to use the asked chemical; (2) the non-chemical option first (ipm); "
-             "(3) spray only if the threshold is crossed.")
-    return facts, rules, " ".join(fb), {"dose_cards": cards, "tail": " ".join(tail)}, res["sources"]
+        out.append(T("bot.ask.anotherOption", lang))
+    return {}, "", " ".join(out), {"dose_cards": cards, "template_only": True}, res["sources"]
 
 
 def answer_fertiliser(st, lang):
+    """Amounts + the soil-test limit: written by code from ta.json / en.json."""
     s = st["slots"]
     res = tools.calc_fertiliser(s["crop"], float(s["acres"]), s.get("crop_age_days"))
     if res.get("error"):
         return None
     ta = lang == "ta"
     nxt = res.get("next_step")
-    fb = []
+    out = []
     if nxt:
-        prods = ", ".join(f"{p['name_ta'] if ta else p['product']} {p['kg']} {'கிலோ' if ta else 'kg'} ({p['bags']} {'மூட்டை' if ta else 'bags'})" for p in nxt["products"])
-        tail_f = (f"அடுத்த உரம்: {nxt['task_ta']} — நாள் {nxt['day_from']} முதல் {nxt['day_until']} வரை. {prods}." if ta
-                  else f"Next fertiliser: {nxt['task_en']} — day {nxt['day_from']} to {nxt['day_until']}. {prods}.")
-    else:
-        tail_f = ""
-    fb.append("இது மண் பரிசோதனை இல்லாத பொது அளவு. மண் பரிசோதனை செய்தால் சரியான அளவு தெரியும்." if ta else "This is the standard amount without a soil test. A soil test gives the exact amount.")
-    rules = ("Write at most 2 short sentences and NO numbers (the app adds the exact amounts after your text): what this fertiliser step does for the crop, "
-             "and that this is a standard amount without a soil test.")
-    return {k: v for k, v in res.items() if k != "sources"}, rules, " ".join(fb), {"tail": tail_f}, res["sources"]
+        prods = ", ".join(T("bot.ask.fertProduct", lang, name=p["name_ta"] if ta else p["product"], kg=p["kg"], bags=p["bags"]) for p in nxt["products"])
+        out.append(T("bot.ask.fertNext", lang, task=nxt["task_ta"] if ta else nxt["task_en"], **{"from": nxt["day_from"]}, until=nxt["day_until"], products=prods))
+    out.append(T("bot.ask.soilTestNote", lang))
+    return {}, "", " ".join(out), {"template_only": True}, res["sources"]
 
 
 def answer_disease(st, lang, diagnosis=None):
@@ -395,20 +445,29 @@ def answer_disease(st, lang, diagnosis=None):
     if not infos:
         return None
     p = infos[0]
+    nm = lambda i: i["name_ta"] if ta else i["name_en"]
+    via = "photo" if diagnosis else "words"
+    # head (code, shown at once): what it looks like — names only from the data
     if final:
-        fb = [f"இது {p['name_ta']} ஆக இருக்கலாம். {p['symptoms_ta']}" if ta else f"This looks like {p['name_en']}. {p['symptoms_en']}",
-              (f"முதலில்: {p['ipm_ta']}" if ta else f"First try: {p['ipm_en']}") if p.get("ipm_en") else "",
-              (f"இப்படி இருந்தால் மட்டும் மருந்து: {p['threshold_ta']}" if ta else f"Use a chemical only if: {p['threshold_en']}") if p.get("threshold_en") else "",
-              "5 நாள் கழித்து புதிய புகைப்படம் அனுப்புங்கள்." if ta else "Send a new photo in 5 days."]
+        head = T(f"bot.ask.{via}LooksLike", lang, name=nm(p))
     else:
-        names = " அல்லது ".join(i["name_ta"] for i in infos) if ta else " or ".join(i["name_en"] for i in infos)
-        fb = [f"இது {names} ஆக இருக்கலாம். உறுதியாகச் சொல்ல முடியவில்லை." if ta else f"It may be {names}. I cannot be sure.", L(NOT_SURE, lang)]
-    rules = ("Answer in this order: what it is and why (name only from candidates; if 'likely' is null say it may be one of the two candidates and you are not sure), "
-             "what to do today, organic/bio option first, a chemical only if needed above the threshold (the farmer can tap 'Get dose' for exact amounts), "
-             "prevention, then 'send a new photo in 5 days'. If photo_result exists, first say what was seen in the photo. "
-             "If likely is null also suggest the agriculture officer or 1551.")
-    extra = {"dose_offer": {"pest": final, "text": (f"{p['name_ta']} மருந்து எவ்வளவு?" if ta else f"How much medicine for {p['name_en']}?")}
-                           if final and facts["approved_treatments"] else None}
+        head = T(f"bot.ask.{via}MayBe", lang, names=T("bot.ask.or", lang).join(nm(i) for i in infos))
+    # body (LLM, streamed): explanation only. fallback if the LLM fails or says a number that is not in the data
+    fb = [T("bot.ask.symptomsAre", lang, text=p["symptoms_ta"] if ta else p["symptoms_en"]) if p.get("symptoms_en") else "",
+          T("bot.ask.ipmFirst", lang, text=p["ipm_ta"] if ta else p["ipm_en"]) if (final and p.get("ipm_en")) else ""]
+    # tail (code): the safety lines
+    tail = []
+    if final and p.get("threshold_en"):
+        tail.append(T("bot.ask.chemOnlyIf", lang, text=p["threshold_ta"] if ta else p["threshold_en"]))
+    if not final:
+        tail.append(T("bot.ask.notSure", lang))
+    tail.append(T("bot.ask.newPhoto", lang))
+    rules = ("The app has ALREADY told the farmer what the problem looks like, and will add the safety lines itself. "
+             "Write at most 3 short sentences: why the signs fit (from candidates' symptoms), and what to do today with the organic/bio option first, then prevention. "
+             "If 'likely' is null, only say how to tell the candidates apart. "
+             "Do NOT repeat the problem name at the start. Do NOT mention the photo, the agriculture officer, 1551, sending a new photo, chemicals or doses.")
+    extra = {"head": head, "tail": " ".join(tail),
+             "dose_offer": {"pest": final, "text": T("bot.ask.doseOffer", lang, name=nm(p))} if final and facts["approved_treatments"] else None}
     return facts, rules, " ".join(x for x in fb if x), extra, sources
 
 
@@ -416,9 +475,9 @@ def day_words(iso, lang):
     from datetime import date
     d = date.fromisoformat(iso); diff = (d - clock.today()).days
     if diff == 0:
-        return "இன்று" if lang == "ta" else "today"
+        return T("bot.ask.today", lang)
     if diff == 1:
-        return "நாளை" if lang == "ta" else "tomorrow"
+        return T("bot.ask.tomorrow", lang)
     ta_m = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"]
     return f"{d.day} {ta_m[d.month-1]}" if lang == "ta" else d.strftime("%-d %B")
 
@@ -435,26 +494,20 @@ def answer_spray_time(st, lang):
     w = res["good_spray_windows"]
     out = []
     if nc.get("ok_to_spray_now"):
-        out.append(f"{place}: இப்போது தெளிக்கலாம். அடுத்த {nc['next_hours_checked']} மணி நேரத்தில் மழை வாய்ப்பு {fmt(nc['max_rain_chance_pct'])}% தான்." if ta
-                   else f"{place}: you can spray now. Rain chance in the next {nc['next_hours_checked']} hours is only {fmt(nc['max_rain_chance_pct'])}%.")
+        out.append(T("bot.ask.sprayOk", lang, place=place, hours=nc["next_hours_checked"], rain=fmt(nc["max_rain_chance_pct"])))
     else:
-        why_ta, why_en = [], []
+        why = []
         if nc.get("max_rain_chance_pct") is not None:
-            why_ta.append(f"மழை வாய்ப்பு {fmt(nc['max_rain_chance_pct'])}%"); why_en.append(f"rain chance {fmt(nc['max_rain_chance_pct'])}%")
+            why.append(T("bot.ask.whyRain", lang, n=fmt(nc["max_rain_chance_pct"])))
         if nc.get("max_wind_kmh") is not None:
-            why_ta.append(f"காற்று மணிக்கு {fmt(round(nc['max_wind_kmh']))} கி.மீ"); why_en.append(f"wind {fmt(round(nc['max_wind_kmh']))} km/h")
-        out.append(f"{place}: இப்போது தெளிக்க வேண்டாம். அடுத்த {nc.get('next_hours_checked', 12)} மணி நேரத்தில் {', '.join(why_ta)}. மருந்து மழையில் கழுவிப் போகும்." if ta
-                   else f"{place}: do not spray now. In the next {nc.get('next_hours_checked', 12)} hours: {', '.join(why_en)}. Rain would wash the spray off.")
+            why.append(T("bot.ask.whyWind", lang, n=fmt(round(nc["max_wind_kmh"]))))
+        out.append(T("bot.ask.sprayNo", lang, place=place, hours=nc.get("next_hours_checked", 12), why=", ".join(why)))
         if w:
-            first = w[0]
-            out.append(f"நல்ல நேரம்: {day_words(first['date'], lang)} {first['time']}." if ta else f"Good time: {day_words(first['date'], lang)} at {first['time']}.")
+            out.append(T("bot.ask.goodTime", lang, day=day_words(w[0]["date"], lang), time=w[0]["time"]))
         else:
-            out.append("அடுத்த சில நாட்களில் ஏற்ற நேரம் இல்லை." if ta else "No good time in the next few days.")
-    out.append("காலை அல்லது மாலையில் தெளியுங்கள்." if ta else "Spray in the early morning or evening.")
+            out.append(T("bot.ask.noGoodTime", lang))
+    out.append(T("bot.ask.sprayWhen", lang))
     return {}, "", " ".join(out), {"template_only": True}, res["sources"]
-
-
-TREND_TA = {"rising": "ஏறுகிறது", "falling": "இறங்குகிறது", "steady": "மாற்றம் இல்லை", "up": "ஏறுகிறது", "down": "இறங்குகிறது"}
 
 
 def answer_price(st, lang):
@@ -465,13 +518,11 @@ def answer_price(st, lang):
         return None
     ta = lang == "ta"
     ms = sorted(res["markets"], key=lambda m: -m["modal"])[:3]
-    out = ["மாதிரி தரவு, உண்மையான விலை அல்ல." if ta else "Sample data, not real prices."]
+    out = [T("bot.ask.priceSample", lang)]
     for m in ms:
         tr = m.get("trend") or "steady"
-        if ta:
-            out.append(f"{m.get('market_ta') or m['market']}: குவிண்டாலுக்கு {fmt(m['modal'])} ரூபாய், கிலோ {m['modal_per_kg']} ரூபாய். விலை {TREND_TA.get(tr, tr)}.")
-        else:
-            out.append(f"{m['market']}: {fmt(m['modal'])} rupees per quintal, {m['modal_per_kg']} per kg. Price {tr}.")
+        out.append(T("bot.ask.priceLine", lang, market=(m.get("market_ta") or m["market"]) if ta else m["market"], modal=fmt(m["modal"]),
+                     per_kg=m["modal_per_kg"], trend=T(f"bot.ask.trend.{tr}", lang) if tr in ("rising", "falling", "steady", "up", "down") else tr))
     return {}, "", " ".join(out), {"template_only": True}, res["sources"]
 
 
@@ -538,6 +589,15 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     speaker = Speaker(lang, chat_id)
     english_query = text
     steps_done = []
+    said = []  # fixed sentences already shown in this reply (e.g. "OK, let me check."), saved with the message
+
+    def say(key):
+        msg = T(key, lang)
+        said.append(msg)
+        return emit_text(msg, speaker)
+
+    def asave(text_, **kw):
+        return save_msg(chat_id, "assistant", " ".join(said + [text_]).strip(), lang, **kw)
 
     if not confirm:
         filled = False
@@ -556,10 +616,15 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
                     label_photo = _v.looks_like_label_request(text, st)
                 except Exception:
                     pass
+            ctx = {"type": st.get("type"), "slots": st["slots"]} if st.get("type") else None
+            if image_id:  # first words at once: the photo check takes a few seconds
+                yield from say("bot.ask.ackPhoto")
+            elif text and interpreter.needs_llm(text, ctx):  # Gemma has to read the question (~3 s): say so at once
+                yield from say("bot.ask.ackCheck")
             if label_photo:  # "I bought this, how much?" + bottle photo: the photo says what it is; no need to wait for the interpreter
                 it = {**interpreter.code_slots(text), "type": "dose", "lang": "ta" if interpreter.TA_RE.search(text) else interpreter.detect_lang(text)}
             else:
-                it = interpreter.interpret(text, context={"type": st.get("type"), "slots": st["slots"]} if st.get("type") else None) if text else {}
+                it = (yield from waiting(_work.submit(interpreter.interpret, text, context=ctx), speaker)) if text else {}
             english_query = it.get("english_query", text)
             new_type = it.get("type")
             keep = aw and st.get("type") and len(text.split()) <= 4  # a short reply to our question is not a new question
@@ -596,34 +661,35 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     diagnosis = None
     if image_id and not confirm:
         st.setdefault("photo_ids", []).append(image_id)
+        if not said:
+            yield from say("bot.ask.ackPhoto")
         yield ("step", {"key": "photo"})
         try:
             from . import vision
             if vision.looks_like_label_request(text, st):
-                lab = vision.read_label_for_chat(image_id)
+                lab = yield from waiting(_work.submit(vision.read_label_for_chat, image_id), speaker)
                 st["label"] = lab
                 if lab.get("chemical"):
                     st["slots"]["chemical"] = lab["chemical"]
                     st["type"] = "dose"
                 else:
-                    msg = ("லேபிள் தெளிவாக இல்லை. இன்னும் தெளிவான புகைப்படம் அனுப்புங்கள், அல்லது மருந்தின் பெயரை எழுதுங்கள்." if lang == "ta"
-                           else "I cannot read the label. Please send a clearer photo or type the product name.")
+                    msg = T("bot.ask.labelUnreadable", lang)
                     yield from emit_text(msg, speaker)
-                    mid = save_msg(chat_id, "assistant", msg, lang, extra={"photo_request": True})
+                    mid = asave(msg, extra={"photo_request": True})
                     save_state(chat_id, st); yield ("photo_request", {"reason": "label"})
                     yield ("done", {"message_id": mid}); return
             else:
                 st["type"] = "disease"
-                diagnosis = vision.diagnose_for_chat(image_id, st["slots"].get("crop") or "paddy")
-                st["diagnosis"] = diagnosis
-                if diagnosis.get("retake"):
-                    msg = diagnosis["retake_text"][lang]
+                q = vision.photo_quality(image_id)  # fast check by code
+                if not q["ok"]:
+                    msg = vision.retake_text(q["problems"])[lang]
                     yield from emit_text(msg, speaker)
-                    mid = save_msg(chat_id, "assistant", msg, lang, extra={"photo_request": True, "quality": diagnosis.get("quality")})
+                    mid = asave(msg, extra={"photo_request": True, "quality": q})
                     save_state(chat_id, st); yield ("photo_request", {"reason": "retake"})
                     yield ("done", {"message_id": mid}); return
-                if diagnosis.get("final"):
-                    st["slots"]["pest"] = diagnosis["final"]
+                # the slow part (photo matching + Gemma vision) runs in the background while we ask what is missing
+                st["pending_photo"] = [image_id, st["slots"].get("crop") or "paddy"]
+                st.pop("diagnosis", None)
                 st["slots"]["symptoms"] = st["slots"].get("symptoms") or "photo"
         except Exception as e:
             log.warning("photo failed: %s", e)
@@ -631,6 +697,9 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         diagnosis = st["diagnosis"]
 
     infer(st)
+    if st.get("pending_photo"):
+        from . import vision
+        vision.start_diagnosis(*st["pending_photo"])
 
     # ---- ask what is missing (one question at a time, max 3)
     miss = missing(st) if st.get("type") in REQUIRED else []
@@ -640,7 +709,7 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         lab = st.get("label") or {}
         if lab.get("chemical") and not st.get("label_said"):  # say what we read on the label (use the photo in the answer)
             what = " ".join(x for x in (lab.get("chemical_raw") or lab["chemical"], lab.get("strength"), lab.get("formulation")) if x)
-            q = (f"லேபிளில் படித்தது: {what}. " if lang == "ta" else f"I read on the label: {what}. ") + q
+            q = T("bot.ask.labelRead", lang, what=what) + " " + q
             st["label_said"] = True
         st["awaiting"] = slot
         st["questions"] += 1
@@ -649,7 +718,7 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         yield ("question", {"text": q, "options": opts, "photo": photo, "slot": slot})
         yield from emit_text(q, speaker)
         yield from speaker.ready(wait=True)
-        mid = save_msg(chat_id, "assistant", q, lang, audio=speaker.files, extra={"question": {"slot": slot, "options": opts, "photo": photo}})
+        mid = asave(q, audio=speaker.files, extra={"question": {"slot": slot, "options": opts, "photo": photo}})
         save_state(chat_id, st)
         yield ("done", {"message_id": mid})
         return
@@ -664,7 +733,7 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         if [k for k in missing(st) if k not in ("crop_age_days",)]:
             msg = L(NOT_SURE, lang)
             yield from emit_text(msg, speaker)
-            mid = save_msg(chat_id, "assistant", msg, lang)
+            mid = asave(msg)
             st["type"] = None; st["questions"] = 0; save_state(chat_id, st)
             yield ("done", {"message_id": mid}); return
 
@@ -673,12 +742,29 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         summary = readback_text(st, lang)
         yield from emit_text(summary, speaker)
         yield from speaker.ready(wait=True)
-        mid = save_msg(chat_id, "assistant", summary, lang, audio=speaker.files, extra={"readback": {"summary": summary}})
+        mid = asave(summary, audio=speaker.files, extra={"readback": {"summary": summary}})
         st["readback_msg"] = mid
         save_state(chat_id, st)
         yield ("readback", {"summary": summary, "message_id": mid})
         yield ("done", {"message_id": mid})
         return
+
+    # ---- photo check result (usually finished while the farmer answered our question)
+    if st.get("pending_photo") and st.get("type") == "disease":
+        from . import vision
+        fut = vision.start_diagnosis(*st["pending_photo"])
+        if not fut.done() and not said:
+            yield from say("bot.ask.ackPhoto")
+        yield ("step", {"key": "photo"})
+        try:
+            yield from waiting(fut, speaker)
+            diagnosis = vision.diagnosis_result(*st["pending_photo"])
+            if diagnosis.get("final"):
+                st["slots"]["pest"] = diagnosis["final"]
+            st["diagnosis"] = diagnosis
+        except Exception as e:
+            log.warning("photo failed: %s", e)
+        st.pop("pending_photo", None)
 
     # ---- tools + answer
     typ = st.get("type") or "general"
@@ -689,13 +775,13 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         elif typ == "fertiliser":
             yield ("step", {"key": "dose"}); result = answer_fertiliser(st, lang)
         elif typ == "disease":
-            yield ("step", {"key": "search"}); result = answer_disease(st, lang, diagnosis)
+            yield ("step", {"key": "search"}); result = yield from waiting(_work.submit(answer_disease, st, lang, diagnosis), speaker)
         elif typ == "when_to_spray":
             yield ("step", {"key": "weather"}); result = answer_spray_time(st, lang)
         elif typ == "price":
             yield ("step", {"key": "search"}); result = answer_price(st, lang)
         else:
-            result, extra_steps = answer_general(st, lang, text, english_query)
+            result, extra_steps = yield from waiting(_work.submit(answer_general, st, lang, text, english_query), speaker)
             for k in extra_steps:
                 yield ("step", {"key": k})
     except Exception as e:
@@ -706,7 +792,7 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
         msg = L(NOT_SURE, lang)
         yield from emit_text(msg, speaker)
         yield from speaker.ready(wait=True)
-        mid = save_msg(chat_id, "assistant", msg, lang, audio=speaker.files, extra={"not_sure": True})
+        mid = asave(msg, audio=speaker.files, extra={"not_sure": True})
         st["type"] = None; st["questions"] = 0; st["slots"] = {}
         save_state(chat_id, st)
         yield ("done", {"message_id": mid})
@@ -718,6 +804,9 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     if diagnosis and diagnosis.get("matches"):
         yield ("matches", {"photos": diagnosis["matches"], "final": diagnosis.get("final"), "seen": diagnosis.get("seen")})
     tail = extra.pop("tail", "") if isinstance(extra, dict) else ""
+    head = extra.pop("head", "") if isinstance(extra, dict) else ""
+    if head:  # code-written first sentence, shown before the LLM starts
+        yield from emit_text(head, speaker)
     if extra.get("template_only"):
         yield from emit_text(fallback, speaker)
         final_text = fallback
@@ -736,6 +825,8 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
                 yield ev
         except StopIteration as stop:
             final_text = stop.value or ""
+    if head:
+        final_text = (head + " " + final_text).strip()
     if tail:
         yield from emit_text(tail, speaker)
         final_text = (final_text + " " + tail).strip()
@@ -750,7 +841,7 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
     extra_save = {k: v for k, v in extra.items() if v}
     if diagnosis:
         extra_save["diagnosis"] = {k: diagnosis.get(k) for k in ("final", "matches", "seen", "candidates")}
-    mid = save_msg(chat_id, "assistant", final_text, lang, audio=speaker.files, sources=dedup, extra=extra_save)
+    mid = asave(final_text, audio=speaker.files, sources=dedup, extra=extra_save)
     # finished one question: keep crop (and place) for the next one
     st = {**st, "last_type": typ, "type": None, "questions": 0, "awaiting": None, "slots": {k: st["slots"].get(k) for k in ("crop", "place", "acres", "tank_l") if st["slots"].get(k)}}
     st.pop("diagnosis", None)

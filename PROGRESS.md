@@ -54,9 +54,15 @@
 - `backend/scripts/demo_check.py --times 2` runs the 6-step demo against the live server with the real models: **all 6 steps passed twice** (18 Dec). Voice question timing: cold start (just after a server restart) speech→text 21 s + answer 29 s; warm speech→text 11 s + final answer 8–16 s.
 - Disk: project uses ~7.1 GB new (venv 1.0, node_modules 0.3, models 5.8 [IndicConformer 4.8], data 0.04) — within the 8 GB budget, not counting gemma4:e4b. Free disk now 30 GB.
 
+## Speed + fixed texts (after Phase 9, 18 Dec)
+- Decision: keep `gemma4:e4b` (no switch). Gemma stays loaded (`LLM_KEEP_ALIVE=-1`, Ollama shows "Forever"); speech-to-text and Tamil voice are never unloaded (`KEEP_LOADED`). Warm-up at backend start (~17–25 s: Gemma, interpreter, Tamil voice, one real speech-to-text run — its first run alone takes ~10 s); the app shows "தயாராகிறது…" until done (`GET /health` → `ready`). On this 16 GB Mac macOS still moved the idle speech model to swap (16 s on the next question), so a tiny keep-warm run every 20 s when idle keeps it in memory (now 0.7–3.5 s).
+- All fixed sentences (questions, read-backs, photo requests, safety lines, errors, claim and alert texts) now come from `frontend/src/i18n/ta.json` / `en.json` → `bot.*` via `backend/app/texts.py`; a test fails if a Tamil sentence is written in Python. Dose and fertiliser answers are written fully by code (every line is a dose or safety line). Disease answers: code-written first line ("புகைப்படத்தில் … போல் தெரிகிறது") + Gemma explanation + code-written safety lines (officer/1551, new photo in 5 days) — the "புகைலில்" misspelling is gone. Interpreter no longer rewrites the whole question (unused) and its instructions are cached: 5–7 s → 2.5–3.5 s.
+- Ask timings (`backend/scripts/ask_latency.py`, warm): first words 0.0–0.9 s on every path; voice starts 0.1–1.0 s (long sentences are spoken in short pieces, clips are sent while Gemma is still working). Real content: code-written answers 0.0–0.4 s; photo first reply 4.7 s; disease 8.3 s, general 12.1 s, photo answer 7.7 s (until then the fixed "சரி, பார்க்கிறேன்." line is shown and spoken). `demo_check --times 2`: all 6 steps passed twice; 45 tests pass.
+
 ## Known limits / open points
-- Warm Tamil answer is 8–16 s, at the 15 s line in the spec; speech→text adds ~11 s. Switching to `gemma4:e2b` is a `.env` change but needs `ollama rm gemma4:e4b` first — waiting for your decision.
-- Photo diagnosis can only say "not sure → officer / 1551" until Paddy Doctor reference photos are added (`NEEDS_FROM_YOU.md`). Gemma sometimes misspells "photo" in Tamil (புகைலில்) in that answer.
+- Answers Gemma has to understand or explain still need 5–12 s for real content (interpreter ~3 s + Gemma's first sentence ~5 s on 16 GB with e4b).
+- Photo diagnosis can only say "not sure → officer / 1551" until `build_photo_index` is run. Paddy Doctor images are now in `data/paddy_doctor/` (5 classes, ~6,400 images, 494 MB — more than the ~100 per class in the spec; not deleted). Not tracked by git.
+- General answers sometimes quote odd knowledge text (e.g. "நாள் H-12-H-8", once a cotton passage for a paddy question) — sample knowledge files; check when the real TNAU pages arrive.
 - All reference data is still the SAMPLE set (badges shown) until your real files arrive.
 - Phone microphone/GPS need a secure page: see README "On a phone".
 

@@ -31,7 +31,8 @@
     "call": "Call",
     "kcc": "Kisan Call Centre 1551",
     "perKg": "per kg",
-    "perQuintal": "per quintal"
+    "perQuintal": "per quintal",
+    "gettingReady": "Getting ready… the first answer may take a little longer."
   },
   "nav": {
     "farm": "My Farm",
@@ -405,5 +406,137 @@
     "now": "Now",
     "feels": "Now in {{village}}",
     "simulated": "Demo: simulated rain is ON"
+  },
+  "bot": {
+    "unit": {
+      "acre": "acre",
+      "acres": "acres",
+      "litre": "litre",
+      "L": "L",
+      "days": "days",
+      "kg": "kg",
+      "g": "g",
+      "t": "t",
+      "ml": "ml",
+      "bags": "bags"
+    },
+    "ask": {
+      "q": {
+        "crop": "Which crop is it for?",
+        "pest": "Which pest or disease? If you don't know, send a photo.",
+        "acres": "For how many acres?",
+        "tank_l": "How many litres is your spray tank?",
+        "crop_age_days": "How many days since sowing?",
+        "place": "Which village or town?",
+        "symptoms": "Send a photo of the crop, or tell me what you see on the leaves."
+      },
+      "notSure": "I am not sure about this. Please ask your Assistant Agriculture Officer or call the Kisan Call Centre 1551.",
+      "ackCheck": "OK, let me check.",
+      "ackPhoto": "OK, I am looking at the photo.",
+      "readback": "You asked: {{what}} — {{details}}. Is that right?",
+      "readbackDose": "spray dose",
+      "readbackFert": "fertiliser amount",
+      "rbTank": "{{n}} litre tank",
+      "rbAge": "{{n}} days old",
+      "fixWhat": "What should I change? Tell me the correct detail.",
+      "labelUnreadable": "I cannot read the label. Please send a clearer photo or type the product name.",
+      "labelRead": "I read on the label: {{what}}.",
+      "notApproved": "{{chemical}} is not approved for this problem. Do not use it.",
+      "ipmFirst": "First try: {{text}}",
+      "sprayOnlyIf": "Spray only if: {{text}}",
+      "chemOnlyIf": "Use a chemical only if: {{text}}",
+      "doseLine": "{{chemical}} {{formulation}}: {{per_tank}} {{unit}} per {{tank_l}} litre tank. {{tanks}} tanks. Wait {{waiting_days}} days before harvest.",
+      "measuringCup": "Use a measuring cup.",
+      "anotherOption": "Another approved option is shown below.",
+      "fertNext": "Next fertiliser: {{task}} — day {{from}} to {{until}}. {{products}}.",
+      "fertProduct": "{{name}} {{kg}} kg ({{bags}} bags)",
+      "soilTestNote": "This is the standard amount without a soil test. A soil test gives the exact amount.",
+      "photoLooksLike": "In the photo it looks like {{name}}.",
+      "photoMayBe": "In the photo it may be {{names}}. I cannot be sure.",
+      "wordsLooksLike": "From what you said, it looks like {{name}}.",
+      "wordsMayBe": "From what you said, it may be {{names}}. I cannot be sure.",
+      "or": " or ",
+      "symptomsAre": "Signs: {{text}}",
+      "newPhoto": "Send a new photo in 5 days.",
+      "doseOffer": "How much medicine for {{name}}?",
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "sprayOk": "{{place}}: you can spray now. Rain chance in the next {{hours}} hours is only {{rain}}%.",
+      "sprayNo": "{{place}}: do not spray now. In the next {{hours}} hours: {{why}}. Rain would wash the spray off.",
+      "whyRain": "rain chance {{n}}%",
+      "whyWind": "wind {{n}} km/h",
+      "goodTime": "Good time: {{day}} at {{time}}.",
+      "noGoodTime": "No good time in the next few days.",
+      "sprayWhen": "Spray in the early morning or evening.",
+      "priceSample": "Sample data, not real prices.",
+      "priceLine": "{{market}}: {{modal}} rupees per quintal, {{per_kg}} per kg. Price {{trend}}.",
+      "trend": {
+        "rising": "rising",
+        "falling": "falling",
+        "steady": "steady",
+        "up": "rising",
+        "down": "falling"
+      }
+    },
+    "photo": {
+      "blurry": "The photo is blurry. Hold the phone still and take it again.",
+      "small": "The photo is too small. Go closer to the leaf.",
+      "dark": "The photo is too dark. Take it in daylight.",
+      "no_leaf": "I cannot see a leaf. Take a close-up of the affected leaf."
+    },
+    "alert": {
+      "moved": "“{{task}}” — moved to {{date}}.",
+      "todayTask": "Today's task: ",
+      "bags": "{{bags}} bags ({{qty}})",
+      "claimPending": "Crop loss claim: {{n}} tasks pending.",
+      "claimHours": " {{h}} hours left to inform insurance."
+    },
+    "claim": {
+      "q": {
+        "farmer_name": "What is your name?",
+        "village": "Which village is your field in?",
+        "survey_no": "What is the survey number of the field? (It is on your chitta/adangal)",
+        "event_at": "When did this happen?",
+        "crop": "Which crop was damaged?",
+        "acres": "How many acres are damaged?",
+        "cause": "What caused the damage?",
+        "insured": "Is this crop insured under PMFBY?",
+        "loanee": "Did you take a crop loan from a bank for this crop?"
+      },
+      "first": "What happened to your crop? Speak or type.",
+      "photos": "Thank you. Now take 4 photos.",
+      "understood": "Understood: {{details}}.",
+      "cause": {
+        "heavy_rain": "Heavy rain / flood",
+        "cyclone": "Cyclone / strong wind",
+        "drought": "Drought",
+        "pest": "Pest / disease",
+        "fire": "Fire",
+        "other": "Other"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "dontKnow": "Don't know",
+      "days": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "d2": "2 days ago",
+        "d3": "3 days ago"
+      },
+      "help": {
+        "not_insured": "OK. If you are not insured, you can still ask for state relief through the government damage survey. I updated your list.",
+        "bring_documents": "OK. Take the documents they asked for. I added it to your list.",
+        "surveyor_coming": "Good. Be at the field on the day the surveyor comes. Keep the damaged crop as it is.",
+        "below_33": "The official survey decides. If you are insured, continue your insurance claim. If in doubt, ask the Assistant Agriculture Officer.",
+        "no_answer": "No problem. Call again later today. I added it to your list.",
+        "docket_given": "Good. Write the docket number in the box below.",
+        "unknown": "I am not sure. Please ask the Assistant Agriculture Officer. I added it to your list."
+      }
+    },
+    "index": {
+      "scheme": "{{name}}: {{benefit}}. Who: {{who}}. Documents: {{documents}}. Apply at: {{where}}.",
+      "calDay": "day {{from}}-{{until}}: {{task}}",
+      "pest": "{{name}}. Symptoms: {{symptoms}}. Spray only when: {{threshold}}. Non-chemical / bio options: {{ipm}}."
+    }
   }
 }

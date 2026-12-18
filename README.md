@@ -24,7 +24,7 @@ npm --prefix frontend run dev
 
 Then open **http://localhost:5173** on the Mac (Chrome). Ollama must be running (`ollama serve`, or the Ollama app) with `gemma4:e4b`.
 
-The first spoken question after a start takes longer (~20–30 s) while the speech models load; after that it is faster.
+After a start the backend warms up for about 20 s (the app shows "தயாராகிறது…"). Gemma and the speech models then stay loaded (`LLM_KEEP_ALIVE`, `KEEP_LOADED` in `.env`). Speed check: `.venv/bin/python -m backend.scripts.ask_latency`.
 
 ### On a phone (same Wi-Fi as the Mac)
 

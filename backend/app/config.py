@@ -33,6 +33,10 @@ class Settings:
     tts_timeout = 20
     weather_timeout = 10
     model_idle_unload_s = 300
+    # Kept in memory all the time (no cold start): Ollama keep_alive (-1 = forever) and local models never unloaded when idle
+    llm_keep_alive = _get("LLM_KEEP_ALIVE", "-1")
+    keep_loaded = {x.strip() for x in _get("KEEP_LOADED", "whisper,indic-conformer,tts-ta").split(",") if x.strip()}
+    warmup_on_start = _get("WARMUP_ON_START", "true").lower() == "true"
 
 settings = Settings()
 for d in (settings.audio_dir, settings.upload_dir):

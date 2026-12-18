@@ -116,3 +116,29 @@ export function ChoiceGrid<T extends string>({ options, value, onPick, cols = 1 
     </div>
   )
 }
+
+/** Small notice while the backend is still loading the AI and speech models (after a restart). Hidden once ready. */
+export function ReadyBanner() {
+  const { t } = useTranslation()
+  const [ready, setReady] = useState(true)
+  useEffect(() => {
+    let stop = false, timer: number | undefined
+    const check = async () => {
+      try {
+        const r = await fetch('/api/health', { cache: 'no-store' })
+        const d = await r.json()
+        if (stop) return
+        setReady(!!d.ready)
+        if (!d.ready) timer = window.setTimeout(check, 2000)
+      } catch { /* offline: the offline banner covers it */ }
+    }
+    check()
+    return () => { stop = true; clearTimeout(timer) }
+  }, [])
+  if (ready) return null
+  return (
+    <div role="status" className="bg-warn-light text-ink text-base px-4 py-2 flex gap-2 items-center">
+      <span className="inline-block w-4 h-4 rounded-full border-2 border-warn border-t-transparent animate-spin" aria-hidden /> {t('app.gettingReady')}
+    </div>
+  )
+}

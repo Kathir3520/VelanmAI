@@ -27,12 +27,18 @@ def _claim_reminders():
         log.warning("claim reminders failed: %s", e)
 
 
+def _keep_hot():
+    from .. import warmup
+    warmup.keep_hot()
+
+
 def start():
     if _sched.running:
         return
     _sched.add_job(_weather_job, "cron", hour=5, minute=0, id="weather_0500")
     _sched.add_job(_weather_job, "interval", hours=3, id="weather_3h")
     _sched.add_job(_sweep, "interval", minutes=1, id="sweep")
+    _sched.add_job(_keep_hot, "interval", seconds=20, id="keep_hot", max_instances=1, coalesce=True)
     _sched.add_job(_claim_reminders, "interval", hours=1, id="claim_reminders")
     _sched.start()
 

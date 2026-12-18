@@ -7,8 +7,13 @@ log = logging.getLogger("llm")
 OPTS = {"num_ctx": 8192}
 
 
+def keep_alive():
+    v = settings.llm_keep_alive
+    return int(v) if v.lstrip("-").isdigit() else v  # -1 = keep loaded forever
+
+
 def chat(messages, tools=None, temperature=0.2, fmt=None, timeout=None) -> dict:
-    body = {"model": settings.llm_model, "messages": messages, "stream": False, "think": False, "keep_alive": "10m",
+    body = {"model": settings.llm_model, "messages": messages, "stream": False, "think": False, "keep_alive": keep_alive(),
             "options": {**OPTS, "temperature": temperature}}
     if tools:
         body["tools"] = tools
@@ -30,7 +35,7 @@ def chat_json(messages, temperature=0.1, schema=None) -> dict:
 
 def stream(messages, temperature=0.2, timeout=None):
     """Yields text pieces as the model writes them."""
-    body = {"model": settings.llm_model, "messages": messages, "stream": True, "think": False, "keep_alive": "10m",
+    body = {"model": settings.llm_model, "messages": messages, "stream": True, "think": False, "keep_alive": keep_alive(),
             "options": {**OPTS, "temperature": temperature}}
     with httpx.stream("POST", f"{settings.ollama_url}/api/chat", json=body, timeout=timeout or settings.llm_timeout) as r:
         r.raise_for_status()

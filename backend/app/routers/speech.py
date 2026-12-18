@@ -41,26 +41,9 @@ async def speak(body: TTSIn):
     return {"urls": [f"/api/audio/{f}" for f in files]}
 
 
-_warming = {"busy": False}
-
-
 @router.post("/warm")
 def warm():
-    """Called when the Ask screen opens: load speech + AI models in the background so the first question is quick."""
-    if _warming["busy"]:
-        return {"warming": True}
-
-    def run():
-        _warming["busy"] = True
-        try:
-            from ..ai import llm
-            for m in (stt.WHISPER, stt.CONFORMER, tts.MODELS["ta"]):
-                m.get()
-            llm.chat([{"role": "user", "content": "hi"}], temperature=0)
-        except Exception as e:
-            log.warning("warm-up failed: %s", e)
-        finally:
-            _warming["busy"] = False
-    import threading
-    threading.Thread(target=run, daemon=True).start()
-    return {"warming": True}
+    """Called when the Ask screen opens. The backend already warms up at start; this only starts it if it has not run."""
+    from .. import warmup
+    warmup.start()
+    return {"warming": not warmup.STATE["ready"]}

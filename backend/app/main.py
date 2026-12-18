@@ -10,6 +10,9 @@ async def lifespan(app):
     db.init_db()
     from .services import scheduler
     scheduler.start()
+    if settings.warmup_on_start:
+        from . import warmup
+        warmup.start()
     yield
     scheduler.stop()
 
@@ -24,7 +27,10 @@ app.mount("/refphotos", StaticFiles(directory=_ref), name="refphotos")  # verifi
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    from . import warmup
+    st = warmup.STATE
+    ready = st["ready"] or not settings.warmup_on_start
+    return {"ok": True, "ready": ready, "warmed": st["done"], "warmup_seconds": st["seconds"]}
 
 from .routers import ROUTERS  # noqa: E402
 for r in ROUTERS:

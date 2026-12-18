@@ -5,6 +5,7 @@ from functools import lru_cache
 from rank_bm25 import BM25Okapi
 from ..config import settings
 from .. import refdata
+from ..texts import T
 
 INDEX = settings.data_dir / "indexes" / "search.json"
 STOP = set("the a an of in to for and or is are be it on with what how when which my i do does should can at by from this that".split())
@@ -58,7 +59,7 @@ def build_docs():
         en = (f"{r['name_en']} in {r['crop_id']}. Also called: {', '.join(r.get('local_names') or [])}. Symptoms: {r.get('symptoms_en')}. "
               f"Spray only when: {r.get('threshold_text')}. Non-chemical / bio options: {r.get('ipm_bio_options')}. Seen from day "
               f"{r.get('stage_days_from')} to {r.get('stage_days_to')} after sowing.")
-        ta = f"{r['name_ta']}. அறிகுறிகள்: {r.get('symptoms_ta')}. தெளிக்க வேண்டியது: {r.get('threshold_text_ta')}. மருந்தில்லா வழிகள்: {r.get('ipm_bio_options_ta')}."
+        ta = T("bot.index.pest", "ta", name=r["name_ta"], symptoms=r.get("symptoms_ta"), threshold=r.get("threshold_text_ta"), ipm=r.get("ipm_bio_options_ta"))
         docs.append({"id": f"pest:{r['pest_id']}", "title": r["name_en"], "text_en": en, "text_ta": ta, "source_url": r.get("source_url"),
                      "kind": "pest", "pest_id": r["pest_id"], "crop": r["crop_id"], "verified": bool(r["_verified"]), "sample": bool(r["_sample"])})
     by_stage = {}
@@ -66,12 +67,12 @@ def build_docs():
         by_stage.setdefault((r["crop_id"], r["method"], r.get("stage")), []).append(r)
     for (crop, method, stage), rows in by_stage.items():
         en = f"{crop} ({method}) {stage} stage tasks: " + "; ".join(f"day {r['due_from_day']}-{r['due_until_day']}: {r['task_en']}" for r in rows)
-        ta = "; ".join(f"நாள் {r['due_from_day']}-{r['due_until_day']}: {r['task_ta']}" for r in rows)
+        ta = "; ".join(T("bot.index.calDay", "ta", **{"from": r["due_from_day"]}, until=r["due_until_day"], task=r["task_ta"]) for r in rows)
         docs.append({"id": f"cal:{crop}:{method}:{stage}", "title": f"{crop} {stage}", "text_en": en, "text_ta": ta, "kind": "calendar",
                      "source_url": rows[0].get("source_url"), "crop": crop, "verified": all(r["_verified"] for r in rows), "sample": bool(rows[0]["_sample"])})
     for r in refdata.rows("schemes"):
         en = f"Scheme {r['name_en']} ({r['category']}): {r.get('benefit_en')}. Who: {r.get('who_en')}. Documents: {r.get('documents')}. Apply at: {r.get('where_to_apply')}."
-        ta = f"{r['name_ta']}: {r.get('benefit_ta')}. யார்: {r.get('who_ta')}. ஆவணங்கள்: {r.get('documents_ta')}. எங்கே: {r.get('where_to_apply_ta')}."
+        ta = T("bot.index.scheme", "ta", name=r["name_ta"], benefit=r.get("benefit_ta"), who=r.get("who_ta"), documents=r.get("documents_ta"), where=r.get("where_to_apply_ta"))
         docs.append({"id": f"scheme:{r['scheme_id']}", "title": r["name_en"], "text_en": en, "text_ta": ta, "kind": "scheme",
                      "source_url": r.get("official_url"), "verified": bool(r["_verified"]), "sample": bool(r["_sample"])})
     return docs

@@ -7,6 +7,7 @@ from ..db import engine
 from ..models.tables import Alert, FarmCrop, TaskInstance, Profile
 from ..engines import weather_rules as wr, schedule
 from . import open_meteo, farm as farm_svc
+from ..texts import T
 
 log = logging.getLogger("alerts")
 MONTHS_TA = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"]
@@ -129,7 +130,7 @@ def render_block(d):
         task = d["task"][lang]
         if d.get("next_date"):
             nd = fmt_date(date.fromisoformat(d["next_date"]), lang)
-            moved = f"“{task}” — moved to {nd}." if lang == "en" else f"“{task}” — {nd} அன்றைக்கு மாற்றப்பட்டது."
+            moved = T("bot.alert.moved", lang, task=task, date=nd)
         else:
             moved = f"“{task}”."
         out[lang] = f"{d['alert'][lang]} {moved} {d['advice'][lang] or ''}".strip()
@@ -139,14 +140,14 @@ def render_block(d):
 def render_task(d):
     out = {}
     for lang in ("en", "ta"):
-        unit = {"kg": "கிலோ", "g": "கிராம்", "t": "டன்"} if lang == "ta" else {}
         parts = []
         for i in d["inputs"]:
-            q = f"{i['qty']} {unit.get(i['unit'], i['unit'])}"
+            u = i["unit"]
+            q = f"{i['qty']} {T(f'bot.unit.{u}', lang) if u in ('kg', 'g', 't') else u}"
             if i.get("bags"):
-                q = f"{i['bags']} மூட்டை ({q})" if lang == "ta" else f"{i['bags']} bags ({q})"
+                q = T("bot.alert.bags", lang, bags=i["bags"], qty=q)
             parts.append(f"{i['name_ta' if lang == 'ta' else 'name_en']}: {q}")
-        head = "இன்றைய வேலை: " if lang == "ta" else "Today's task: "
+        head = T("bot.alert.todayTask", lang)
         out[lang] = head + d["task"][lang] + (". " + ". ".join(parts) if parts else "") + "."
     return out
 
