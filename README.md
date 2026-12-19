@@ -25,6 +25,8 @@ npm --prefix frontend run dev
 
 Then open **http://localhost:5173** on the Mac (Chrome). Ollama must be running (`ollama serve`, or the Ollama app) with `gemma4:e4b`.
 
+Voice: Tamil and English answers use free neural voices (`edge-tts`, needs internet; install once with `.venv/bin/pip install edge-tts`). Settings: `TTS_NEURAL`, `TTS_TA_NEURAL_VOICE`, `TTS_EN_NEURAL_VOICE`, `TTS_NEURAL_RATE` in `.env`. Offline, the app falls back to the Mac Tamil voice (Vani) / MMS.
+
 After a start the backend warms up for about 20 s (the app shows "தயாராகிறது…"). Gemma and the speech models then stay loaded (`LLM_KEEP_ALIVE`, `KEEP_LOADED` in `.env`). Speed check: `.venv/bin/python -m backend.scripts.ask_latency`.
 
 ### On a phone (same Wi-Fi as the Mac)

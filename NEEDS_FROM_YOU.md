@@ -25,6 +25,11 @@ Your real data pack (farm_data_real) is imported. Every row is still `verified=n
 - [ ] **Real photos from Tamil Nadu fields:** 10–20 of your own photos (tomato, banana, cotton, rice; sick and healthy) → put them in `data/disease/test_sets/mine/` and list them in `labels.csv` (image, expected_label from `data/disease/labels.csv`). The current test used public datasets only.
 - [ ] Licences: the PlantVillage classifier is CC BY-SA 4.0 and the photo datasets are CC BY 4.0 (credit the authors if you publish the app; see `backend/scripts/setup_disease_models.py`).
 
+## Round 5
+- [ ] **Listen to the new voice** (`~/Downloads/tamil_voice_compare/v2/`, files `ta-IN-PallaviNeural_*` and `app_answer/`). A male voice is also free: set `TTS_TA_NEURAL_VOICE=ta-IN-ValluvarNeural` in `.env`.
+- [ ] **The new voice needs internet** (Microsoft Edge read-aloud service, free, no account; not an official paid API, so it could change). Without internet the app uses Vani. Keep Wi-Fi/hotspot on at the demo.
+- [ ] **Check the new crop schedules** in `data/crop_calendar.csv` (all `verified=no`). Least sure: maize weeding / earthing-up days, wheat N split, ragi top-dress day, avarai (no TNAU page found).
+- [ ] Your planned Tenai crop was deleted during testing at night; I restored it from the backup (same id, date, acres).
 ## Pesticide doses (Round 4, CIB&RC check)
 - [ ] **Rice doses that differ from the official CIB&RC table (as on 30.09.2026).** Your file `data/pesticide_use.csv` was not changed. Please decide each one:
   - Flubendiamide 39.35 % SC: your file 50 ml/ha; CIB&RC lists only Flubendiamide 20 % WG at 125 g/ha for rice.
