@@ -228,7 +228,10 @@
     "getDose": "Get the dose",
     "checkingPhoto": "Checking the photo…",
     "voiceCheck": "Check the words, then press send",
-    "youSaid": "You said: “{{text}}”. Is that right?"
+    "youSaid": "You said: “{{text}}”. Is that right?",
+    "photoAttached": "Photo added. Type or speak your question (optional), then press send.",
+    "photoUploading": "Adding photo…",
+    "photoRemove": "Remove photo"
   },
   "weather": {
     "title": "Weather",

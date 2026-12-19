@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { Camera, Send, Menu, Plus, Volume2, VolumeX, Check, Pencil, Loader2, AlertTriangle, ImageIcon } from 'lucide-react'
+import { Camera, Send, Menu, Plus, Volume2, VolumeX, Check, Pencil, Loader2, AlertTriangle, ImageIcon, X } from 'lucide-react'
 import { api, audioUrl, postSSE, API } from '../../lib/api'
 import { player } from '../../lib/audio'
 import { useApp } from '../../lib/store'
@@ -50,6 +50,7 @@ export function ChatScreen() {
   const abortRef = useRef<AbortController | null>(null)
   const spokeRef = useRef(false)
   const voiceRef = useRef<{ text: string; clear: boolean } | null>(null)  // last spoken text waiting in the input box
+  const [attached, setAttached] = useState<{ url: string; id?: number; uploading: boolean; failed?: boolean } | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => { player.onChange = setSpeaking; return () => { player.onChange = null } }, [])
@@ -141,19 +142,23 @@ export function ChatScreen() {
     await runStream(`/ask/readback/${m.readback.message_id}/confirm`, { ok }, spokeRef.current)
   }
 
+  // Round 4: a chosen photo is only ATTACHED (uploaded in the background, preview above the input box); the farmer can add
+  // words or speak, and it goes into the chat only when they press Send.
   const onPhoto = async (f?: File) => {
+    if (fileRef.current) fileRef.current.value = ''
     if (!f) return
     const local = URL.createObjectURL(f)
+    setAttached({ url: local, uploading: true })
+    setTimeout(() => inputRef.current?.focus(), 50)
     try {
       const fd = new FormData(); fd.append('file', f)
       const r = await fetch(`${API}/photos`, { method: 'POST', body: fd })
       if (!r.ok) throw new Error(String(r.status))
       const d = await r.json()
-      await send(input, { imageId: d.id, imageUrl: local })
+      setAttached((a) => (a && a.url === local ? { url: local, id: d.id, uploading: false } : a))
     } catch {
-      setMsgs((ms) => [...ms, { ...blank('user', ''), imageUrl: local }, { ...blank('assistant', t('ask.photoFailed')), error: true }])
+      setAttached((a) => (a && a.url === local ? { url: local, uploading: false, failed: true } : a))
     }
-    if (fileRef.current) fileRef.current.value = ''
   }
 
   // spoken words go into the input box first: the farmer can fix them, then press send
@@ -163,10 +168,15 @@ export function ChatScreen() {
     setTimeout(() => inputRef.current?.focus(), 50)
   }
   const sendInput = () => {
+    if (attached?.uploading) return
     const v = voiceRef.current
+    const photo = attached?.id ? { imageId: attached.id, imageUrl: attached.url } : {}
+    if (!input.trim() && !attached?.id) return
     voiceRef.current = null
-    send(input, v ? { spoke: true, unclear: !v.clear && v.text === input } : {})
+    setAttached(null)
+    send(input, { ...(v ? { spoke: true, unclear: !v.clear && v.text === input } : {}), ...photo })
   }
+  const canSend = !!input.trim() || !!attached?.id
   const last = msgs[msgs.length - 1]
   const empty = msgs.length === 0 || (msgs.length === 1 && msgs[0].role === 'assistant' && !busy && !msgs[0].text)
 
@@ -208,6 +218,16 @@ export function ChatScreen() {
       )}
 
       <div className="border-t border-line pt-2 pb-1 bg-bg">
+        {attached && (
+          <div className="flex items-center gap-2.5 mb-2 rounded-xl border border-line bg-white p-1.5 pr-1">
+            <img src={attached.url} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+            <div className={`flex-1 min-w-0 text-[13px] leading-snug ${attached.failed ? 'text-danger' : 'text-ink2'}`}>
+              {attached.failed ? t('ask.photoFailed') : attached.uploading
+                ? <span className="inline-flex items-center gap-1.5 text-muted"><Loader2 size={14} className="animate-spin" /> {t('ask.photoUploading')}</span>
+                : t('ask.photoAttached')}
+            </div>
+            <button onClick={() => setAttached(null)} aria-label={t('ask.photoRemove')} className="min-w-11 min-h-11 rounded-lg text-muted flex items-center justify-center"><X size={20} /></button>
+          </div>)}
         {voiceRef.current && input && <div className="text-[13px] text-muted mb-1.5">{t('ask.voiceCheck')}</div>}
         <div className="flex items-end gap-2">
           <button onClick={() => fileRef.current?.click()} disabled={busy} aria-label={t('ask.photo')}
@@ -215,10 +235,10 @@ export function ChatScreen() {
           <textarea ref={inputRef} value={input} onChange={(e) => { setInput(e.target.value); if (!e.target.value) voiceRef.current = null }} rows={input.length > 40 ? 3 : 1} placeholder={t('ask.placeholder')} maxLength={1000}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendInput() } }}
             className="flex-1 min-h-12 max-h-28 resize-none rounded-xl border border-line px-3 py-2.5 text-[16px] focus:border-primary outline-none" />
-          {input.trim()
-            ? <button onClick={sendInput} disabled={busy} aria-label={t('ask.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50">
-                {busy ? <Loader2 className="animate-spin" /> : <Send />}</button>
-            : <MicButton onText={onVoice} onPartial={(x) => setInput(x)} compact main />}
+          {!input.trim() && <MicButton onText={onVoice} onPartial={(x) => setInput(x)} compact main={!attached} />}
+          {(canSend || attached) && (
+            <button onClick={sendInput} disabled={busy || !canSend} aria-label={t('ask.send')} className="min-w-12 min-h-12 rounded-xl bg-primary text-white flex items-center justify-center disabled:opacity-50">
+              {busy ? <Loader2 className="animate-spin" /> : <Send />}</button>)}
         </div>
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
       </div>
