@@ -91,7 +91,7 @@ function Facts({ f }: { f: any }) {
         {rows.filter(([, v]) => v).map(([k, v]) => (
           <div key={k} className="py-2 grid grid-cols-[110px_1fr] gap-2 text-[14px]"><dt className="text-muted">{k}</dt><dd className="text-ink">{v}</dd></div>))}
       </dl>
-      <div className="mt-2 flex gap-2 flex-wrap items-center"><SourceLink url={f.source_url} /><UnverifiedBadge verified={f.verified} sample={f.sample} /></div>
+      <div className="mt-2 flex gap-2 flex-wrap items-center [&_a]:text-[12px]"><SourceLink url={f.source_url} /><UnverifiedBadge verified={f.verified} /></div>
     </Card>
   </>)
 }

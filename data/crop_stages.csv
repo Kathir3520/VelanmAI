@@ -7,6 +7,7 @@ paddy,heading,Heading & flowering,கதிர் வெளிவரும் / 
 paddy,grain_fill,Grain filling,பால் பிடிக்கும் பருவம்,86,104,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
 paddy,maturity,Maturity & harvest,முதிர்ச்சி / அறுவடை,105,112,days after sowing,yes (split by duration - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
 paddy_samba,nursery,Nursery,நாற்றங்கால்,0,37,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+paddy_samba,establishment,Transplant & establishment,நடவு,38,54,days after sowing,yes (gap between nursery and tillering - verify),https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
 paddy_samba,tillering,Active tillering,தூர் கட்டும் பருவம்,55,84,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
 paddy_samba,panicle_init,Panicle initiation,கதிர் உருவாகும் பருவம்,85,114,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
 paddy_samba,heading,Heading & flowering,கதிர் வெளிவரும் பருவம்,115,130,days after sowing,no,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no

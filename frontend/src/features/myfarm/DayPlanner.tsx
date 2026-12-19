@@ -7,8 +7,8 @@ import { api } from '../../lib/api'
 import { SmallButton, SourceLink, UnverifiedBadge, ErrorBox } from '../../components/ui'
 import { ListenButton } from '../../components/ListenButton'
 import { qtyText } from './ShoppingList'
-import { fmtDate, useRefreshFarm } from './hooks'
-import { DoseSheet } from './TaskRow'
+import { fmtDate, taskPeriod, useRefreshFarm } from './hooks'
+import { DoseSheet, TaskStatusChip } from './TaskRow'
 
 /** Which local photo (public/tasks, Wikimedia Commons, see CREDITS.md) a task gets. */
 export function taskType(id: string): string {
@@ -136,10 +136,14 @@ function PlanCard({ task, isToday, today, missed = false }: { task: any; isToday
           {missed && <AlertTriangle size={20} strokeWidth={2} className="absolute -top-1.5 -left-1.5 text-warn-ink bg-gold-light rounded-full p-0.5" />}
         </div>
         <button className="min-w-0 flex-1 text-left min-h-12" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <div className={`text-[15px] font-semibold leading-snug ${missed ? 'line-clamp-2' : 'truncate'} ${done ? 'line-through text-muted' : 'text-ink'}`}>{title}</div>
-          <div className={`text-[13px] leading-snug line-clamp-2 ${advice ? 'text-warn-ink' : 'text-ink2'}`}>{line}</div>
+          <div className={`text-[15px] font-semibold leading-snug line-clamp-2 ${done ? 'line-through text-muted' : 'text-ink'}`}>{title}</div>
+          {line && <div className={`text-[13px] leading-snug line-clamp-2 ${advice ? 'text-warn-ink' : 'text-ink2'}`}>{line}</div>}
+          <div className="flex items-center gap-1.5 flex-wrap mt-1">
+            <TaskStatusChip status={task.status} missed={missed} />
+            <span className="text-[12px] text-muted">{taskPeriod(task, lang, t)}</span>
+          </div>
           {task.stored_status === 'moved' && task.moved_reason && (
-            <div className="text-[12px] text-warn-ink flex gap-1 items-center mt-0.5"><CloudRain size={14} strokeWidth={1.75} />{t(`farm3.movedBy.${task.moved_reason}`, { defaultValue: t('farm.moved', { reason: task.moved_reason }), date: fmtDate(task.due_date, i18n.language) })}</div>)}
+            <div className="text-[12px] text-warn-ink bg-gold-light rounded-md px-1.5 py-0.5 flex gap-1 items-start mt-1"><CloudRain size={14} strokeWidth={1.75} className="shrink-0 mt-[3px]" />{t(`farm3.movedBy.${task.moved_reason}`, { defaultValue: t('farm.moved', { reason: task.moved_reason }), date: fmtDate(task.due_date, i18n.language) })}</div>)}
         </button>
         <ListenButton iconOnly text={speech} />
       </div>
@@ -153,7 +157,7 @@ function PlanCard({ task, isToday, today, missed = false }: { task: any; isToday
       </div>
       {open && (
         <div className={`px-3 pb-3 text-[14px] flex flex-col gap-1.5 border-t pt-2 ${missed ? 'border-gold/60' : 'border-line'}`}>
-          {inp && task.inputs.slice(1).map((i: any) => <div key={i.name_en} className="font-medium text-ink2">{ta ? i.name_ta : i.name_en} – {qtyText(i, ta, t)}</div>)}
+          {inp && task.inputs.slice(1).map((i: any) => <div key={i.name_en} className="font-medium text-ink2">• {ta ? i.name_ta : i.name_en} – {qtyText(i, ta, t)}</div>)}
           <div className="flex items-center justify-between gap-2 mt-0.5">
             <div className="text-[15px] font-semibold text-ink">{t('plan.howTo')}</div>
             {steps.data?.steps?.length > 0 && <ListenButton iconOnly text={steps.data.steps.join(' ')} />}
@@ -172,7 +176,7 @@ function PlanCard({ task, isToday, today, missed = false }: { task: any; isToday
                 {steps.data.ai && <div className="text-[12px] text-muted">{t('plan.aiNote')}</div>}
               </>)}
           {why && <div className="text-ink2">{t('farm3.why', { text: why })}</div>}
-          <div className="flex gap-2 flex-wrap items-center"><SourceLink url={task.source_url} /><UnverifiedBadge verified={task.verified} sample={task.sample} /></div>
+          <div className="flex gap-2 flex-wrap items-center [&_a]:text-[12px]"><SourceLink url={task.source_url} /><UnverifiedBadge verified={task.verified} /></div>
           {task.is_check && isToday && !['done', 'no_problem', 'skipped', 'upcoming'].includes(task.status) && (
             <div className="flex gap-2 mt-1 flex-wrap">
               <SmallButton icon={<Search />} onClick={() => { setDose(true); set('problem') }}>{t('farm.problemFound')}</SmallButton>

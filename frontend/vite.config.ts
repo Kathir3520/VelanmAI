@@ -12,15 +12,18 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'உழவன் துணை — Farm Helper',
-        short_name: 'Farm Helper',
+        name: 'VelanmAI',
+        short_name: 'VelanmAI',
         theme_color: '#1B5E20',
-        background_color: '#FAFAF5',
+        background_color: '#FBFBF8',
         display: 'standalone',
-        icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
+        icons: [
+          { src: '/logo-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallbackDenylist: [/^\/api/],
         runtimeCaching: [
           // Saved data (schedule, alerts, weather, prices, saved chats, claim to-do): network first, saved copy when offline or the server is down

@@ -108,7 +108,8 @@ def run_rules(force_fetch=False) -> list[int]:
             day_no = (today - fc.sowing_date).days
             for pr in refdata.rows("pest_weather_rules"):
                 pest = refdata.one("pests", pest_id=pr["pest_id"])
-                if not pest or not ((pest.get("stage_days_from") or 0) <= day_no <= (pest.get("stage_days_to") or 999)):
+                if not pest or pest.get("crop_id") != farm_svc.pest_crop(fc.crop_id) \
+                        or not (farm_svc.pest_days(pest, fc.crop_id)[0] <= day_no <= farm_svc.pest_days(pest, fc.crop_id)[1]):
                     continue
                 days = [d for d in wx["days"] if d["hum"] is not None and d["date"] >= today.isoformat()][:5]
                 if wr.pest_risk(pr["condition"], days):

@@ -7,3 +7,25 @@ pseudomonas,Pseudomonas fluorescens (bio),சூடோமோனாஸ் (உய
 biofert,Azospirillum + Phosphobacteria (biofertiliser),அசோஸ்பைரில்லம் + பாஸ்போபாக்டீரியா (உயிர் உரம்),bio,,,no
 azos,Azospirillum + Phosphobacteria,அசோஸ்பைரில்லம் + பாஸ்போபாக்டீரியா,bio,,,no
 seed_paddy,Paddy seed,நெல் விதை,seed,,,no
+trichoderma,Trichoderma viride (bio seed treatment),டிரைக்கோடெர்மா விரிடி (உயிர் பூஞ்சாண மருந்து),bio,,https://agritech.tnau.ac.in/agriculture/pulses_blackgram.html,no
+rhizo_pb,Rhizobium + Phosphobacteria (same amount of each),ரைசோபியம் + பாஸ்போபாக்டீரியா (இரண்டும் சம அளவு),bio,,https://agritech.tnau.ac.in/agriculture/pulses_blackgram.html,no
+rhizobium,Rhizobium culture,ரைசோபியம் உயிர் உரம்,bio,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+azospirillum,Azospirillum (biofertiliser),அசோஸ்பைரில்லம் (உயிர் உரம்),bio,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+gypsum,Gypsum,ஜிப்சம்,amendment,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+dap_foliar,DAP for 2% foliar spray,இலைவழி தெளிப்புக்கு டிஏபி (2%),foliar,,https://agritech.tnau.ac.in/agriculture/pulses_blackgram.html,no
+seed_paddy_samba,Paddy - Samba (long) seed,நெல் - சம்பா விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_maize,Maize seed,மக்காச்சோளம் விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_ragi,Ragi (finger millet) seed,கேழ்வரகு விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_tenai,Foxtail millet (Tenai) seed,தினை விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_samai,Little millet (Samai) seed,சாமை விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_varagu,Kodo millet (Varagu) seed,வரகு விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_wheat,Wheat seed,கோதுமை விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_redgram,Redgram (Thuvarai) seed,துவரை விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_blackgram,Blackgram (Ulundu) seed,உளுந்து விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_greengram,Greengram (Pasipayaru) seed,பாசிப்பயறு விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_cowpea,Cowpea (Thattaipayaru) seed,தட்டைப்பயறு விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_horsegram,Horsegram (Kollu) seed,கொள்ளு விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_bengalgram,Bengalgram (Kadalai) seed,கொண்டைக்கடலை விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_avarai,Field bean (Avarai) seed,அவரை விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_soybean,Soybean seed,சோயாபீன்ஸ் விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no
+seed_groundnut,Groundnut (Nilakadalai) seed,நிலக்கடலை விதை,seed,,https://agritech.tnau.ac.in/pdf/AGRICULTURE.pdf,no

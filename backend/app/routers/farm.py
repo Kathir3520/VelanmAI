@@ -85,7 +85,7 @@ class CropIn(BaseModel):
     crop_id: str = Field(max_length=40)
     variety: Optional[str] = Field(default=None, max_length=60)
     acres: float = Field(gt=0, le=1000)
-    method: Literal["transplanted", "direct"] = "transplanted"
+    method: Optional[Literal["transplanted", "direct"]] = None   # None -> the method the crop's calendar has
     water_source: Optional[Literal["borewell", "canal", "rain"]] = None
     planted: bool = False
     days_ago: Optional[int] = Field(default=None, ge=0, le=400)
@@ -132,7 +132,8 @@ def add_crop(body: CropIn, s: Session = Depends(get_session)):
             raise HTTPException(400, "sowing date is in the future")
     else:
         sowing = body.sowing_date or today
-    fc = FarmCrop(crop_id=body.crop_id, variety=crop["variety"], acres=body.acres, method=body.method, water_source=body.water_source,
+    method = svc.resolve_method(body.crop_id, body.method)
+    fc = FarmCrop(crop_id=body.crop_id, variety=crop["variety"], acres=body.acres, method=method, water_source=body.water_source,
                   sowing_date=sowing, status="active" if body.planted else "planned", path="existing" if body.planted else "new",
                   tasks_done_json=json.dumps(body.tasks_done))
     s.add(fc); s.commit(); s.refresh(fc)
@@ -167,7 +168,7 @@ def get_suitability(fid: int, s: Session = Depends(get_session)):
 
 @router.get("/crops/{fid}/shopping")
 def get_shopping(fid: int, s: Session = Depends(get_session)):
-    return svc.shopping(_get_fc(s, fid), _profile(s))
+    return svc.shopping(_get_fc(s, fid), _profile(s), s)
 
 
 @router.get("/crops/{fid}/schedule")
@@ -218,7 +219,7 @@ def task_steps(tid: int, lang: Literal["ta", "en"] = "ta", s: Session = Depends(
     v = svc.task_view(t, fc, crop, svc.fert_plan(fc, _profile(s)), clock.today())
     if not v:
         raise HTTPException(404, "task not in the plan")
-    return ts.steps_for(v, crop, fc.acres, fc.method, lang)
+    return ts.steps_for(v, crop, fc.acres, svc.resolve_method(fc.crop_id, fc.method), lang)
 
 
 @router.get("/tasks/{tid}/dose")
@@ -231,10 +232,13 @@ def task_dose(tid: int, tank_l: float = 16, s: Session = Depends(get_session)):
     row = next((r for r in svc.calendar(fc.crop_id, fc.method) if r["task_id"] == t.task_id), None)
     pest_id = row and row.get("pest_id")
     if not pest_id:
+        if row and row.get("is_check_task") == "yes":   # field check without a pest in pests.csv (non-paddy crops): no dose data
+            return {"pest": None, "options": [], "acres": fc.acres, "tank_l": tank_l}
         raise HTTPException(400, "not a check task")
     rows = refdata.rows("pesticide_use")
     opts = []
-    for r in dose_engine.approved_for(rows, fc.crop_id, pest_id):
-        opts.append(dose_engine.calc_dose(rows, fc.crop_id, pest_id, r["chemical"], fc.acres, tank_l))
+    dose_crop = svc.pest_crop(fc.crop_id)
+    for r in dose_engine.approved_for(rows, dose_crop, pest_id):
+        opts.append(dose_engine.calc_dose(rows, dose_crop, pest_id, r["chemical"], fc.acres, tank_l))
     pest = refdata.one("pests", pest_id=pest_id)
     return {"pest": svc.pest_view(pest) if pest else None, "options": opts, "acres": fc.acres, "tank_l": tank_l}

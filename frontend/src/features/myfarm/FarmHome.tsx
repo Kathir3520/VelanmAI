@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Plus, ChevronRight, MapPin } from 'lucide-react'
-import { BigButton, Card, ErrorBox, Loading, SectionTitle, Badge } from '../../components/ui'
+import { BigButton, Card, ErrorBox, Loading, Badge } from '../../components/ui'
 import { useProfile } from './hooks'
-import { AlertsList } from './AlertsList'
+import { AlertsBell } from './AlertsList'
 import { FollowupCards } from './FollowupCards'
 import { CropPhoto } from './CropPhoto'
 
@@ -24,8 +24,10 @@ export function FarmHome() {
           <BigButton icon={<Plus />} onClick={() => nav('/farm/add')}>{t('farm3.addCrop')}</BigButton>
         </div>
       ) : (<>
-        <AlertsList />
-        <SectionTitle>{t('farm3.myCrops')}</SectionTitle>
+        <div className="flex items-center justify-between gap-2 mt-1 mb-2">
+          <h2 className="text-[16px] font-semibold text-ink">{t('farm3.myCrops')}</h2>
+          <AlertsBell />
+        </div>
         <div className="flex flex-col gap-3">
           {crops.map((c: any) => <CropCard key={c.id} c={c} village={village} />)}
           <BigButton variant="secondary" icon={<Plus />} onClick={() => nav('/farm/add')}>{t('farm3.addCrop')}</BigButton>

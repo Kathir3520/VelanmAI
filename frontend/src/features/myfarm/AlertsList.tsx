@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Check, Clock, Mic, AlertOctagon, CalendarCheck, Info, ChevronDown, ChevronUp } from 'lucide-react'
+import { Check, Clock, Mic, AlertOctagon, CalendarCheck, Info, ChevronDown, ChevronUp, Bell, X } from 'lucide-react'
 import { api } from '../../lib/api'
-import { SmallButton, SectionTitle } from '../../components/ui'
+import { SmallButton } from '../../components/ui'
 import { ListenButton } from '../../components/ListenButton'
 import { useRefreshFarm } from './hooks'
 
@@ -17,7 +17,7 @@ function useNotify(alerts: any[], lang: string, title: string) {
     const seen: number[] = JSON.parse(localStorage.getItem('notified') || '[]')
     const fresh = alerts.filter((a) => a.level === 'red' && a.status === 'new' && !seen.includes(a.id))
     if (!fresh.length) return
-    const show = () => fresh.forEach((a) => { try { new Notification(title, { body: a.text?.[lang], icon: '/favicon.svg', tag: `alert-${a.id}` }) } catch {} })
+    const show = () => fresh.forEach((a) => { try { new Notification(title, { body: a.text?.[lang], icon: '/logo-192.png', tag: `alert-${a.id}` }) } catch {} })
     if (Notification.permission === 'granted') show()
     else if (Notification.permission === 'default') Notification.requestPermission().then((p) => p === 'granted' && show())
     localStorage.setItem('notified', JSON.stringify([...seen, ...fresh.map((a) => a.id)].slice(-200)))
@@ -66,18 +66,73 @@ export function AlertCard({ a, open: startOpen = false }: { a: any; open?: boole
   )
 }
 
-export function AlertsList() {
+const GROUPS = [
+  { level: 'red', key: 'ui4.critical', dot: 'bg-danger' },
+  { level: 'yellow', key: 'ui4.warning', dot: 'bg-warn' },
+  { level: 'green', key: 'ui4.info', dot: 'bg-ok' },
+] as const
+/** Same text in the current language = one alert (keep the first, which the API sends newest-first). */
+function dedupe(alerts: any[], lang: string) {
+  const seen = new Set<string>()
+  return alerts.filter((a) => {
+    const k = (a.text?.[lang] || '').trim()
+    if (!k) return true
+    if (seen.has(k)) return false
+    seen.add(k); return true
+  })
+}
+/** My Farm: bell with an unread count; tap opens a small panel with alerts grouped Critical / Warning / Information.
+ *  Opening does not change any alert status; only OK / Later on a card does. Shakes while an urgent alert is unread. */
+export function AlertsBell() {
   const { t, i18n } = useTranslation()
+  const lang = i18n.language
   const q = useAlerts()
-  const [all, setAll] = useState(false)
-  const alerts = q.data?.alerts || []
-  useNotify(alerts, i18n.language, t('alert.notifTitle'))
-  if (!alerts.length) return null
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const raw = q.data?.alerts || []
+  useNotify(raw, lang, t('alert.notifTitle'))
+  const alerts = dedupe(raw, lang)
+  const unread = alerts.filter((a) => a.status === 'new').length
+  const urgent = alerts.some((a) => a.level === 'red' && a.status === 'new')
+  useEffect(() => {
+    if (!open) return
+    const out = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', out); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
+  }, [open])
+  const label = unread ? `${t('ui4.bell')}: ${t('ui4.bellUnread', { n: unread })}` : t('ui4.bell')
   return (
-    <div>
-      <SectionTitle>{t('farm.alerts')}</SectionTitle>
-      <div className="flex flex-col gap-2">{(all ? alerts : alerts.slice(0, 3)).map((a: any) => <AlertCard key={a.id} a={a} />)}</div>
-      {alerts.length > 3 && <SmallButton variant="ghost" className="mt-1" onClick={() => setAll(!all)}>{all ? t('farm3.hideAll') : t('farm3.seeAll', { n: alerts.length })}</SmallButton>}
+    <div ref={box} className="relative">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" aria-label={label}
+        className={`relative min-h-11 min-w-11 rounded-full flex items-center justify-center border transition ${open ? 'bg-primary-light border-primary text-primary' : 'bg-white border-line text-ink2 hover:bg-surface2'}`}>
+        <Bell size={22} strokeWidth={1.75} className={urgent ? 'bell-shake' : ''} />
+        {unread > 0 && (
+          <span aria-hidden className={`absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full text-white text-[11px] font-bold leading-5 text-center ring-2 ring-bg ${urgent ? 'bg-danger' : 'bg-primary'}`}>{unread > 9 ? '9+' : unread}</span>)}
+      </button>
+      {open && (
+        <div role="dialog" aria-label={t('ui4.bell')}
+          className="fade-in absolute right-0 top-full mt-2 z-30 w-[min(calc(100vw-2rem),448px)] max-h-[70vh] overflow-y-auto bg-bg border border-line rounded-2xl shadow-xl">
+          <div className="sticky top-0 z-10 bg-bg/95 backdrop-blur flex items-center justify-between gap-2 pl-4 pr-1 py-1 border-b border-line">
+            <div className="text-[16px] font-semibold text-ink">{t('ui4.bell')}{unread > 0 && <span className="ml-2 text-[13px] font-medium text-muted">{t('ui4.bellUnread', { n: unread })}</span>}</div>
+            <button onClick={() => setOpen(false)} aria-label={t('app.close')} className="min-h-11 min-w-11 flex items-center justify-center text-muted"><X size={20} /></button>
+          </div>
+          <div className="p-3 flex flex-col gap-3">
+            {!alerts.length && <div className="text-[15px] text-muted text-center py-6">{t('ui4.noAlerts')}</div>}
+            {GROUPS.map((g) => {
+              const items = alerts.filter((a) => a.level === g.level)
+              if (!items.length) return null
+              return (
+                <section key={g.level}>
+                  <h3 className="flex items-center gap-2 text-[13px] font-semibold text-ink2 mb-1.5 px-0.5">
+                    <span aria-hidden className={`w-2 h-2 rounded-full ${g.dot}`} />{t(g.key)}
+                    <span className="text-muted font-medium">({items.length})</span>
+                  </h3>
+                  <div className="flex flex-col gap-2">{items.map((a: any) => <AlertCard key={a.id} a={a} />)}</div>
+                </section>)
+            })}
+          </div>
+        </div>)}
     </div>
   )
 }

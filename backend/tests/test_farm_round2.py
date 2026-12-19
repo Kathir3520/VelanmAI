@@ -29,7 +29,7 @@ def test_search_tamil_english_tanglish(client):
     assert ids(client.get("/farm/crop-search", params={"q": "groundnt"}).json())[0] == "groundnut"   # typo
     empty = client.get("/farm/crop-search").json()
     assert len(empty["all"]) == 17 and "best" in empty
-    assert next(x for x in empty["all"] if x["crop_id"] == "maize")["support_level"] == "basic"
+    assert next(x for x in empty["all"] if x["crop_id"] == "maize")["support_level"] == "full"   # every crop has a calendar now
 
 
 def test_add_existing_by_stage_and_transplant_date(client):
@@ -44,11 +44,15 @@ def test_add_existing_by_stage_and_transplant_date(client):
     assert client.get(f"/farm/crops/{fid2}/schedule").json()["day"] == 30      # 10 days after transplant + 20 nursery days
 
 
-def test_basic_crop_has_stages_no_tasks(client):
+def test_pulse_crop_has_own_plan(client):
+    """Blackgram used to be a basic plan (stages only); it now has its own TNAU calendar (direct sown)."""
     client.post("/profile", json={"district": "Thanjavur", "village": "Orathanadu"})
     fid = client.post("/farm/crops", json={"crop_id": "blackgram", "acres": 1, "planted": True, "days_ago": 20}).json()["id"]
     c = client.get(f"/farm/crops/{fid}/schedule").json()
-    assert c["support_level"] == "basic" and not c["has_plan"] and c["tasks"] == [] and c["stages"] and c["facts"]["variety"]
+    assert c["support_level"] == "full" and c["has_plan"] and c["method"] == "direct" and c["stages"] and c["facts"]["variety"]
+    assert c["tasks"] and all(t["task_id"] in {"land_prep", "seed_treat_bio", "seed_rhizo", "sow", "life_irrigation", "weed1", "weed2",
+                                                "dap_spray1", "dap_spray2", "water_critical", "check_ymv", "check_podborer", "harvest"}
+                              or t["task_id"].startswith("fert_basal") for t in c["tasks"])
 
 
 def test_missed_task_gets_catch_up_advice(client):

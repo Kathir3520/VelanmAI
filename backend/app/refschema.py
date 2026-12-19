@@ -127,7 +127,7 @@ DATASETS = {
         "file": "inputs.csv",
         "columns": {"input_id": "str", "name_en": "str", "name_ta": "str", "kind": "str", "fertiliser_product": "str", **SOURCE},
         "required": ["input_id", "name_en", "name_ta", "kind"],
-        "enums": {"kind": {"fertiliser", "manure", "bio", "seed"}},
+        "enums": {"kind": {"fertiliser", "manure", "bio", "seed", "amendment", "foliar"}},
     },
 }
 

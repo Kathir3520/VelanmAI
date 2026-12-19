@@ -8,8 +8,30 @@ import { SmallButton, Loading, ErrorBox } from '../../components/ui'
 import { ListenButton } from '../../components/ListenButton'
 import { DoseCard } from '../../components/DoseCard'
 import { qtyText } from './ShoppingList'
-import { fmtDate, useRefreshFarm } from './hooks'
+import { fmtDate, taskPeriod, useRefreshFarm } from './hooks'
 
+/** Task status from the schedule API -> chip (colour + word). */
+const ST: Record<string, { key: string; cls: string }> = {
+  done: { key: 'ui4.st_done', cls: 'bg-primary-light text-primary' },
+  now: { key: 'ui4.st_now', cls: 'bg-primary text-white' },
+  late: { key: 'ui4.st_late', cls: 'bg-gold-light text-warn-ink' },
+  problem: { key: 'ui4.st_problem', cls: 'bg-danger-light text-danger' },
+  skipped: { key: 'ui4.st_skipped', cls: 'bg-surface2 text-muted' },
+  upcoming: { key: 'ui4.st_upcoming', cls: 'bg-surface2 text-ink2' },
+}
+export function taskState(status: string, missed = false) {
+  if (status === 'done' || status === 'no_problem') return 'done'
+  if (missed || status === 'late_ok') return 'late'
+  if (status === 'do_now') return 'now'
+  if (status === 'problem') return 'problem'
+  if (status === 'skipped') return 'skipped'
+  return 'upcoming'
+}
+export function TaskStatusChip({ status, missed = false }: { status: string; missed?: boolean }) {
+  const { t } = useTranslation()
+  const s = ST[taskState(status, missed)]
+  return <span className={`inline-flex items-center shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${s.cls}`}>{t(s.key)}</span>
+}
 /** One task: tick box, text, quantities, a short "why", catch-up advice when missed, Listen. Check tasks get Problem / No problem. */
 export function TaskRow({ task }: { task: any }) {
   const { t, i18n } = useTranslation()
@@ -43,14 +65,16 @@ export function TaskRow({ task }: { task: any }) {
           </button>) : null}
         <div className="min-w-0 flex-1">
           <div className={`text-[15px] leading-snug ${done ? 'line-through text-muted' : 'text-ink'}`}>{text}</div>
-          <div className="text-[12px] text-muted mt-0.5">{t('farm3.dueDay', { n: task.day })} · {fmtDate(task.due_date, i18n.language)}
-            {task.status === 'problem' && <span className="text-danger"> · {t('farm.problemFound')}</span>}
-            {task.verified === false && <span className="text-warn-ink"> · {task.sample ? t('app.sample') : t('app.unverified')}</span>}</div>
-          {inputs.map((x: string) => <div key={x} className="text-[14px] font-medium text-ink2 mt-1">{x}</div>)}
+          <div className="flex items-center gap-2 flex-wrap mt-1">
+            <TaskStatusChip status={task.status} />
+            <span className="text-[12px] text-muted">{taskPeriod(task, i18n.language, t)}</span>
+          </div>
+          {inputs.map((x: string) => <div key={x} className="text-[14px] font-medium text-ink2 mt-1">• {x}</div>)}
           {task.stored_status === 'moved' && task.moved_reason && (
             <div className="text-[13px] text-warn-ink flex gap-1 items-start mt-1"><CloudRain size={16} strokeWidth={1.75} className="shrink-0 mt-0.5" />{t(`farm3.movedBy.${task.moved_reason}`, { defaultValue: t('farm.moved', { reason: task.moved_reason }), date: fmtDate(task.due_date, i18n.language) })}</div>)}
-          {catchText && <div className="text-[13px] text-warn-ink mt-1">{catchText}</div>}
+          {catchText && <div className="text-[13px] text-warn-ink bg-gold-light rounded-md px-2 py-1 mt-1">{catchText}</div>}
           {why && <div className="text-[13px] text-muted mt-1">{t('farm3.why', { text: why })}</div>}
+          {task.verified === false && <div className="text-[11px] text-muted mt-1">{t('app.unverified')}</div>}
         </div>
         <ListenButton compact text={speech} />
       </div>

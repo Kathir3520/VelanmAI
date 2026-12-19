@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Sprout, MessageCircle, CloudSun, IndianRupee, Siren, Languages, Landmark } from 'lucide-react'
+import { Sprout, MessageCircle, CloudSun, IndianRupee, ShieldCheck, Languages, Landmark } from 'lucide-react'
 import { useRef } from 'react'
 import { OfflineBanner, ReadyBanner } from '../components/ui'
 import { useApp } from '../lib/store'
@@ -11,7 +11,7 @@ export function ClaimButton() {
   const nav = useNavigate()
   return (
     <button onClick={() => nav('/claim')} aria-label={t('claim.button')} className="min-h-11 flex items-center">
-      <span className="bg-danger text-white rounded-full h-9 px-3 flex items-center gap-1.5 text-[13px] font-semibold"><Siren size={18} strokeWidth={1.75} />{t('claim.pill')}</span>
+      <span className="bg-danger text-white rounded-full h-9 px-3 flex items-center gap-1.5 text-[13px] font-semibold"><ShieldCheck size={18} strokeWidth={1.75} />{t('claim.pill')}</span>
     </button>
   )
 }
@@ -24,9 +24,11 @@ function Logo() {
   const down = () => { timer.current = window.setTimeout(() => setDemoOpen(true), 1000) }
   const up = () => clearTimeout(timer.current)
   return (
-    <div onPointerDown={down} onPointerUp={up} onPointerLeave={up} onContextMenu={(e) => e.preventDefault()} aria-label={t('app.name')} className="flex items-center gap-2 select-none touch-none min-w-0">
-      <img src="/favicon.svg" alt="" className="w-8 h-8" draggable={false} />
-      <span className="hidden min-[380px]:inline font-semibold text-ink text-[15px] leading-tight whitespace-nowrap">{t('app.name')}</span>
+    <div onPointerDown={down} onPointerUp={up} onPointerLeave={up} onContextMenu={(e) => e.preventDefault()} aria-label={t('app.name')} className="flex items-center gap-1.5 select-none touch-none min-w-0">
+      <img src="/logo.png" alt="" width={34} height={34} className="w-[34px] h-[34px] object-contain shrink-0" draggable={false} />
+      <span aria-hidden className="font-bold text-ink text-[18px] leading-none tracking-tight whitespace-nowrap">
+        Velanm<span className="bg-linear-to-r from-[#7CB518] to-primary bg-clip-text text-transparent">AI</span>
+      </span>
     </div>
   )
 }
@@ -56,7 +58,7 @@ export function Layout() {
   const fullHeight = loc.pathname.startsWith('/ask') || loc.pathname.startsWith('/claim')
   return (
     <div className={`max-w-[480px] mx-auto flex flex-col bg-bg relative ${fullHeight ? 'h-[100dvh]' : 'min-h-full'}`}>
-      <header className="sticky top-0 z-20 bg-bg border-b border-line px-3 py-1 flex items-center justify-between gap-2 no-print">
+      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-line px-3 py-1 flex items-center justify-between gap-2 no-print">
         <Logo />
         <div className="flex items-center gap-1"><LangToggle /><ClaimButton /></div>
       </header>
