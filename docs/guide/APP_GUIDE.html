@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>உழவன் துணை — Farm Helper: App Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  body { font-family: "Noto Sans", -apple-system, "Helvetica Neue", "Tamil Sangam MN", sans-serif; color: #1F2937; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 24pt; color: #1B5E20; margin: 0 0 4pt; }
+  h2 { font-size: 15pt; color: #1B5E20; border-bottom: 1.5pt solid #C8E6C9; padding-bottom: 3pt; margin: 20pt 0 8pt; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; page-break-after: avoid; }
+  p { margin: 4pt 0 6pt; }
+  ul, ol { margin: 3pt 0 6pt; padding-left: 16pt; }
+  li { margin: 1.5pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; page-break-inside: avoid; }
+  th, td { border: 0.75pt solid #D1D5DB; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #F1F8E9; }
+  code { font-family: Menlo, monospace; font-size: 8.8pt; background: #F3F4F6; padding: 0 2pt; border-radius: 2pt; }
+  pre { font-family: Menlo, monospace; font-size: 8.5pt; background: #F3F4F6; padding: 7pt 9pt; border-radius: 4pt; white-space: pre-wrap; page-break-inside: avoid; }
+  .cover { text-align: center; padding-top: 22mm; page-break-after: always; }
+  .cover .sub { font-size: 14pt; color: #4B5563; }
+  .cover .meta { margin-top: 10mm; color: #6B7280; font-size: 10pt; }
+  .cover img { width: 62mm; border: 0.75pt solid #E5E7EB; border-radius: 6pt; margin-top: 12mm; }
+  .note { background: #FFF8E1; border-left: 3pt solid #F9A825; padding: 6pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .ok { background: #E8F5E9; border-left: 3pt solid #2E7D32; padding: 6pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .screen { display: flex; gap: 12pt; align-items: flex-start; margin: 8pt 0 12pt; page-break-inside: avoid; }
+  .screen img { width: 52mm; border: 0.75pt solid #D1D5DB; border-radius: 5pt; flex-shrink: 0; }
+  .screen .text { flex: 1; }
+  .pair { display: flex; gap: 10pt; justify-content: center; margin: 8pt 0; page-break-inside: avoid; }
+  .pair img { width: 52mm; border: 0.75pt solid #D1D5DB; border-radius: 5pt; }
+  .caption { font-size: 8.5pt; color: #6B7280; text-align: center; }
+  .flow { font-family: Menlo, monospace; font-size: 8.6pt; background: #F9FAFB; border: 0.75pt solid #E5E7EB; padding: 7pt 9pt; border-radius: 4pt; white-space: pre-wrap; page-break-inside: avoid; }
+  .toc li { margin: 2pt 0; }
+  .small { font-size: 9pt; color: #4B5563; }
+  .break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>உழவன் துணை — Farm Helper</h1>
+  <div class="sub">A Tamil-first farming assistant for paddy farmers in Tamil Nadu</div>
+  <div class="sub" style="margin-top:6pt">App guide: what is in the app, how to use it, and how it works</div>
+  <img src="img/11_farm_home_ta.jpg" alt="My Farm in Tamil">
+  <div class="meta">Version: 19 December 2026 · Rounds 1–3 + Round 4 task R4-1<br>Runs entirely on one MacBook with free, open-source AI</div>
+</div>
+
+<h2>Contents</h2>
+<ol class="toc">
+  <li>What the app is</li>
+  <li>The main ideas behind it</li>
+  <li>How to start the app</li>
+  <li>Using the app, screen by screen</li>
+  <li>How it works inside</li>
+  <li>The AI models</li>
+  <li>Safety rules (enforced in code)</li>
+  <li>The data: what is real and what is sample</li>
+  <li>Offline use</li>
+  <li>Tests and checks</li>
+  <li>Known limits</li>
+  <li>What is next</li>
+</ol>
+
+<h2>1. What the app is</h2>
+<p><b>உழவன் துணை (Farm Helper)</b> is a phone web app for farmers in Tamil Nadu, mainly paddy farmers, who may have little reading or phone experience. It works in <b>Tamil first, English second</b>, uses big buttons, one question per screen and a speaker (Listen) button almost everywhere.</p>
+<p>It helps the farmer with five things:</p>
+<table>
+  <tr><th>Tab / button</th><th>What it does for the farmer</th></tr>
+  <tr><td><b>என் வயல் / My Farm</b></td><td>Add a crop, see if it suits the land, a shopping list, and a day-by-day work plan with step-by-step instructions and a Finished button. Weather alerts and crop-health follow-ups appear at the top.</td></tr>
+  <tr><td><b>கேளுங்கள் / Ask</b></td><td>Ask any farming question by voice or text, in Tamil or English, or send a leaf photo or a pesticide label photo. Doses are calculated by code, with a read-back first.</td></tr>
+  <tr><td><b>வானிலை / Weather</b></td><td>The village's weather today, rain chance, at most two lines of what to do, and the next 7 days.</td></tr>
+  <tr><td><b>சந்தை விலை / Mandi</b></td><td>Crop prices per kg (sample data), my crops pinned, trend, best market after transport cost.</td></tr>
+  <tr><td><b>திட்டங்கள் / Schemes</b></td><td>Government schemes for the farmer, with documents needed and the official link.</td></tr>
+  <tr><td><b>இழப்பீடு / Claim</b> (red button, top bar)</td><td>Crop-loss claim helper: tell what happened, answer the missing questions, take 4 guided photos, get a Tamil + English report and a to-do list with the 72-hour timer.</td></tr>
+</table>
+
+<h2>2. The main ideas behind it</h2>
+<ul>
+  <li><b>Tamil first.</b> Every screen, every message and every voice reply exists in Tamil and English. The farmer can switch with the button at the top.</li>
+  <li><b>Free and local.</b> All AI runs on the laptop (no paid APIs, no Sarvam, no Google Cloud, no OpenAI). The only internet services are free and need no key: Open-Meteo (weather) and Wikimedia Commons (photos, downloaded once).</li>
+  <li><b>Safety in code, not left to the AI.</b> The AI never decides a dose, price, date or scheme rule. Those come from the data files, and code checks every AI sentence (section 7).</li>
+  <li><b>Honest.</b> Every fact shows its source. Data not yet checked by a person shows "unverified"; demo data shows "Sample data". The app says clearly that village soil is not your field, a photo is not a lab test, and the claim report is not an official assessment.</li>
+  <li><b>Works with weak internet.</b> Screens opened once (plan, alerts, weather, prices, chats, claim to-do, played audio) still show offline.</li>
+  <li><b>Simple.</b> Few words, one thing per screen, large touch targets, a speaker button for people who prefer listening.</li>
+</ul>
+
+<h2>3. How to start the app</h2>
+<p>You need: the MacBook, Ollama running with the <code>gemma4:e4b</code> model, and Chrome. Open two Terminal windows in <code>~/farm-assistant</code>:</p>
+<pre>Backend (server):  .venv/bin/uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir backend
+Frontend (screens): npm --prefix frontend run dev</pre>
+<p>Then open <b>http://localhost:5173</b> in Chrome. After a start the backend warms up for about 20 seconds (the app shows "தயாராகிறது… / Getting ready…"). After that, Gemma and the voice models stay loaded.</p>
+<h3>On a phone (same Wi-Fi)</h3>
+<ol>
+  <li>Find the Mac's address: <code>ipconfig getifaddr en0</code> (for example 192.168.29.141).</li>
+  <li>On the phone open <code>http://192.168.29.141:5173</code>.</li>
+  <li>The microphone and GPS only work on a secure page. In Chrome on Android: open <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>, add the address, set Enabled, restart Chrome.</li>
+  <li>Chrome menu → Add to Home screen, to install it like an app.</li>
+</ol>
+
+<h2>4. Using the app, screen by screen</h2>
+
+<h3>4.1 First screen: choose the language</h3>
+<div class="screen"><img src="img/00_language.jpg"><div class="text">
+  <p>The first time, the farmer chooses <b>தமிழ்</b> or <b>English</b>. It is remembered on the phone. It can be changed any time with the language button in the top bar (it shows the other language, e.g. "தமிழ்" while in English).</p>
+  <p>The top bar on every screen has: the app logo (press and hold it for 1 second to open the hidden demo controls), the language button, and the red <b>Claim</b> button.</p>
+  <p>The bottom bar has the five tabs: My Farm, Ask, Weather, Mandi, Schemes.</p>
+</div></div>
+
+<h3>4.2 My Farm — home</h3>
+<div class="screen"><img src="img/01_farm_home.jpg"><div class="text">
+  <p><b>Alerts</b> at the top, one line each (icon + short sentence). Tap one to open it: Listen, OK, Later, Ask about this, Details. At most 3 show; "See all" shows the rest. Alerts come from weather rules (for example "rain expected — urea moved to Tuesday"), pest-weather rules and claim reminders.</p>
+  <p><b>Follow-up card</b> (when there is one): two days after the farmer asked Ask about a crop problem, it asks "How is the crop now?" with Better / Same / Worse and Reply.</p>
+  <p><b>My crops</b>: one card per crop with a real photo, Tamil + English name, acres, village, day and stage, a progress bar and the next task.</p>
+  <p><b>Add crop</b> asks one thing per screen with a back button:</p>
+  <ol>
+    <li>Which crop — type in Tamil, English or Tanglish ("nel", "ulundu", "நெ") and pick from suggestions. "Best for your land now" crops are shown too.</li>
+    <li>Where — District → (Block, only if the data has blocks) → Village, searchable, pre-filled from last time.</li>
+    <li>How much land — acres or cents (100 cents = 1 acre).</li>
+    <li>Already planted? — No: pick the planned sowing date (then the app shows the suitability card and the shopping list). Yes: give the date, or "days ago", or pick the stage; sown or transplanted.</li>
+  </ol>
+</div></div>
+
+<h3>4.3 My Farm — crop page (day planner)</h3>
+<div class="pair">
+  <div><img src="img/02_crop_day.jpg"><div class="caption">Date strip and task cards</div></div>
+  <div><img src="img/03_crop_steps.jpg"><div class="caption">A task opened: How to do it</div></div>
+  <div><img src="img/04_crop_steps_ta.jpg"><div class="caption">The same in Tamil</div></div>
+</div>
+<ul>
+  <li><b>Top line:</b> crop · stage · "Day 38 of 112", and a speaker.</li>
+  <li><b>Date strip:</b> Today, Tomorrow, Wed 23 … from sowing to harvest. Swipe left/right or tap a day. A dot under a day means it has work.</li>
+  <li><b>Task cards:</b> a photo for the kind of work (fertiliser, weeding, check, spraying …), a one-line title with the amount for your land (for example "Urea – 2 bags (66 kg)"), one short line, and a speaker. Tasks moved by the weather say why ("Moved to Tue, 22 Dec because rain is expected").</li>
+  <li><b>Finished button (new):</b> on every card, without opening it. Press = done (the title is crossed out, the button turns green). Press again = undo. Future days show "You can mark this from …" and the button is greyed. For a "check the field" task, Finished means "checked, no problem".</li>
+  <li><b>Missed tasks</b> show at the top of Today in amber with one line of catch-up advice ("Late, but still useful — do it by day 40"), and also have the Finished button.</li>
+  <li><b>Tap a task (new) → "How to do it":</b> 3–6 numbered steps in the farmer's language with a speaker. The first time a task is opened this takes 5–10 seconds; after that it opens at once. A note says the steps are not yet checked and to ask the agriculture officer or call 1551 if unsure. Below: why the task matters, the source link, and the unverified badge.</li>
+  <li><b>Check tasks</b> also have <b>Problem found</b> (opens the dose card: non-chemical options first, threshold, then the dose for your tank size), <b>No problem</b>, and <b>Check by photo</b> (opens Ask with the camera).</li>
+  <li>A day with no work says "No work today. Check the field for pests."</li>
+</ul>
+
+<h3>4.4 Ask</h3>
+<div class="screen"><img src="img/05_ask.jpg"><div class="text">
+  <p><b>Typing:</b> write a question in Tamil, English or Tanglish and press Send. Example questions are shown on an empty chat.</p>
+  <p><b>Speaking:</b> tap the mic and speak, tap again to stop (or hold it while speaking, like a walkie-talkie). A timer shows; it stops by itself at 30 seconds. The recognised words go <b>into the box first</b> ("Check the words, then press send"), so the farmer can fix them, then presses Send. A spoken question gets a spoken answer.</p>
+  <div class="note"><b>Important today:</b> the voice recogniser is chosen by the app language. To speak Tamil, switch the app to Tamil first (top button "தமிழ்"). Fixing this is the next task (R4-2).</div>
+  <p><b>Photo:</b> the camera button sends a leaf photo (diagnosis) or a pesticide label photo (the app reads the chemical name and offers the dose).</p>
+  <p><b>Chat history:</b> the menu button (☰) opens past chats: New chat, tap to open, long-press or ⋯ to Rename or Delete.</p>
+  <p><b>Mute:</b> the speaker button at the top turns voice replies off/on. <b>Stop</b> appears while a reply is being spoken.</p>
+</div></div>
+<h3>What kinds of answers Ask gives</h3>
+<table>
+  <tr><th>Question</th><th>What happens</th></tr>
+  <tr><td>Dose — "how much medicine for leaf folder in 2 acres?"</td><td>Asks at most one missing detail (tank size, acres; defaults 1 acre and 15 L are shown openly), then a <b>read-back</b> "You asked about … correct?" (Yes / Change). After Yes, a <b>dose card</b> written by code: non-chemical option first, spray only above the threshold, amount per tank and number of tanks, waiting days before harvest, "use a measuring cup".</td></tr>
+  <tr><td>Fertiliser — "how much urea for 2 acres?"</td><td>Read-back, then the next fertiliser step with kg and bags from the data, plus the soil-test note.</td></tr>
+  <tr><td>Can I spray today?</td><td>From the weather forecast for the village: OK or not (rain / wind), and the next good time.</td></tr>
+  <tr><td>Price — "paddy price in Thanjavur?"</td><td>Top markets from the (sample) mandi data, per quintal and per kg, with trend.</td></tr>
+  <tr><td>Anything else — "leaves turning yellow", "what is PMFBY?"</td><td>The app searches its own pages, Gemma writes a short answer (3–6 sentences) from them, with a one-line source. Crop problems end with a request for a photo; when a pest is likely, a "Get the dose" button appears.</td></tr>
+  <tr><td>Leaf photo</td><td>Photo quality check (retake if blurry / dark / too small) → the photo is compared with 1,000 verified reference photos (5 problems) → Gemma double-checks → a diagnosis only if both agree, otherwise "may be X or Y, not sure → agriculture officer / 1551". Matched reference photos are shown.</td></tr>
+  <tr><td>Unknown or banned chemical (e.g. Monocrotophos)</td><td>"Not approved, do not use" + an approved option.</td></tr>
+</table>
+
+<h3>4.5 Weather</h3>
+<div class="screen"><img src="img/06_weather.jpg"><div class="text">
+  <p>The village name, a big temperature with an icon, the condition, and today's rain chance. "What to do today" shows at most two short lines from the weather rules. Below: the next 7 days on one line each (day, icon, max/min, rain %). Data from Open-Meteo (free), saved for offline use.</p>
+  <p>When the demo control "simulate rain" is on, a red "Demo: simulated rain is ON" label shows.</p>
+</div></div>
+
+<h3>4.6 Mandi (prices)</h3>
+<div class="screen"><img src="img/07_mandi.jpg"><div class="text">
+  <p>A "Sample data" banner (real prices would come from Agmarknet / eNAM). The farmer's own crops are pinned at the top with price per kg, change from yesterday, trend ("falling 3 days") and a "good day to sell?" line worked out by code. All crops below, with search and district filter. Tap a crop: best market after transport cost from the farmer's village (₹10 per km per quintal, set in <code>.env</code>), a 14-day chart, min / max / modal price per market, and Listen.</p>
+</div></div>
+
+<h3>4.7 Schemes</h3>
+<div class="screen"><img src="img/08_schemes.jpg"><div class="text">
+  <p>Government schemes: "For you" (matched to the farmer's answers, e.g. owns land) and "All", by category, each with the benefit, who can apply, documents needed, where to apply, and the official link.</p>
+</div></div>
+
+<h3>4.8 Disaster Claim (red button)</h3>
+<div class="screen"><img src="img/09_claim.jpg"><div class="text">
+  <ol>
+    <li><b>Story:</b> "What happened to your crop? Speak or type." The farmer tells it once (big mic or text box).</li>
+    <li><b>Read-back:</b> the app picks out crop, cause, date, acres and village, checks each against the farmer's words, and says "Understood: …".</li>
+    <li><b>Only the missing questions,</b> one at a time, with tap answers (Yes / No / Don't know): crop, cause, date, acres, village, then name, survey number, insured, loan.</li>
+    <li><b>4 guided photos:</b> whole field, damage close-up, field corner, other damage — with quality check, time and GPS.</li>
+    <li><b>Report:</b> one page in Tamil + English (Download PDF / Share). It always says it is not an official assessment; no relief amount is promised.</li>
+    <li><b>To-do list:</b> the 72-hour timer, "Call 14447" with what to say, docket number, tick-off tasks, and "Need help?" (e.g. "14447 is not answering" adds "call again"). A daily reminder shows on My Farm.</li>
+  </ol>
+</div></div>
+
+<h3>4.9 About / Settings and demo controls</h3>
+<div class="screen"><img src="img/10_about.jpg"><div class="text">
+  <p><b>About this app</b> (link at the bottom of My Farm): how the app works, where the data comes from, photo credits (Wikimedia Commons), and help numbers.</p>
+  <p><b>Settings:</b> "Better voice" — uses Chrome's online speech recognition instead of the local one. Free, often better for casual Tamil, but needs internet and sends the audio to Google. Off by default.</p>
+  <p><b>Demo controls</b> (hidden): press and hold the logo for 1 second. Load a demo crop (paddy, day 40), simulate rain, skip a day, skip to day N, reset everything. Reset clears the demo farm, chats, claims and saved task steps.</p>
+</div></div>
+
+<h2>5. How it works inside</h2>
+<h3>5.1 The big picture</h3>
+<div class="flow">  Phone / Chrome                      MacBook
+ ┌────────────────────┐   /api    ┌──────────────────────────────────────────────┐
+ │ React app (PWA)    │ ────────▶ │ FastAPI backend (Python)                     │
+ │ screens, Tamil /   │ ◀──────── │  routers → services / engines / ai           │
+ │ English texts,     │  JSON or  │   │            │              │              │
+ │ offline cache      │  live     │   ▼            ▼              ▼              │
+ └────────────────────┘  stream   │ SQLite      CSV / JSON     local AI models   │
+                                  │ data/app.db data/ folder   Gemma (Ollama),   │
+                                  │ (farm, chats, (facts:      speech, voice,    │
+                                  │  claims…)    crops, doses…) photo matching   │
+                                  └──────────────────────────────────────────────┘
+                                            │ free, no key
+                                            ▼
+                                  Open-Meteo weather</div>
+<table>
+  <tr><th>Part</th><th>Technology</th><th>Where</th></tr>
+  <tr><td>Screens</td><td>React 19, Vite, TypeScript, Tailwind, react-query, zustand, i18next, PWA</td><td><code>frontend/src/features/…</code></td></tr>
+  <tr><td>All texts (both languages)</td><td>One file per language, also used by the backend for fixed sentences</td><td><code>frontend/src/i18n/ta.json</code>, <code>en.json</code></td></tr>
+  <tr><td>Server</td><td>Python 3.11, FastAPI, SQLModel</td><td><code>backend/app/routers</code>, <code>services</code>, <code>engines</code>, <code>ai</code></td></tr>
+  <tr><td>Farmer's own data</td><td>SQLite database</td><td><code>data/app.db</code></td></tr>
+  <tr><td>Facts (reference data)</td><td>CSV / JSON files, checked when loaded</td><td><code>data/*.csv</code>, <code>data/knowledge/*.md</code></td></tr>
+  <tr><td>Settings and model names</td><td><code>.env</code> file (never in code)</td><td><code>.env</code>, <code>.env.example</code></td></tr>
+</table>
+
+<h3>5.2 Flow: a spoken question in Ask</h3>
+<div class="flow">Farmer taps mic and speaks
+ → browser records the clip (webm or mp4/aac)
+ → POST /speech/transcribe  (with the app language)
+ → ffmpeg: 16 kHz mono, loudness evened out
+ → silero-VAD cuts silence; under 0.5 s of speech = "I didn't hear you"
+ → recogniser: Tamil app = IndicConformer · English app = Whisper base
+ → Tamil only: glossary fixes local words, Gemma tidies the meaning (max 8 s, may not add numbers)
+ → the words appear in the input box → farmer checks / fixes → Send</div>
+
+<h3>5.3 Flow: answering a question</h3>
+<div class="flow">POST /ask/chats/{id}/messages
+ → code decides the kind of question (no AI): dose · fertiliser · spray-time · price · general
+ → dose / fertiliser: ask 1 missing detail → read-back → code writes the answer from the data
+ → spray-time / price: code writes the answer from weather / mandi data
+ → general: search the app's 90 pages (BM25) → one Gemma call with the facts + last 8 turns
+ → every sentence passes the number guard before it is shown
+ → text streams to the screen; each finished sentence is turned into voice (MMS-TTS) at once
+ → source line, photo request, dose button; saved in the chat history
+ → if Gemma fails or says nothing: retry once, then answer from the facts (never an empty reply)</div>
+
+<h3>5.4 Flow: a leaf photo</h3>
+<div class="flow">Photo → quality check (blur, light, size, is there a leaf?)
+ → DINOv2 compares it with 1,000 verified Paddy Doctor photos (blast, bacterial leaf blight,
+   brown spot, stem borer, healthy)
+ → a match counts only if 4 of the 5 nearest photos agree AND Gemma's photo check agrees
+ → otherwise: "may be X or Y, not sure → officer / 1551" + "send a new photo in 5 days"</div>
+
+<h3>5.5 Flow: the work plan and weather alerts</h3>
+<div class="flow">Add crop → tasks are made from crop_calendar.csv (29 paddy tasks, day ranges from sowing)
+ → amounts for your acres from the data (fertiliser in kg and bags)
+ → every 3 hours (and at 05:00): Open-Meteo forecast → weather rules
+ → a task that needs dry weather is moved to the next good day + a red/yellow alert with Tamil audio
+ → missed tasks get catch-up advice from the calendar's "if missed" rule</div>
+
+<h3>5.6 Flow: task steps (new in Round 4)</h3>
+<div class="flow">Farmer taps a task → GET /farm/tasks/{id}/steps?lang=ta
+ → saved before? → return it at once
+ → facts: the task, amounts for your acres, stage, weather to avoid, pest signs / threshold /
+   non-chemical options, and only this task's TNAU pages
+ → Gemma writes 3–6 steps like an extension officer
+ → code removes any step with: a number not in the facts · a pesticide name · spraying or
+   weedkiller · dissolving fertiliser in water · "bottle cap"
+ → fewer than 2 steps left, or Gemma down → steps written by code from the data
+ → saved, so the next tap is instant</div>
+
+<h3>5.7 Main API endpoints</h3>
+<table>
+  <tr><th>Area</th><th>Endpoints</th></tr>
+  <tr><td>Profile, data status</td><td><code>GET/POST /profile</code> · <code>GET /data/status</code> · <code>GET /health</code></td></tr>
+  <tr><td>My Farm</td><td><code>GET /farm/crop-search</code> · <code>GET /farm/options</code> · <code>POST /farm/crops</code> · <code>DELETE /farm/crops/{id}</code> · <code>POST /farm/crops/{id}/start</code> · <code>GET /farm/crops/{id}/suitability | shopping | schedule</code> · <code>POST /farm/tasks/{id}/status</code> · <code>GET /farm/tasks/{id}/dose</code> · <code>GET /farm/tasks/{id}/steps</code></td></tr>
+  <tr><td>Alerts, follow-ups</td><td><code>GET /alerts</code> · <code>POST /alerts/refresh</code> · <code>POST /alerts/{id}/status</code> · <code>GET /alerts/{id}/investigate</code> · <code>GET /followups/due</code> · <code>POST /followups/{id}/reply | dismiss</code></td></tr>
+  <tr><td>Ask</td><td><code>POST/GET /ask/chats</code> · <code>GET/PATCH/DELETE /ask/chats/{id}</code> · <code>POST /ask/chats/{id}/messages</code> (live stream) · <code>POST /ask/readback/{id}/confirm</code></td></tr>
+  <tr><td>Speech, photos</td><td><code>POST /speech/transcribe</code> · <code>POST /speech/tts</code> · <code>POST /speech/warm</code> · <code>POST /photos</code> · <code>POST /photos/{id}/diagnose | read-label</code></td></tr>
+  <tr><td>Weather, mandi, schemes</td><td><code>GET /weather</code> · <code>GET /mandi</code> · <code>GET /schemes</code> · <code>GET /schemes/for-me</code></td></tr>
+  <tr><td>Claim</td><td><code>POST /claims</code> · <code>GET /claims/latest | {id}</code> · <code>POST /claims/{id}/answer | photos | report | docket | help</code> · <code>GET /claims/{id}/tasks</code> · <code>POST /claims/{id}/tasks/{t}/complete</code></td></tr>
+  <tr><td>Demo</td><td><code>GET /demo/state</code> · <code>POST /demo/simulate-rain | skip-day | skip-to-day | load-crop | reset</code></td></tr>
+</table>
+
+<h2>6. The AI models (all free, all on the laptop)</h2>
+<table>
+  <tr><th>Job</th><th>Model</th><th>Notes</th></tr>
+  <tr><td>Understanding, answers, photo check, label reading, task steps</td><td>Gemma 4 e4b via Ollama</td><td>~9.4 GB of memory, kept loaded</td></tr>
+  <tr><td>Tamil speech → text</td><td>AI4Bharat IndicConformer (RNNT; CTC as backup)</td><td>Chosen after comparing 3 models: 26.9% word errors on read speech, 3–4% letter errors on farm sentences</td></tr>
+  <tr><td>English speech → text</td><td>faster-whisper base</td><td>Farm-word hint lowers word errors from 33% to 11%</td></tr>
+  <tr><td>Voice replies</td><td>Meta MMS-TTS (Tamil, English)</td><td>Each sentence is spoken as soon as it is ready</td></tr>
+  <tr><td>Photo matching</td><td>DINOv2-small</td><td>1,000 reference photos, 5 classes</td></tr>
+  <tr><td>Silence removal</td><td>silero-VAD</td><td>Small, ships inside the Python package</td></tr>
+  <tr><td>Search</td><td>BM25 (keyword search)</td><td>90 documents: knowledge pages, pests, crops, calendar, schemes, pesticide uses</td></tr>
+</table>
+<p class="small">Every model name is set in <code>.env</code>, so a model can be switched without changing code.</p>
+
+<h2>7. Safety rules (enforced in code)</h2>
+<ol>
+  <li><b>No numbers from the AI.</b> Every number in an AI sentence must appear in the data or the farmer's own words, otherwise the sentence is blocked and replaced.</li>
+  <li><b>Approved uses only.</b> Unknown or banned chemicals → "do not use" + an approved option.</li>
+  <li><b>Waiting period</b> (days before harvest) every time a pesticide is named; "not stated on label — ask the officer" when the data has none.</li>
+  <li><b>No mixing</b> of chemicals unless the data allows it.</li>
+  <li><b>Measuring cup, never "caps".</b></li>
+  <li><b>Threshold first, non-chemical options first.</b></li>
+  <li><b>Read-back</b> before any dose or fertiliser amount.</li>
+  <li><b>"Not sure" path:</b> Assistant Agriculture Officer / Kisan Call Centre 1551.</li>
+  <li><b>Source</b> on every fact.</li>
+  <li><b>Honest limits:</b> village soil ≠ your field; photo ≠ lab test; claim report ≠ official assessment; no relief amount promised.</li>
+  <li><b>Badges:</b> "unverified" on rows not checked by a person; "Sample data" on demo data.</li>
+</ol>
+
+<h2>8. The data: what is real and what is sample</h2>
+<table>
+  <tr><th>File</th><th>Rows</th><th>Status</th></tr>
+  <tr><td>Crops, crop stages, crop calendar (paddy plan)</td><td>17 / 61 / 29</td><td>Real (TNAU), not yet checked by a person</td></tr>
+  <tr><td>Pests, pesticide uses</td><td>9 / 32</td><td>Real (TNAU / CIB&amp;RC), not yet checked</td></tr>
+  <tr><td>Schemes, inputs, glossary (local words)</td><td>5 / 8 / 122</td><td>Real, not yet checked</td></tr>
+  <tr><td>Knowledge pages</td><td>11</td><td>Real (TNAU), each cites its source</td></tr>
+  <tr><td>Village soil, district soil, soil adjustment</td><td>8 / 2 / 9</td><td><b>Sample</b> (real Soil Health Card values still needed)</td></tr>
+  <tr><td>Fertiliser products, weather rules, pest-weather rules</td><td>4 / 4 / 3</td><td><b>Sample</b></td></tr>
+  <tr><td>Mandi prices, markets</td><td>210 / 5</td><td><b>Sample</b> (by design for the hackathon)</td></tr>
+  <tr><td>Claim rules</td><td>9</td><td>Deadlines and helplines real; task texts sample</td></tr>
+  <tr><td>Reference leaf photos</td><td>1,000</td><td>Paddy Doctor dataset, 5 classes</td></tr>
+</table>
+<p>After real files are added to <code>data/</code>: <code>.venv/bin/python -m backend.scripts.import_all</code>. Every row is still <code>verified=no</code>, so "Not yet checked" shows until a person checks the doses against the source and sets <code>verified=yes</code>.</p>
+
+<h2>9. Offline use</h2>
+<p>The built app (service worker) keeps the plan, alerts, weather, prices, saved chats, claim to-do, played audio and photos. When the internet or the server is gone, it shows the saved copy. Task steps opened once are also kept. To test offline: <code>npm --prefix frontend run build &amp;&amp; npm --prefix frontend run preview</code> → http://localhost:4173.</p>
+
+<h2>10. Tests and checks</h2>
+<table>
+  <tr><th>Check</th><th>Command</th><th>Last result</th></tr>
+  <tr><td>Backend tests (own throw-away database, AI replaced by fakes)</td><td><code>.venv/bin/pytest -q backend/tests</code></td><td>69 pass (19 Dec)</td></tr>
+  <tr><td>Frontend type check</td><td><code>cd frontend &amp;&amp; npx tsc --noEmit -p tsconfig.app.json</code></td><td>Clean (19 Dec)</td></tr>
+  <tr><td>Ask quality, 20 questions (servers running)</td><td><code>.venv/bin/python -m backend.scripts.ask_check</code></td><td>20/20 (18 Dec)</td></tr>
+  <tr><td>Voice through the real screen (headless Chrome)</td><td><code>.venv/bin/python -m backend.scripts.voice_ui_check tests/voice/farm ta</code></td><td>Not rerun since Round 3</td></tr>
+  <tr><td>Whole demo, twice (resets demo data first)</td><td><code>.venv/bin/python -m backend.scripts.demo_check --times 2</code></td><td>Not rerun since Round 3</td></tr>
+</table>
+
+<h2>11. Known limits</h2>
+<ul>
+  <li><b>Tamil voice needs the app in Tamil.</b> With the app in English, Tamil speech goes to the English recogniser and comes out as wrong English. Next task (R4-2).</li>
+  <li><b>Voice accuracy:</b> about 1 word in 4 wrong on clear read speech; not yet tested with real casual, regional or Tanglish speech from real farmers.</li>
+  <li><b>Speed:</b> general Ask answers take 4–16 seconds to the first words on this 16 GB Mac (Gemma uses ~9.4 GB). Dose answers are instant.</li>
+  <li><b>Photo answers are cautious:</b> on 100 test photos the photo search found the right problem 88 times, but the final answer was 23 correct, 77 "not sure", 0 wrong. Only 5 problems can be recognised from photos.</li>
+  <li><b>Task steps:</b> Gemma's Tamil steps are sometimes generic or misspelt; English reads better. They are marked "not yet checked".</li>
+  <li><b>Data:</b> soil, weather rules, fertiliser products and mandi prices are sample; no row has been checked by a person yet.</li>
+  <li><b>No login:</b> anyone on the same Wi-Fi can open the app and its photos (by design for the hackathon).</li>
+</ul>
+
+<h2>12. What is next</h2>
+<table>
+  <tr><th>#</th><th>Task</th><th>Status</th></tr>
+  <tr><td>R4-1</td><td>Day planner: step-by-step instructions + Finished button</td><td>Done (19 Dec)</td></tr>
+  <tr><td>R4-2</td><td>Recognise Tamil speech even when the app is in English</td><td>Next</td></tr>
+  <tr><td>R4-3</td><td>Typed problem words (வியாதி, ஆச்சு, vyathi, aachi) treated as crop problems</td><td>Planned</td></tr>
+  <tr><td>R4-4 / R4-5</td><td>Photo + Tanglish question end-to-end; photo answer less cautious (owner decides)</td><td>Planned</td></tr>
+  <tr><td>R4-6</td><td>Ask answer quality on casual / Tanglish / follow-up questions</td><td>Planned</td></tr>
+  <tr><td>R4-7</td><td>Final checks, owner to-do list, report</td><td>Planned</td></tr>
+  <tr><td>—</td><td>Soil data import</td><td>Waiting for the soil data folders</td></tr>
+</table>
+<p class="small">Owner to-do (only the owner can do these): check doses against sources and mark verified; real village soil values; own leaf photos and real voice recordings for testing; 4 photos for the claim demo. Details in <code>NEEDS_FROM_YOU.md</code>.</p>
+
+</body>
+</html>
