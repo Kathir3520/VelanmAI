@@ -634,7 +634,45 @@
       "check": "How to check in the field:",
       "next": "Next step:",
       "answer": "Answer:",
-      "points": "Key points:"
+      "points": "Key points:",
+      "uses": "Approved uses:",
+      "field": "For your field:",
+      "options": "Approved products:",
+      "notApproved": "Not approved:"
+    },
+    "pest": {
+      "product": "{{product}} — {{kind}}, registered in India (CIB&RC).",
+      "kind": {
+        "insecticide": "insecticide",
+        "fungicide": "fungicide",
+        "bio_insecticide": "bio-insecticide",
+        "bio_fungicide": "bio-fungicide"
+      },
+      "labelRead": "Read on the label: {{raw}}.",
+      "line": "{{crop}} — {{pest}}: {{amount}} per acre{{water}}; {{wait}}.",
+      "lineAsPrinted": "{{crop}} — {{pest}}: {{dose}} (as printed in the official table); {{wait}}.",
+      "inWater": " in {{n}} litres of water",
+      "wait": "stop {{n}} days before harvest",
+      "waitText": "waiting period: {{text}}",
+      "waitUnknown": "waiting period not stated — ask the officer",
+      "more": "{{n}} more approved uses are in the official list.",
+      "tank": "{{product}} for {{acres}} {{acre_word}} with a {{tank}} litre tank ({{crop}} — {{pest}}): {{amount}} {{unit}} per tank, {{tanks}} tanks, {{total}} {{unit}} in all.",
+      "acre": "acre",
+      "acres": "acres",
+      "defaults": "I used 1 acre and a 15 litre tank. Tell me your acres and tank size for your own amount.",
+      "checkMatch": "Check that the crop and pest above match your field before you spray.",
+      "notListed": "{{name}} is not in the official list of approved pesticide uses I have (CIB&RC, as on 30.09.2026). Do not use it until your agriculture officer confirms.",
+      "notForCrop": "{{product}} is NOT approved for {{crop}} in the official list. Do not use it on {{crop}}.",
+      "approvedCrops": "It is approved for: {{crops}}.",
+      "noMatch": "I could not find an approved pesticide for this problem on {{crop}} in the official list. Tell me the pest or disease name, or ask the officer.",
+      "forPest": "{{crop}} — {{pest}}. These products are approved for it in the official CIB&RC list.",
+      "firstNonChem": "Spray only when you see the pest or disease spreading; try non-chemical and bio options first.",
+      "productLine": "{{product}}: {{use}}",
+      "noMix": "Do not mix two pesticides unless the label allows it.",
+      "protect": "Wear gloves and a mask, spray in calm weather, and keep children and animals away.",
+      "askOfficer": "Ask your Assistant Agriculture Officer or call the Kisan Call Centre 1551.",
+      "reference": "Reference: CIB&RC Major Uses of Pesticides, Govt of India (as on {{date}}), page {{pages}}.",
+      "manyProducts": "{{name}} — {{kind}}, registered in India (CIB&RC) in more than one strength. Use the line that matches the % and letters on your bottle."
     }
   },
   "dose": {

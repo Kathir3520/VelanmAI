@@ -527,6 +527,28 @@ def answer_disease(st, lang, diagnosis=None):
     return facts, rules, " ".join(x for x in fb if x), extra, sources
 
 
+def label_question(lab, text):
+    """A read pesticide label → the official-table question {chemical, crop, pest, label}, or None (then the old rice flow)."""
+    from . import pesticide
+    from ..engines import cib
+    if not cib.loaded() or not (lab or {}).get("readable"):
+        return None
+    raw = " ".join(x for x in (lab.get("chemical_raw"), lab.get("product_name")) if x)
+    chem = cib.match_chemical(lab.get("chemical") or "") or cib.match_chemical(raw)
+    return {"chemical": chem or lab.get("chemical_raw") or lab.get("chemical"), "crop": cib.crop_from_text(text), "pest": pesticide.pest_words(text),
+            "label": {"strength_pct": pesticide.label_strength(lab), "formulation": (lab.get("formulation") or "").strip().upper() or None,
+                      "chemical_raw": lab.get("chemical_raw")}}
+
+
+def answer_pesticide(st, lang, text):
+    from . import pesticide
+    q = st.get("pest_q") or {}
+    cs = interpreter.code_slots(interpreter.words_to_digits(text or ""))
+    body, sources = pesticide.answer(lang, q.get("chemical"), q.get("crop"), q.get("pest"), label=q.get("label"),
+                                     acres=cs.get("acres") or st["slots"].get("acres"), tank_l=cs.get("tank_l") or st["slots"].get("tank_l"))
+    return {}, "", body, {"template_only": True, "blocks": True}, sources
+
+
 def photo_start(st):
     """Start the photo check in the background (Round 4 pipeline if installed, else the rice-only one)."""
     from . import vision, disease
@@ -835,13 +857,27 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
                 it = {**interpreter.code_slots(text), "type": "dose", "lang": "ta" if interpreter.TA_RE.search(text) else interpreter.detect_lang(text)}
             else:
                 it = interpreter.route(text) if text else {}
-            st["problem"] = bool(it.get("problem"))
+                # Round 4: pesticide questions answered from the official CIB&RC table — unless it is the rice dose flow the app
+                # already handles with a read-back (a rice pest from pests.csv, and the product is in the hand-checked rice file)
+                from . import pesticide as _pz
+                from ..engines import cib
+                in_rice_file = bool(it.get("chemical")) and any(
+                    r["chemical"].lower() == str(it["chemical"]).lower() for r in refdata.rows("pesticide_use"))
+                rice_flow = it.get("type") == "dose" and it.get("crop") in (None, "paddy", "paddy_samba") and (
+                    (it.get("pest") and (not it.get("chemical") or in_rice_file))
+                    or (not it.get("pest") and in_rice_file and cib.crop_from_text(text) in (None, "rice")))  # no other crop named: the old flow infers the rice pest
+                pq = None if rice_flow or image_id else _pz.wants_pesticide(text, "rice" if it.get("crop") in ("paddy", "paddy_samba") else None)
+                if pq:
+                    it = {**it, "type": "pesticide"}
+                    st["pest_q"] = pq
             st["standard_text"] = it.get("standard_text") or text
             english_query = it.get("english_query", text)
             new_type = it.get("type")
             keep = aw and st.get("type") and len(text.split()) <= 4  # a short reply to our question is not a new question
             if keep:
                 pass
+            elif new_type == "pesticide":
+                st["type"] = "pesticide"; st["questions"] = 0; st.pop("readback", None)
             elif new_type in REQUIRED or new_type in ("price",):
                 if st.get("type") and new_type != st.get("type") and not aw:
                     st["slots"] = {"crop": st["slots"].get("crop")}
@@ -876,7 +912,10 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
             if vision.looks_like_label_request(text, st):
                 lab = yield from waiting(_work.submit(vision.read_label_for_chat, image_id), speaker)
                 st["label"] = lab
-                if lab.get("chemical"):
+                pq = label_question(lab, text)
+                if pq:   # Round 4: the product's official approved uses (CIB&RC), any crop
+                    st["type"], st["pest_q"], st["photo_chat"] = "pesticide", pq, True
+                elif lab.get("chemical"):
                     st["slots"]["chemical"] = lab["chemical"]
                     st["type"] = "dose"
                 else:
@@ -888,22 +927,30 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
             else:
                 st["type"] = "disease"
                 q = vision.photo_quality(image_id)  # fast check by code
-                if not q["ok"]:
+                pq = None
+                if q["problems"] == ["no_leaf"]:   # no leaf colours: maybe a pesticide bottle or packet sent without words
+                    lab = yield from waiting(_work.submit(vision.read_label_for_chat, image_id), speaker)
+                    pq = label_question(lab, text) if (lab or {}).get("chemical") or (lab or {}).get("chemical_raw") else None
+                    if pq:
+                        st["label"] = lab
+                        st["type"], st["pest_q"], st["photo_chat"] = "pesticide", pq, True
+                if not pq and not q["ok"]:
                     msg = vision.retake_text(q["problems"])[lang]
                     yield from emit_text(msg, speaker)
                     mid = asave(msg, extra={"photo_request": True, "quality": q})
                     save_state(chat_id, st); yield ("photo_request", {"reason": "retake"})
                     yield ("done", {"message_id": mid}); return
-                # the slow part (photo matching + Gemma vision) runs in the background while we ask what is missing
-                from . import disease as _dz
-                if _dz.available():  # Round 4: any supported crop; crop only from the farmer's own words, never a default
-                    st["pending_photo"] = [image_id, _dz.crop_from_text(text)]
-                    st["photo_v2"] = st["photo_chat"] = True
-                else:
-                    st["pending_photo"] = [image_id, st["slots"].get("crop") or "paddy"]
-                    st.pop("photo_v2", None)
-                st.pop("diagnosis", None)
-                st["slots"]["symptoms"] = st["slots"].get("symptoms") or "photo"
+                if not pq:
+                    # the slow part (photo matching + Gemma vision) runs in the background while we ask what is missing
+                    from . import disease as _dz
+                    if _dz.available():  # Round 4: any supported crop; crop only from the farmer's own words, never a default
+                        st["pending_photo"] = [image_id, _dz.crop_from_text(text)]
+                        st["photo_v2"] = st["photo_chat"] = True
+                    else:
+                        st["pending_photo"] = [image_id, st["slots"].get("crop") or "paddy"]
+                        st.pop("photo_v2", None)
+                    st.pop("diagnosis", None)
+                    st["slots"]["symptoms"] = st["slots"].get("symptoms") or "photo"
         except Exception as e:
             log.warning("photo failed: %s", e)
     elif st.get("diagnosis") and st.get("type") == "disease":
@@ -993,6 +1040,18 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
             yield ("step", {"key": "dose"}); result = answer_dose(st, lang)
         elif typ == "fertiliser":
             yield ("step", {"key": "dose"}); result = answer_fertiliser(st, lang)
+        elif typ == "pesticide":
+            yield ("step", {"key": "dose"}); result = answer_pesticide(st, lang, text)
+        elif typ == "disease" and diagnosis and diagnosis.get("status") == "not_plant" and st.get("photo_ids"):
+            # not a plant: maybe a pesticide bottle or packet sent without words → read the label
+            from . import vision
+            lab = yield from waiting(_work.submit(vision.read_label_for_chat, st["photo_ids"][-1]), speaker)
+            pq = label_question(lab, text)
+            if pq:
+                st["pest_q"], typ = pq, "pesticide"
+                result = answer_pesticide(st, lang, text)
+            else:
+                result = answer_photo(st, lang, diagnosis, text)
         elif typ == "disease" and diagnosis and diagnosis.get("engine") == "disease":
             yield ("step", {"key": "search"}); result = answer_photo(st, lang, diagnosis, text)
         elif typ == "disease":

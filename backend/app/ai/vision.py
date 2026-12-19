@@ -246,7 +246,9 @@ def read_label(path) -> dict:
 
 
 # ---------------------------------------------------------------- used by agent.handle
-LABEL_RX = re.compile(r"label|லேபிள்|bottle|பாட்டில்|packet|பாக்கெட்|வாங்கின|வாங்கிய|bought|இதை எவ்வளவு|how much.*(this|use)", re.I)
+LABEL_RX = re.compile(r"label|லேபிள்|bottle|பாட்டில்|packet|பாக்கெட்|வாங்கின|வாங்கிய|bought|இதை எவ்வளவு|how much.*(this|use)|"
+                      r"this (medicine|pesticide|chemical|product)|இந்த மருந்து|இந்த ?மருந்தை|இது எதுக்கு|எதற்கு பயன்|what is this used|how to use this|"
+                      r"இதை எப்படி|what (do|to do) with this|மருந்து பாட்டில்|pesticide|insecticide|fungicide", re.I)
 
 
 def looks_like_label_request(text, st):

@@ -25,6 +25,13 @@ Your real data pack (farm_data_real) is imported. Every row is still `verified=n
 - [ ] **Real photos from Tamil Nadu fields:** 10–20 of your own photos (tomato, banana, cotton, rice; sick and healthy) → put them in `data/disease/test_sets/mine/` and list them in `labels.csv` (image, expected_label from `data/disease/labels.csv`). The current test used public datasets only.
 - [ ] Licences: the PlantVillage classifier is CC BY-SA 4.0 and the photo datasets are CC BY 4.0 (credit the authors if you publish the app; see `backend/scripts/setup_disease_models.py`).
 
+## Pesticide doses (Round 4, CIB&RC check)
+- [ ] **Rice doses that differ from the official CIB&RC table (as on 30.09.2026).** Your file `data/pesticide_use.csv` was not changed. Please decide each one:
+  - Flubendiamide 39.35 % SC: your file 50 ml/ha; CIB&RC lists only Flubendiamide 20 % WG at 125 g/ha for rice.
+  - Copper hydroxide 53.8 % DF (2 rows): your file 1500 g/ha; CIB&RC has 61.41 % WG at 1250 g/ha and 77 % WP at 2000 g/ha.
+  - Propiconazole 25 % EC, sheath blight: your file 250 ml/ha; CIB&RC 500 ml/ha in 750 L water, waiting 30 days.
+  - Not found in CIB&RC: Metarhizium, the two Pseudomonas products, Neem oil, and Edifenphos (CIB&RC spells it "Ediphenphos"; check that row by hand).
+- [ ] The CIB&RC table is the government's registration list. Spot-check a few answers in the app against the PDF page it cites.
 ## Decision
 - [x] **Speed:** keep `gemma4:e4b` (decided 18 Dec). Models are kept loaded and warmed up at start instead.
 

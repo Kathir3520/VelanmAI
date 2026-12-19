@@ -1,0 +1,40 @@
+{
+ "as_on": "30.09.2026",
+ "source": "https://ppqs.gov.in/divisions/cib-rc/major-uses-of-pesticides",
+ "files": {
+  "insecticide": {
+   "rows": 992,
+   "products": 215,
+   "text_only": 108,
+   "ok": 560,
+   "ok_no_water": 81,
+   "rejected": 162,
+   "ok_unchecked": 81
+  },
+  "fungicide": {
+   "rows": 521,
+   "products": 105,
+   "ok": 232,
+   "text_only": 187,
+   "ok_unchecked": 48,
+   "rejected": 35,
+   "ok_no_water": 19
+  },
+  "bio_insecticide": {
+   "rows": 213,
+   "products": 80,
+   "ok_unchecked": 50,
+   "text_only": 60,
+   "rejected": 99,
+   "ok": 4
+  },
+  "bio_fungicide": {
+   "rows": 114,
+   "products": 37,
+   "ok_unchecked": 6,
+   "ok": 1,
+   "text_only": 63,
+   "rejected": 44
+  }
+ }
+}
