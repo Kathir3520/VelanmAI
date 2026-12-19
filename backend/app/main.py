@@ -24,6 +24,9 @@ app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads"
 _ref = settings.audio_dir.parent / "paddy_doctor"
 _ref.mkdir(exist_ok=True)
 app.mount("/refphotos", StaticFiles(directory=_ref), name="refphotos")  # verified Paddy Doctor reference photos
+_dref = settings.data_dir / "disease" / "refs"
+_dref.mkdir(parents=True, exist_ok=True)
+app.mount("/diseaserefs", StaticFiles(directory=_dref), name="diseaserefs")  # Round 4: PlantDoc / banana / cotton reference photos
 
 @app.get("/health")
 def health():

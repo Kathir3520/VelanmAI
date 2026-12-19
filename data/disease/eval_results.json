@@ -1,0 +1,194 @@
+{
+ "models_only": {
+  "banana": {
+   "n": 60,
+   "fused_top1": 41,
+   "fused_top3": 59,
+   "crop_right": 60,
+   "knn_top1": 41,
+   "gate_pass": 36,
+   "gate_pass_right": 31
+  },
+  "cotton": {
+   "n": 80,
+   "fused_top1": 77,
+   "fused_top3": 80,
+   "crop_right": 80,
+   "knn_top1": 77,
+   "gate_pass": 66,
+   "gate_pass_right": 66
+  },
+  "plantdoc": {
+   "n": 128,
+   "fused_top1": 69,
+   "fused_top3": 106,
+   "crop_right": 115,
+   "knn_top1": 62,
+   "pv_n": 128,
+   "pv_top1": 53,
+   "gate_pass": 47,
+   "gate_pass_right": 33,
+   "cv_n": 30,
+   "cv_top1": 22
+  },
+  "rice": {
+   "n": 100,
+   "fused_top1": 86,
+   "fused_top3": 97,
+   "crop_right": 100,
+   "knn_top1": 87,
+   "gate_pass": 79,
+   "gate_pass_right": 72,
+   "cv_n": 60,
+   "cv_top1": 17
+  }
+ },
+ "per_label": {
+  "banana_healthy": {
+   "n": 20,
+   "right": 8
+  },
+  "banana_sigatoka": {
+   "n": 20,
+   "right": 17
+  },
+  "banana_xanthomonas": {
+   "n": 20,
+   "right": 16
+  },
+  "cotton_leaf_curl": {
+   "n": 20,
+   "right": 20
+  },
+  "cotton_jassid": {
+   "n": 20,
+   "right": 19
+  },
+  "cotton_healthy": {
+   "n": 20,
+   "right": 20
+  },
+  "cotton_bacterial_blight": {
+   "n": 20,
+   "right": 18
+  },
+  "tomato_leaf_curl": {
+   "n": 6,
+   "right": 4
+  },
+  "maize_leaf_blight": {
+   "n": 12,
+   "right": 6
+  },
+  "tomato_late_blight": {
+   "n": 10,
+   "right": 9
+  },
+  "potato_early_blight": {
+   "n": 8,
+   "right": 5
+  },
+  "tomato_septoria": {
+   "n": 11,
+   "right": 8
+  },
+  "chilli_healthy": {
+   "n": 8,
+   "right": 8
+  },
+  "tomato_mosaic": {
+   "n": 10,
+   "right": 1
+  },
+  "maize_rust": {
+   "n": 10,
+   "right": 9
+  },
+  "tomato_leaf_mold": {
+   "n": 6,
+   "right": 3
+  },
+  "chilli_bacterial_spot": {
+   "n": 9,
+   "right": 5
+  },
+  "maize_gray_leaf_spot": {
+   "n": 4,
+   "right": 3
+  },
+  "tomato_early_blight": {
+   "n": 9,
+   "right": 4
+  },
+  "potato_late_blight": {
+   "n": 8,
+   "right": 1
+  },
+  "tomato_bacterial_spot": {
+   "n": 9,
+   "right": 1
+  },
+  "tomato_healthy": {
+   "n": 8,
+   "right": 2
+  },
+  "blb": {
+   "n": 20,
+   "right": 17
+  },
+  "blast": {
+   "n": 20,
+   "right": 16
+  },
+  "brown_spot": {
+   "n": 20,
+   "right": 17
+  },
+  "stem_borer": {
+   "n": 20,
+   "right": 19
+  },
+  "healthy": {
+   "n": 20,
+   "right": 17
+  }
+ },
+ "seconds_per_photo": 0.11,
+ "full_pipeline": {
+  "banana": {
+   "n": 10,
+   "secs": 57.90117573738098,
+   "uncertain": 7,
+   "right_in_candidates": 7,
+   "confident_right": 3
+  },
+  "cotton": {
+   "n": 10,
+   "secs": 65.11957502365112,
+   "confident_right": 5,
+   "uncertain": 5,
+   "right_in_candidates": 5
+  },
+  "plantdoc": {
+   "n": 10,
+   "secs": 43.55305314064026,
+   "confident_right": 1,
+   "retake": 3,
+   "right_in_candidates": 4,
+   "uncertain": 5,
+   "unsupported": 1
+  },
+  "rice": {
+   "n": 10,
+   "secs": 67.16359043121338,
+   "confident_right": 6,
+   "uncertain": 4,
+   "right_in_candidates": 4
+  },
+  "edge": {
+   "n": 4,
+   "right": 4,
+   "confident_wrong": 0
+  }
+ }
+}

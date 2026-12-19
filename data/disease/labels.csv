@@ -1,0 +1,31 @@
+label_id,crop,kind,name_en,name_ta,plantdoc_class,banana_class,cotton_class,pv_class,cropvit_class
+blast,rice,fungal,Blast,குலை நோய்,,,,,Rice___Leaf_Blast
+brown_spot,rice,fungal,Brown spot,பழுப்புப் புள்ளி நோய்,,,,,Rice___Brown_Spot
+blb,rice,bacterial,Bacterial leaf blight,பாக்டீரியா இலைக் கருகல் நோய்,,,,,
+stem_borer,rice,pest,Yellow stem borer (dead heart),குருத்துப் பூச்சி (நடுக்குருத்து காய்தல்),,,,,
+healthy,rice,healthy,Healthy rice leaf,ஆரோக்கியமான நெல் இலை,,,,,Rice___Healthy
+tomato_early_blight,tomato,fungal,Tomato early blight,தக்காளி முன்பருவ இலைக் கருகல் நோய்,Tomato Early blight leaf,,,Tomato___Early_blight,
+tomato_late_blight,tomato,fungal,Tomato late blight,தக்காளி பின்பருவ இலைக் கருகல் நோய்,Tomato leaf late blight,,,Tomato___Late_blight,
+tomato_septoria,tomato,fungal,Tomato Septoria leaf spot,தக்காளி செப்டோரியா இலைப்புள்ளி நோய்,Tomato Septoria leaf spot,,,Tomato___Septoria_leaf_spot,
+tomato_bacterial_spot,tomato,bacterial,Tomato bacterial leaf spot,தக்காளி பாக்டீரியா இலைப்புள்ளி நோய்,Tomato leaf bacterial spot,,,Tomato___Bacterial_spot,
+tomato_mosaic,tomato,viral,Tomato mosaic,தக்காளி தேமல் (மொசைக்) நோய்,Tomato leaf mosaic virus,,,Tomato___Tomato_mosaic_virus,
+tomato_leaf_curl,tomato,viral,Tomato leaf curl (yellow leaf curl virus),தக்காளி இலைச் சுருள் நோய்,Tomato leaf yellow virus,,,Tomato___Tomato_Yellow_Leaf_Curl_Virus,
+tomato_leaf_mold,tomato,fungal,Tomato leaf mould,தக்காளி இலைப் பூஞ்சை (இலை அச்சு) நோய்,Tomato mold leaf,,,Tomato___Leaf_Mold,
+tomato_spider_mite,tomato,pest,Tomato two-spotted spider mite,தக்காளி சிலந்திப் பேன்,Tomato two spotted spider mites leaf,,,Tomato___Spider_mites Two-spotted_spider_mite,
+tomato_healthy,tomato,healthy,Healthy tomato leaf,ஆரோக்கியமான தக்காளி இலை,Tomato leaf,,,Tomato___healthy,
+potato_early_blight,potato,fungal,Potato early blight,உருளைக்கிழங்கு முன்பருவ இலைக் கருகல் நோய்,Potato leaf early blight,,,Potato___Early_blight,Potato___Early_Blight
+potato_late_blight,potato,fungal,Potato late blight,உருளைக்கிழங்கு பின்பருவ இலைக் கருகல் நோய்,Potato leaf late blight,,,Potato___Late_blight,Potato___Late_Blight
+potato_healthy,potato,healthy,Healthy potato leaf,ஆரோக்கியமான உருளைக்கிழங்கு இலை,,,,Potato___healthy,Potato___Healthy
+maize_rust,maize,fungal,Maize rust,மக்காச்சோளம் துரு நோய்,Corn rust leaf,,,Corn_(maize)___Common_rust_,Corn___Common_Rust
+maize_leaf_blight,maize,fungal,Maize turcicum leaf blight,மக்காச்சோளம் இலைக் கருகல் நோய்,Corn leaf blight,,,Corn_(maize)___Northern_Leaf_Blight,
+maize_gray_leaf_spot,maize,fungal,Maize grey leaf spot,மக்காச்சோளம் சாம்பல் இலைப்புள்ளி நோய்,Corn Gray leaf spot,,,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,Corn___Gray_Leaf_Spot
+maize_healthy,maize,healthy,Healthy maize leaf,ஆரோக்கியமான மக்காச்சோள இலை,,,,Corn_(maize)___healthy,Corn___Healthy
+chilli_bacterial_spot,chilli,bacterial,Chilli / capsicum bacterial leaf spot,மிளகாய் பாக்டீரியா இலைப்புள்ளி நோய்,Bell_pepper leaf spot,,,"Pepper,_bell___Bacterial_spot",
+chilli_healthy,chilli,healthy,Healthy chilli / capsicum leaf,ஆரோக்கியமான மிளகாய் இலை,Bell_pepper leaf,,,"Pepper,_bell___healthy",
+banana_sigatoka,banana,fungal,Banana Sigatoka leaf spot,வாழை சிகடோகா இலைப்புள்ளி நோய்,,segatoka,,,
+banana_xanthomonas,banana,bacterial,Banana Xanthomonas wilt,வாழை சாந்தோமோனாஸ் பாக்டீரியா வாடல் நோய்,,xamthomonas,,,
+banana_healthy,banana,healthy,Healthy banana leaf,ஆரோக்கியமான வாழை இலை,,healthy,,,
+cotton_bacterial_blight,cotton,bacterial,Cotton bacterial blight (angular leaf spot),பருத்தி பாக்டீரியா இலைக் கருகல் (கோண இலைப்புள்ளி) நோய்,,,Bacterial Blight,,
+cotton_leaf_curl,cotton,viral,Cotton leaf curl virus,பருத்தி இலைச் சுருள் நோய்,,,Curl Virus,,
+cotton_jassid,cotton,pest,Cotton leafhopper (jassid),பருத்தி தத்துப்பூச்சி,,,Leaf Hopper Jassids,,
+cotton_healthy,cotton,healthy,Healthy cotton leaf,ஆரோக்கியமான பருத்தி இலை,,,Healthy Leaf,,

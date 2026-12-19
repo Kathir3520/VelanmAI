@@ -163,6 +163,8 @@ def infer(st):
 
 def missing(st):
     s = st["slots"]
+    if st.get("type") == "disease" and st.get("photo_v2"):
+        return []  # Round 4 photo diagnosis: the photo itself says the crop; the answer asks for a new photo if unsure
     req = REQUIRED.get(st.get("type"), [])
     out = []
     for k in req:
@@ -356,6 +358,8 @@ def guarded_stream(messages, allowed, speaker, fallback_text):
                     break
                 sent, buf = clean_script(buf[:m.end()]).strip(), buf[m.end():]
                 if not sent:
+                    if m.group() == "\n" and shown:  # a line break right after a full stop: keep list lines on their own line
+                        yield ("token", {"text": "\n"})
                     continue
                 if m.group() == "\n":  # a list line ended by a line break, often without a full stop
                     sent = end_stop(sent)
@@ -523,6 +527,87 @@ def answer_disease(st, lang, diagnosis=None):
     return facts, rules, " ".join(x for x in fb if x), extra, sources
 
 
+def photo_start(st):
+    """Start the photo check in the background (Round 4 pipeline if installed, else the rice-only one)."""
+    from . import vision, disease
+    image_id, crop = st["pending_photo"]
+    return disease.start(image_id, crop) if st.get("photo_v2") else vision.start_diagnosis(image_id, crop)
+
+
+def photo_result(st):
+    from . import vision, disease
+    image_id, crop = st["pending_photo"]
+    return disease.result(image_id, crop) if st.get("photo_v2") else vision.diagnosis_result(image_id, crop)
+
+
+def answer_photo(st, lang, d, text=""):
+    """Round 4 photo diagnosis answer. Code writes what is decided (crop, name or "not sure", how sure, safety, reference);
+    Gemma explains only from the knowledge facts (symptoms seen, why it fits, similar problems, causes, what to do), number-guarded."""
+    from . import disease
+    ta = lang == "ta"
+    nm = lambda k: f"{k['name_ta']} ({k['name_en']})" if ta else k["name_en"]
+    crop_key = d.get("crop")
+    crop_name = T(f"bot.dx.cropName.{crop_key}", lang) if crop_key in disease.CROPS else None
+    status = d.get("status")
+    if status == "not_plant":
+        return {}, "", T("bot.dx.notPlant", lang), {"template_only": True, "photo_request": True}, []
+    if status == "unsupported":
+        return {}, "", T("bot.dx.unsupported", lang), {"template_only": True, "tail": T("bot.dx.expert", lang)}, []
+    final = d.get("final")
+    cands = [c["pest_id"] for c in d.get("candidates", [])]
+    infos = [disease.knowledge(c) for c in ([final] if final else []) + [c for c in cands if c != final]]
+    infos = [i for i in infos if i]
+    if not infos:
+        return {}, "", T("bot.ask.notSure", lang), {"template_only": True, "photo_request": True}, []
+    main = infos[0]
+    sources = [{"title": i["source"].get("title"), "url": i["source"].get("url"), "verified": False} for i in infos if i.get("source", {}).get("url")]
+    ref = T("bot.dx.reference", lang, title=infos[0]["source"].get("title") or "TNAU") if infos[0].get("source") else ""
+    head = [T("bot.dx.crop", lang, crop=crop_name)] if crop_name and d.get("crop_certain", True) else []
+    if final and main.get("healthy"):
+        head.append(T("bot.dx.healthy", lang))
+        return {}, "", " ".join(head), {"template_only": True, "tail": " ".join([T("bot.ask.healthyTail", lang), T("bot.dx.limit", lang)])}, sources
+    if final:
+        head.append(T("bot.dx.looksLike", lang, name=nm(main), pathogen=main.get("pathogen") or "-"))
+        head.append(T(f"bot.dx.sure.{d.get('confidence_level') or 'likely'}", lang))
+    else:
+        head.append(T("bot.dx.mayBe", lang, names=T("bot.ask.or", lang).join(nm(i) for i in infos[:2])))
+    facts = {"crop": main["crop"], "confident": bool(final),
+             "why_suspected": "the photo is closest to verified reference photos of this problem" + (" and the leaf check agreed" if d.get("gemma_agrees") else ""),
+             "candidates": [{k: i.get(k) for k in ("name_en", "pathogen", "kind", "symptoms", "conditions", "similar", "cultural", "chemicals", "note", "threshold")}
+                            for i in infos[:2]]}
+    if d.get("gemma_agrees") and d.get("seen"):   # the vision model's own description, only when it agreed with the decision
+        facts["visible_in_photo"] = d["seen"]
+    rules = ("The app has ALREADY told the farmer the crop and the suspected problem (or that it is not sure), and adds the safety lines itself.\n"
+             "Write 4 to 6 short lines, each starting with '- ', in this order: "
+             + ("what is visible in the photo (from 'visible_in_photo'); " if facts.get("visible_in_photo") else "the signs to look for on the leaf (from 'symptoms'); ")
+             + "why it is suspected (from 'why_suspected' and the symptoms); how it differs from the similar problem in FACTS; "
+             "what causes it or helps it spread; what to do today, non-chemical / cultural steps first; prevention.\n"
+             "Never say the photo does not match or shows no signs — the decision is already made.\n"
+             + ("If 'confident' is false: say how the farmer can tell the candidates apart, and do not recommend any chemical.\n" if not final else
+                "You may name a chemical only exactly as written in FACTS 'chemicals', never a dose or amount, and say to confirm with the agriculture officer first.\n")
+             + "Use only FACTS. Do NOT repeat the problem name at the start. Do NOT mention the photo quality, 1551, the officer or sending a new photo "
+             "(the app adds those). If a FACTS 'note' exists, include it. Technical names may stay in English inside the sentence.")
+    fb = [T("bot.ask.symptomsAre", lang, text=main["symptoms"]) if main.get("symptoms") else "",
+          T("bot.ask.ipmFirst", lang, text=main["cultural"]) if (final and main.get("cultural")) else ""]
+    tail = []
+    if final and main.get("chemicals"):
+        tail.append(T("bot.dx.chemNote", lang))
+    if final and main.get("threshold"):
+        tail.append(sent(T("bot.ask.chemOnlyIf", lang, text=main["threshold"])))
+    if not final:
+        tail.append(T("bot.dx.unsureNext", lang))
+    tail += [T("bot.dx.expert", lang), T("bot.dx.limit", lang)]
+    if ref:
+        tail.append(ref)
+    extra = {"head": " ".join(head), "tail": " ".join(tail), "photo_request": not final, "blocks": True}
+    pest = main.get("pest_id")
+    if final and pest and any(r["pest_id"] == pest for r in refdata.rows("pesticide_use")):   # rice: the existing dose engine
+        p = refdata.one("pests", pest_id=pest)
+        if p:
+            extra["dose_offer"] = {"pest": pest, "text": T("bot.ask.doseOffer", lang, name=p["name_ta"] if ta else p["name_en"])}
+    return facts, rules, " ".join(x for x in fb if x), extra, sources
+
+
 def day_words(iso, lang):
     from datetime import date
     d = date.fromisoformat(iso); diff = (d - clock.today()).days
@@ -597,11 +682,12 @@ def answer_rag(st, lang, text):
 
 
 # ---------------------------------------------------------------- main entry
-def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = False, confirm: bool = False, unclear: bool = False):
+def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = False, confirm: bool = False, unclear: bool = False,
+           ui_lang: str | None = None):
     """Safety net: whatever fails inside, the farmer gets a real reply (officer / 1551), never a half or empty one."""
     got_done = False
     try:
-        for ev in _handle(chat_id, text, image_id, spoke, confirm, unclear):
+        for ev in _handle(chat_id, text, image_id, spoke, confirm, unclear, ui_lang):
             got_done = got_done or ev[0] == "done"
             yield ev
     except Exception as e:
@@ -620,7 +706,8 @@ def handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = F
 YES_RX = re.compile(r"^\s*(ஆம்|ஆமா|ஆமாம்|சரி|சரிதான்|yes|yeah|yep|correct|right|ok)\b", re.I)
 
 
-def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = False, confirm: bool = False, unclear: bool = False):
+def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = False, confirm: bool = False, unclear: bool = False,
+            ui_lang: str | None = None):
     st = load(chat_id)
     st["chat_id"] = chat_id
     st.setdefault("slots", {})
@@ -628,6 +715,8 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
     lang = st.get("lang", "ta")
     if not confirm:
         lang = interpreter.detect_lang(text) if text else lang
+        if ui_lang in ("ta", "en") and (image_id or st.get("photo_chat")):
+            lang = ui_lang  # Round 4: photo diagnosis (and that chat's follow-ups) answer in the app's language setting
         st["lang"] = lang
         img_url = None
         if image_id:
@@ -751,7 +840,13 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
                     save_state(chat_id, st); yield ("photo_request", {"reason": "retake"})
                     yield ("done", {"message_id": mid}); return
                 # the slow part (photo matching + Gemma vision) runs in the background while we ask what is missing
-                st["pending_photo"] = [image_id, st["slots"].get("crop") or "paddy"]
+                from . import disease as _dz
+                if _dz.available():  # Round 4: any supported crop; crop only from the farmer's own words, never a default
+                    st["pending_photo"] = [image_id, _dz.crop_from_text(text)]
+                    st["photo_v2"] = st["photo_chat"] = True
+                else:
+                    st["pending_photo"] = [image_id, st["slots"].get("crop") or "paddy"]
+                    st.pop("photo_v2", None)
                 st.pop("diagnosis", None)
                 st["slots"]["symptoms"] = st["slots"].get("symptoms") or "photo"
         except Exception as e:
@@ -761,8 +856,7 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
 
     infer(st)
     if st.get("pending_photo"):
-        from . import vision
-        vision.start_diagnosis(*st["pending_photo"])
+        photo_start(st)
 
     # ---- ask what is missing (one question at a time, max 3)
     miss = missing(st) if st.get("type") in REQUIRED else []
@@ -814,14 +908,23 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
 
     # ---- photo check result (usually finished while the farmer answered our question)
     if st.get("pending_photo") and st.get("type") == "disease":
-        from . import vision
-        fut = vision.start_diagnosis(*st["pending_photo"])
+        fut = photo_start(st)
         yield ("step", {"key": "photo"})
         try:
             yield from waiting(fut, speaker)
-            diagnosis = vision.diagnosis_result(*st["pending_photo"])
+            diagnosis = photo_result(st)
             if diagnosis.get("final"):
-                st["slots"]["pest"] = diagnosis["final"]
+                if diagnosis.get("engine") == "disease":   # Round 4 labels: only rice ones are pests.csv ids (dose engine)
+                    from . import disease as _dz
+                    k = _dz.knowledge(diagnosis["final"]) or {}
+                    if k.get("pest_id"):
+                        st["slots"]["pest"] = k["pest_id"]
+                    if k.get("crop") == "rice":
+                        st["slots"]["crop"] = "paddy"
+                    else:
+                        st["slots"].pop("crop", None)  # tomato, banana …: not a My Farm crop id; never keep the profile's paddy
+                else:
+                    st["slots"]["pest"] = diagnosis["final"]
             st["diagnosis"] = diagnosis
         except Exception as e:
             log.warning("photo failed: %s", e)
@@ -835,6 +938,8 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
             yield ("step", {"key": "dose"}); result = answer_dose(st, lang)
         elif typ == "fertiliser":
             yield ("step", {"key": "dose"}); result = answer_fertiliser(st, lang)
+        elif typ == "disease" and diagnosis and diagnosis.get("engine") == "disease":
+            yield ("step", {"key": "search"}); result = answer_photo(st, lang, diagnosis, text)
         elif typ == "disease":
             yield ("step", {"key": "search"}); result = yield from waiting(_work.submit(answer_disease, st, lang, diagnosis), speaker)
         elif typ == "when_to_spray":
@@ -867,11 +972,21 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
     if extra.get("dose_cards"):
         yield ("dose", {"cards": extra["dose_cards"]})
     if diagnosis and diagnosis.get("matches"):
+        if diagnosis.get("engine") == "disease":  # show the disease name under each matched reference photo, not the internal id
+            from . import disease as _dz
+            for m_ in diagnosis["matches"]:
+                lab_ = _dz.labels().get(m_["label"])
+                if lab_:
+                    m_["label"] = lab_["name_ta"] if lang == "ta" else lab_["name_en"]
         yield ("matches", {"photos": diagnosis["matches"], "final": diagnosis.get("final"), "seen": diagnosis.get("seen")})
     tail = extra.pop("tail", "") if isinstance(extra, dict) else ""
     head = extra.pop("head", "") if isinstance(extra, dict) else ""
+    blocks = bool(extra.pop("blocks", False)) if isinstance(extra, dict) else False  # photo answers: head / body / tail on their own lines
+    gap = "\n" if blocks else " "
     if head:  # code-written first sentence, shown before the LLM starts
         yield from emit_text(head, speaker)
+        if blocks:
+            yield ("token", {"text": "\n"})
     if extra.get("template_only"):
         yield from emit_text(fallback, speaker)
         final_text = fallback
@@ -892,10 +1007,12 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
         except StopIteration as stop:
             final_text = stop.value or ""
     if head:
-        final_text = (head + " " + final_text).strip()
+        final_text = (head + gap + final_text).strip()
     if tail:
+        if blocks:
+            yield ("token", {"text": "\n"})
         yield from emit_text(tail, speaker)
-        final_text = (final_text + " " + tail).strip()
+        final_text = (final_text + gap + tail).strip()
     yield from speaker.ready(wait=True)
     dedup = []
     for s_ in sources:

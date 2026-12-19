@@ -587,6 +587,32 @@
         "same": "Please send a clear photo of the affected leaves now so we can check again. If it is spreading, show the field to your agriculture officer or the nearest KVK.",
         "worse": "Please send a clear photo of the affected leaves now. Because it is getting worse, also show the field to your agriculture officer or the nearest KVK soon (Kisan helpline 1551). Ask here before any spray — the dose must come from the approved list."
       }
+    },
+    "dx": {
+      "crop": "Crop: {{crop}}.",
+      "looksLike": "Suspected problem: {{name}} — {{pathogen}}.",
+      "sure": {
+        "fairly_sure": "How sure: fairly sure — the photo matches our reference photos and the leaf signs agree.",
+        "likely": "How sure: likely, but not certain — the signs match, with some doubt."
+      },
+      "mayBe": "It may be {{names}}. I cannot be sure from this photo.",
+      "healthy": "The leaf looks healthy — no disease signs matched.",
+      "notPlant": "This does not look like a photo of a plant or leaf. Please send a clear, close photo of the affected leaf in daylight.",
+      "unsupported": "I cannot identify this crop or problem yet. The app knows rice, tomato, potato, maize, chilli, banana and cotton photos.",
+      "chemNote": "Before using any chemical, confirm with your agriculture officer; the dose and waiting period are on the product label.",
+      "unsureNext": "Please send one more clear, close photo of a single affected leaf (front and back) in daylight, and tell me the crop.",
+      "expert": "If it spreads quickly, many plants are affected, or you are not sure, show the plant to your Assistant Agriculture Officer or KVK, or call the Kisan Call Centre 1551.",
+      "limit": "A photo check is not a lab test.",
+      "reference": "Reference: {{title}}.",
+      "cropName": {
+        "rice": "Rice (paddy)",
+        "tomato": "Tomato",
+        "potato": "Potato",
+        "maize": "Maize",
+        "chilli": "Chilli / capsicum",
+        "banana": "Banana",
+        "cotton": "Cotton"
+      }
     }
   },
   "dose": {

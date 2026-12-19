@@ -111,6 +111,7 @@ class MsgIn(BaseModel):
     image_id: Optional[int] = None
     spoke: bool = False
     unclear: bool = False  # speech the app was not sure about: Ask confirms once
+    lang: Optional[str] = Field(default=None, pattern="^(ta|en)$")  # Round 4: the app's language setting (photo answers use it)
 
 
 @router.post("/chats/{cid}/messages")
@@ -120,7 +121,7 @@ def post_message(cid: int, body: MsgIn):
             raise HTTPException(404, "chat not found")
     if not body.text.strip() and not body.image_id:
         raise HTTPException(400, "empty message")
-    return sse(agent.handle(cid, body.text.strip(), body.image_id, body.spoke, unclear=body.unclear))
+    return sse(agent.handle(cid, body.text.strip(), body.image_id, body.spoke, unclear=body.unclear, ui_lang=body.lang))
 
 
 class ConfirmIn(BaseModel):

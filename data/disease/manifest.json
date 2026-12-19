@@ -1,0 +1,69 @@
+{
+ "models": {
+  "plantvillage_dinov2": {
+   "repo": "rodynaemad/plant-disease-dinov2-small",
+   "files": {
+    "config.json": "d25b5b7e0d596e35cde57d24f82f0c041b0c4568cc90ec281d92cba56f78a1fd",
+    "model.safetensors": "faf2ac7e365aabcbfaf5cb31abf8c18b6f7f36355fc03edd6edee2c0a3afd6a4",
+    "preprocessor_config.json": "b80c65122baf0c280beb8e3f48e52447f60be990411122fda205e779191b4738"
+   }
+  },
+  "crop_vit": {
+   "repo": "wambugu71/crop_leaf_diseases_vit",
+   "files": {
+    "config.json": "f034b843233d377044663dedf8269549b52a89f8e44928c997638e0b2511f6ea",
+    "model.safetensors": "1f91c9032e290d145bec27d8b82439bc9ea189f4c72923740daf4113990314b2",
+    "preprocessor_config.json": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d"
+   }
+  }
+ },
+ "datasets": {
+  "plantdoc": {
+   "repo": "geraldmc/plantdoc-full",
+   "images": 1476,
+   "reference": 1348,
+   "test": 128,
+   "per_label": {
+    "chilli_healthy": 61,
+    "chilli_bacterial_spot": 71,
+    "maize_gray_leaf_spot": 68,
+    "maize_leaf_blight": 192,
+    "maize_rust": 116,
+    "potato_early_blight": 117,
+    "potato_late_blight": 105,
+    "tomato_early_blight": 88,
+    "tomato_septoria": 151,
+    "tomato_healthy": 63,
+    "tomato_bacterial_spot": 110,
+    "tomato_late_blight": 111,
+    "tomato_mosaic": 54,
+    "tomato_leaf_curl": 76,
+    "tomato_leaf_mold": 91,
+    "tomato_spider_mite": 2
+   }
+  },
+  "banana": {
+   "repo": "Project-AgML/banana_leaf_disease_classification",
+   "images": 1288,
+   "reference": 1228,
+   "test": 60,
+   "per_label": {
+    "banana_xanthomonas": 814,
+    "banana_healthy": 154,
+    "banana_sigatoka": 320
+   }
+  },
+  "cotton": {
+   "repo": "Project-AgML/cotton_leaf_disease_classification_bangladesh_2",
+   "images": 1163,
+   "reference": 1083,
+   "test": 80,
+   "per_label": {
+    "cotton_jassid": 225,
+    "cotton_leaf_curl": 431,
+    "cotton_healthy": 257,
+    "cotton_bacterial_blight": 250
+   }
+  }
+ }
+}

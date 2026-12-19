@@ -17,3 +17,7 @@ data/claims/
 models_cache/
 !tests/voice/farm/*.wav
 !tests/voice/farm_en/*.wav
+# Round 4 photo diagnosis: downloaded by backend/scripts/setup_disease_models (models ~105 MB, photos ~120 MB)
+data/disease/models/
+data/disease/refs/
+data/disease/_download/

@@ -130,7 +130,8 @@ export function ChatScreen() {
     spokeRef.current = !!opts.spoke
     setMsgs((ms) => [...ms.map((m) => ({ ...m, question: undefined })), { ...blank('user', text), imageUrl: opts.imageUrl }])
     setInput('')
-    await runStream(`/ask/chats/${id}/messages`, { text, spoke: !!opts.spoke, unclear: !!opts.unclear, image_id: opts.imageId ?? null }, !!opts.spoke)
+    // lang = the app's language setting: photo diagnosis answers follow it (Round 4)
+    await runStream(`/ask/chats/${id}/messages`, { text, spoke: !!opts.spoke, unclear: !!opts.unclear, image_id: opts.imageId ?? null, lang: i18n.language }, !!opts.spoke)
   }
 
   const answerReadback = async (m: Msg, ok: boolean) => {

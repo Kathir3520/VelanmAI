@@ -1,0 +1,322 @@
+{
+ "_about": "Disease knowledge for photo diagnosis in Ask. Paraphrased from the cited source of each entry (fetched 19 Dec 2026); verified=no until a person checks it. Rice entries come from data/pests.csv + data/knowledge (rice_from_pests). Chemicals are listed only as named by the source; the app never shows a dose for these crops (no waiting periods in our data) and always says to confirm with the agriculture officer first.",
+ "_sources": {
+  "tnau_agri": {
+   "title": "TNAU — Management of diseases of important agriculture crops of Tamil Nadu (Renukadevi, Nakkeeran, Alice)",
+   "url": "http://www.agritech.tnau.ac.in/pdf/8.pdf"
+  },
+  "tnau_horti": {
+   "title": "TNAU — Major diseases of horticultural crops and their management",
+   "url": "https://agritech.tnau.ac.in/pdf/9.pdf"
+  },
+  "tnau_insects": {
+   "title": "TNAU — Insect pests of field crops and their management (Srinivasan, Kishan Tej)",
+   "url": "http://www.agritech.tnau.ac.in/pdf/6.pdf"
+  },
+  "tnau_eagri_potato": {
+   "title": "TNAU e-Agri lecture — Diseases of potato (PATH 371)",
+   "url": "http://www.eagri.org/eagri50/PATH371/lec11.pdf"
+  },
+  "icac_clcud": {
+   "title": "Monga D. (ICAR-CICR) — Cotton leaf curl disease in India, ICAC",
+   "url": "https://icac.org/wp-content/uploads/2023/07/DMonga_India.pdf"
+  },
+  "iita_bxw": {
+   "title": "Biruma et al. 2007 — Banana Xanthomonas wilt review (IITA)",
+   "url": "https://biblio.iita.org/documents/Biruma_et_al._-_BXW_review_paper_-_Afr_J_Biotech_April_2007.pdf-089232b3223892894f81a617723522f2.pdf"
+  },
+  "umn_leafmold": {
+   "title": "University of Minnesota Extension — Tomato leaf mold",
+   "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold"
+  },
+  "tnstate_jassid": {
+   "title": "Tennessee State University — Two-spot cotton leafhopper fact sheet",
+   "url": "https://www.tnstate.edu/agriculture/nrc/documents/Two%20spotted%20cotton%20leafhopper%20Factsheet.pdf"
+  },
+  "uky_mite": {
+   "title": "University of Kentucky Entomology — Two-spotted spider mite (EF310)",
+   "url": "https://entomology.mgcafe.uky.edu/ef310"
+  },
+  "ncsu_gls": {
+   "title": "NC State Extension — Gray leaf spot in corn",
+   "url": "https://content.ces.ncsu.edu/gray-leaf-spot-in-corn"
+  }
+ },
+ "diseases": {
+  "blast": {
+   "rice_from_pests": "blast",
+   "pathogen": "Magnaporthe grisea (fungus) — TNAU",
+   "similar": {
+    "brown_spot": "Brown spot gives small oval brown spots with a grey centre and yellow halo; blast spots are spindle (eye) shaped with a grey centre and dark brown margin.",
+    "blb": "Bacterial leaf blight gives wavy yellow streaks from the leaf tip or edge downward, not eye-shaped spots."
+   },
+   "source": "tnau_agri"
+  },
+  "brown_spot": {
+   "rice_from_pests": "brown_spot",
+   "pathogen": "Helminthosporium oryzae (Drechslera oryzae) (fungus) — TNAU",
+   "similar": {
+    "blast": "Blast spots are spindle (eye) shaped and larger, with a grey centre and dark brown margin."
+   },
+   "source": "tnau_agri"
+  },
+  "blb": {
+   "rice_from_pests": "blb",
+   "pathogen": "Xanthomonas oryzae pv. oryzae (bacterium) — TNAU",
+   "similar": {
+    "blast": "Blast gives spindle-shaped spots; BLB gives yellow streaks running down from the tip and edges, with bacterial ooze in the morning."
+   },
+   "source": "tnau_agri"
+  },
+  "stem_borer": {
+   "rice_from_pests": "stem_borer",
+   "pathogen": "Yellow stem borer, Scirpophaga incertulas (insect) — TNAU",
+   "similar": {},
+   "source": "tnau_insects"
+  },
+  "healthy": {
+   "healthy": true,
+   "source": "tnau_agri"
+  },
+  "tomato_early_blight": {
+   "pathogen": "Alternaria solani (fungus)",
+   "source": "tnau_horti",
+   "symptoms": "Small black spots on leaves that enlarge with concentric rings like a target (bull's eye) in the centre; the tissue around a spot may turn yellow. Stem lesions can girdle the stem. Dark brown concentric rings on fruits; immature fruits may drop.",
+   "conditions": "Survives in seed and soil. High soil moisture and humidity favour it; starts on the lower leaves.",
+   "similar": {
+    "tomato_septoria": "Septoria spots are small, round, with a light grey centre and dark border, and no target rings.",
+    "tomato_late_blight": "Late blight gives purplish-brown, water-soaked blighted patches that spread fast in humid weather, not ringed spots."
+   },
+   "cultural": "Remove and destroy infected plant debris. Use disease-free seed. Rotate with crops that are not in the tomato family.",
+   "chemicals": "TNAU lists mancozeb or copper oxychloride sprays, twice at a 15-day interval."
+  },
+  "tomato_late_blight": {
+   "pathogen": "Phytophthora infestans (oomycete)",
+   "source": "tnau_horti",
+   "symptoms": "Leaves, stems and fruits are attacked. Purplish to brown lesions that blight the leaves in humid weather. Green fruits show marbled areas that turn brown and shrivel.",
+   "conditions": "Survives in infected debris. Develops quickly in rainy, humid weather and where dew is frequent.",
+   "similar": {
+    "tomato_early_blight": "Early blight spots have target-like concentric rings and start on lower leaves.",
+    "tomato_bacterial_spot": "Bacterial spot gives small dark greasy spots, not large spreading blighted patches."
+   },
+   "cultural": "Crop rotation. Avoid overhead (sprinkler) irrigation.",
+   "chemicals": "TNAU lists mancozeb, captafol, metalaxyl or copper oxychloride sprays."
+  },
+  "tomato_septoria": {
+   "pathogen": "Septoria lycopersici (fungus)",
+   "source": "tnau_horti",
+   "symptoms": "Brown, circular leaf spots with small to large light grey centres and dark brown margins; spots join, leaves dry and drop early.",
+   "conditions": "High humidity, drizzle and wind favour spread. Survives in infected crop debris.",
+   "similar": {
+    "tomato_early_blight": "Early blight spots are larger with concentric target rings.",
+    "tomato_bacterial_spot": "Bacterial spots are dark and greasy without a grey centre."
+   },
+   "cultural": "Remove infected leaves and crop debris; avoid wetting the leaves.",
+   "chemicals": "TNAU lists seed treatment with carbendazim and sprays of mancozeb or copper oxychloride for vegetable leaf spots."
+  },
+  "tomato_bacterial_spot": {
+   "pathogen": "Xanthomonas campestris pv. vesicatoria (bacterium)",
+   "source": "tnau_horti",
+   "symptoms": "Small circular or irregular, dark brown to black greasy spots on leaves; badly affected leaves turn yellow and fall. On fruits, raised water-soaked spots with a sunken centre.",
+   "conditions": "Described by TNAU for chillies and capsicum; the same bacterium affects tomato. Spreads in wet weather.",
+   "similar": {
+    "tomato_septoria": "Septoria spots have a light grey centre and a dark margin.",
+    "tomato_early_blight": "Early blight spots are larger with target rings."
+   },
+   "cultural": "Field sanitation and crop rotation.",
+   "chemicals": "TNAU lists Bordeaux mixture or copper oxychloride sprays on seedlings."
+  },
+  "tomato_mosaic": {
+   "pathogen": "Mosaic virus (aphid-transmitted, per TNAU)",
+   "source": "tnau_horti",
+   "symptoms": "Plant stunted; leaves show light and dark green mottling and become distorted, puckered and smaller than normal.",
+   "conditions": "Spread by aphids; the virus survives in other crops and weeds.",
+   "similar": {
+    "tomato_leaf_curl": "Leaf curl makes leaves cup upward and yellow between the veins; mosaic gives a light/dark green patchwork."
+   },
+   "cultural": "Raise the nursery under net. Remove weed hosts. Grow barrier crops (maize or sorghum) around the field. Pull out and destroy infected plants early.",
+   "chemicals": "There is no cure for a virus. TNAU lists sprays against the insect vector (imidacloprid, dimethoate or acephate) — only on officer advice."
+  },
+  "tomato_leaf_curl": {
+   "pathogen": "Leaf curl virus (whitefly-transmitted, per TNAU)",
+   "source": "tnau_horti",
+   "symptoms": "Leaf margins curl upward into a cup shape; leaves are small with yellowing between the veins; short internodes make the plant stunted.",
+   "conditions": "Spread by whiteflies; common in tomato and chillies.",
+   "similar": {
+    "tomato_mosaic": "Mosaic gives light and dark green mottling without strong upward cupping.",
+    "tomato_spider_mite": "Mite damage gives fine pale speckles and webbing under the leaf."
+   },
+   "cultural": "Raise the nursery under net. Yellow sticky traps to monitor whiteflies. Barrier crops of maize or sorghum. Remove weed hosts and infected plants.",
+   "chemicals": "There is no cure for a virus. TNAU lists sprays against the whitefly vector (imidacloprid, dimethoate or acephate) — only on officer advice."
+  },
+  "tomato_leaf_mold": {
+   "pathogen": "Passalora fulva (fungus)",
+   "source": "umn_leafmold",
+   "symptoms": "Pale green to yellow spots on the upper side of older leaves, with olive-green to grey velvety mould on the underside; leaves later die.",
+   "conditions": "Very high humidity; most common in greenhouses and poly-tunnels.",
+   "similar": {
+    "tomato_late_blight": "Late blight makes large brown blighted patches that spread fast, not velvety mould under yellow spots."
+   },
+   "cultural": "Lower the humidity: space plants, improve air movement, avoid wetting leaves, remove infected leaves.",
+   "chemicals": "Not listed in our TNAU sources — ask the agriculture officer."
+  },
+  "tomato_spider_mite": {
+   "pathogen": "Two-spotted spider mite, Tetranychus urticae (pest, not a disease)",
+   "source": "uky_mite",
+   "symptoms": "Fine pale speckles on the leaves, later bronzing and drying; heavy attacks make fine webbing over the plant. Tiny mites are seen on the underside of leaves with a hand lens, or by shaking a leaf over white paper.",
+   "conditions": "Hot, dry weather; leaves can drop within a few weeks.",
+   "similar": {
+    "tomato_leaf_curl": "Leaf curl makes leaves cup upward and small, without webbing."
+   },
+   "cultural": "Check the underside of leaves. Remove badly infested leaves. Avoid water stress.",
+   "chemicals": "Not listed for tomato in our TNAU sources — ask the agriculture officer."
+  },
+  "tomato_healthy": {
+   "healthy": true,
+   "source": "tnau_horti"
+  },
+  "potato_early_blight": {
+   "pathogen": "Alternaria solani (fungus)",
+   "source": "tnau_eagri_potato",
+   "symptoms": "Brown-black dead spots, angular or oval, with concentric rings; spots join and spread over the leaf.",
+   "conditions": "Dry warm weather with intermittent rain, a weak or poorly manured crop.",
+   "similar": {
+    "potato_late_blight": "Late blight starts as water-soaked spots that turn purple-brown to black, with white growth under the leaf."
+   },
+   "cultural": "Keep the crop well fed and vigorous; remove infected debris; crop rotation.",
+   "chemicals": "Not detailed in our TNAU source — ask the agriculture officer."
+  },
+  "potato_late_blight": {
+   "pathogen": "Phytophthora infestans (oomycete)",
+   "source": "tnau_eagri_potato",
+   "symptoms": "Water-soaked leaf spots that grow, turn purple-brown and then black, with white growth on the underside; spreads to stems, which can break; tubers show purplish-brown rot.",
+   "conditions": "Humidity above 90 %, cool temperatures and cloudy, rainy days.",
+   "similar": {
+    "potato_early_blight": "Early blight spots are dry, brown-black with concentric rings."
+   },
+   "cultural": "Use healthy seed tubers; resistant varieties; avoid injuring tubers at harvest; remove infected tubers before storage.",
+   "chemicals": "TNAU e-Agri lists protective sprays of mancozeb or zineb before and during the disease season."
+  },
+  "potato_healthy": {
+   "healthy": true,
+   "source": "tnau_eagri_potato"
+  },
+  "maize_rust": {
+   "pathogen": "Puccinia sorghi (fungus)",
+   "source": "tnau_agri",
+   "symptoms": "Brown powdery pustules on both surfaces of the leaf.",
+   "conditions": "Cool temperature and high humidity.",
+   "similar": {
+    "maize_leaf_blight": "Leaf blight gives long cigar-shaped tan lesions, not small powdery pustules.",
+    "maize_gray_leaf_spot": "Grey leaf spot gives narrow rectangular grey-tan lesions between the veins."
+   },
+   "cultural": "Remove the alternate host weed (Oxalis) around the field.",
+   "chemicals": "Not detailed for maize rust in our TNAU source — ask the agriculture officer."
+  },
+  "maize_leaf_blight": {
+   "pathogen": "Exserohilum turcicum (turcicum leaf blight); Helminthosporium maydis (maydis leaf blight)",
+   "source": "tnau_agri",
+   "symptoms": "Oval water-soaked spots on young plants that become long cigar-shaped tan lesions (3–15 cm), first on lower leaves; lesions join and blight the whole leaf.",
+   "conditions": "Free water on the leaf and moderate temperatures early in the wet season.",
+   "similar": {
+    "maize_gray_leaf_spot": "Grey leaf spot lesions are narrow and rectangular, limited by the veins.",
+    "maize_rust": "Rust gives small brown powdery pustules."
+   },
+   "cultural": "Seed treatment; crop rotation; remove infected crop debris.",
+   "chemicals": "TNAU lists mancozeb or zineb sprays at a 10-day interval after the disease first appears."
+  },
+  "maize_gray_leaf_spot": {
+   "pathogen": "Cercospora zeae-maydis (fungus)",
+   "source": "ncsu_gls",
+   "symptoms": "Yellow or tan rectangular spots with darker margins that lengthen and turn grey as spores form; lesions stay limited between the leaf veins.",
+   "conditions": "Warm, humid weather with long periods of leaf wetness.",
+   "similar": {
+    "maize_leaf_blight": "Leaf blight lesions are longer, cigar-shaped and not limited by veins."
+   },
+   "cultural": "Crop rotation and burying or removing infected crop residue.",
+   "chemicals": "Not detailed for grey leaf spot in our TNAU source — ask the agriculture officer."
+  },
+  "maize_healthy": {
+   "healthy": true,
+   "source": "tnau_agri"
+  },
+  "chilli_bacterial_spot": {
+   "pathogen": "Xanthomonas campestris pv. vesicatoria (bacterium)",
+   "source": "tnau_horti",
+   "symptoms": "Small circular or irregular, dark brown or black greasy spots on leaves; leaves turn yellow and fall. Stem cankers; raised water-soaked fruit spots with bacterial ooze.",
+   "conditions": "Wet weather.",
+   "similar": {},
+   "cultural": "Field sanitation and crop rotation.",
+   "chemicals": "TNAU lists Bordeaux mixture or copper oxychloride sprays on seedlings."
+  },
+  "chilli_healthy": {
+   "healthy": true,
+   "source": "tnau_horti"
+  },
+  "banana_sigatoka": {
+   "pathogen": "Mycosphaerella musicola (fungus)",
+   "source": "tnau_horti",
+   "symptoms": "Pale yellow specks on the leaf that grow into yellow oblong spots, with or without a yellow halo; spots join into large dead areas. Bunches may fail to fill and ripen unevenly.",
+   "conditions": "Intermittent rain, high humidity and temperatures around 23–25 °C; close spacing, weeds, shade and frequent irrigation increase it.",
+   "similar": {
+    "banana_xanthomonas": "Xanthomonas wilt makes whole leaves yellow and wilt, with yellow bacterial ooze from cut stems, not oblong leaf spots."
+   },
+   "cultural": "Wider spacing. Remove and destroy badly infected leaves regularly. Keep the field free of weeds.",
+   "chemicals": "TNAU lists protectant mancozeb or chlorothalonil in the wet season, propiconazole in high-risk periods, and alternating fungicides to avoid resistance."
+  },
+  "banana_xanthomonas": {
+   "pathogen": "Xanthomonas vasicola pv. musacearum (bacterium)",
+   "source": "iita_bxw",
+   "symptoms": "Leaves turn yellow and wilt; yellowish bacterial ooze comes from cut tissue; the bunch ripens early and the fruit rots; vascular bundles inside are stained yellow.",
+   "conditions": "Spread by insects visiting the male flower, by cutting tools and by infected planting material.",
+   "similar": {
+    "banana_sigatoka": "Sigatoka gives oblong yellow-to-brown leaf spots, without wilting or ooze."
+   },
+   "cultural": "Remove the male bud after the last hand forms; disinfect cutting tools; uproot and destroy infected plants; use clean planting material.",
+   "chemicals": "No chemical cure is listed in our source.",
+   "note": "This disease has been reported mainly in East and Central Africa. If you see these signs in Tamil Nadu, contact the agriculture officer or KVK quickly so it can be confirmed."
+  },
+  "banana_healthy": {
+   "healthy": true,
+   "source": "tnau_horti"
+  },
+  "cotton_bacterial_blight": {
+   "pathogen": "Xanthomonas axonopodis pv. malvacearum (bacterium)",
+   "source": "tnau_agri",
+   "symptoms": "Angular brown to black water-soaked leaf spots limited by the veins; veins turn black (vein blight); long black lesions on stems and branches (black arm); black sunken spots on bolls.",
+   "conditions": "Soil temperature near 28 °C, hot days of 30–40 °C, humidity around 85 %, potassium deficiency, and rain followed by bright sunshine (October–November).",
+   "similar": {
+    "cotton_leaf_curl": "Leaf curl makes leaves curl with thick veins and leafy outgrowths, without angular dark spots."
+   },
+   "cultural": "Avoid very early sowing and delayed thinning; correct potassium deficiency; remove infected crop debris.",
+   "chemicals": "Not clearly listed for bacterial blight in our TNAU source — ask the agriculture officer."
+  },
+  "cotton_leaf_curl": {
+   "pathogen": "Cotton leaf curl begomovirus complex (whitefly-transmitted)",
+   "source": "icac_clcud",
+   "symptoms": "Small vein thickening on young upper leaves, upward or downward leaf curling, thick leaves, and cup-shaped leafy outgrowths (enations) on the underside; early infection stunts the plant.",
+   "conditions": "Spread by the whitefly Bemisia tabaci.",
+   "similar": {
+    "cotton_jassid": "Jassid damage turns leaf edges yellow then reddish-brown and makes leaves cup downward, without vein thickening or enations."
+   },
+   "cultural": "Remove infected plants and weed hosts early; monitor and manage whiteflies; grow tolerant varieties recommended locally.",
+   "chemicals": "There is no cure for a virus. Manage the whitefly only on officer advice.",
+   "note": "Leaf curl is mainly a disease of North Indian cotton."
+  },
+  "cotton_jassid": {
+   "pathogen": "Cotton leafhopper / jassid, Amrasca biguttula (pest, not a disease)",
+   "source": "tnau_insects",
+   "symptoms": "Nymphs and adults suck sap from the underside of leaves; leaves turn pale yellow, edges curl inward and turn light pinkish-brown; heavy attack gives a scorched 'hopper burn'.",
+   "conditions": "Sap-sucking insect on the underside of leaves.",
+   "similar": {
+    "cotton_leaf_curl": "Leaf curl gives vein thickening and leafy outgrowths under the leaf."
+   },
+   "cultural": "Check the underside of leaves for small green hopping insects; avoid excess nitrogen.",
+   "chemicals": "Not listed for jassids in our TNAU source — ask the agriculture officer."
+  },
+  "cotton_healthy": {
+   "healthy": true,
+   "source": "tnau_agri"
+  }
+ }
+}

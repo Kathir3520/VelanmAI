@@ -109,7 +109,31 @@ def build_docs():
         docs.append({"id": f"use:{r['pest_id']}:{r['chemical']}", "title": f"{r['chemical']} — {p.get('name_en', r['pest_id'])}", "text_en": en, "text_ta": ta,
                      "kind": "pesticide", "pest_id": r["pest_id"], "crop": r["crop_id"], "chemical": r["chemical"],
                      "source_url": r.get("source_url"), "verified": bool(r["_verified"]), "sample": bool(r["_sample"])})
+    docs += disease_docs()
     return docs
+
+
+def disease_docs():
+    """Round 4: tomato, potato, maize, chilli, banana, cotton diseases (data/disease/knowledge.json), so typed questions use the same facts."""
+    try:
+        from . import disease
+        kb = disease._knowledge_file()
+    except Exception:
+        return []
+    out = []
+    for lab, d in (kb.get("diseases") or {}).items():
+        if d.get("rice_from_pests") or d.get("healthy"):
+            continue   # rice pests are indexed above; healthy entries have no text
+        k = disease.knowledge(lab)
+        if not k:
+            continue
+        sim = "; ".join(f"vs {disease.labels().get(o, {}).get('name_en', o)}: {t}" for o, t in (k.get("similar") or {}).items())
+        en = " ".join(x for x in (f"{k['name_en']} of {k['crop']} ({k.get('pathogen')}).", f"Symptoms: {k.get('symptoms')}", f"Favourable conditions: {k.get('conditions')}",
+                                  f"Similar problems: {sim}." if sim else "", f"Non-chemical care: {k.get('cultural')}", f"Chemicals named by the source (no dose here; confirm with the officer): {k.get('chemicals')}",
+                                  k.get("note") or "") if x)
+        out.append({"id": f"disease:{lab}", "title": k["name_en"], "text_en": en, "text_ta": "", "kind": "knowledge", "crop": k["crop"],
+                    "source_url": (k.get("source") or {}).get("url"), "verified": False, "sample": False, "aliases": k["name_ta"]})
+    return out
 
 
 def save_index():

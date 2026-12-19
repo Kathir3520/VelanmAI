@@ -20,6 +20,11 @@ Your real data pack (farm_data_real) is imported. Every row is still `verified=n
 - [ ] (skipped for now, as you asked) 30 WhatsApp voice notes (today's voice test used only synthetic robot-voice clips: 8/8 understood, but real farmer voices are needed for a true score) (Tamil farming questions, 4 regions) → convert to `.wav` in `data/test_sets/voice/` + fill `labels.csv` (audio, expected_text, expected_intent, region).
 - [ ] 4 photos for the disaster-claim demo (whole field, damage close-up, field corner, other damage).
 
+## Photo diagnosis (Round 4)
+- [ ] **Check the disease facts:** open `data/disease/knowledge.json` and compare each entry with its source link (TNAU / ICAR / extension pages). Every entry is `verified=no` until a person checks it.
+- [ ] **Real photos from Tamil Nadu fields:** 10–20 of your own photos (tomato, banana, cotton, rice; sick and healthy) → put them in `data/disease/test_sets/mine/` and list them in `labels.csv` (image, expected_label from `data/disease/labels.csv`). The current test used public datasets only.
+- [ ] Licences: the PlantVillage classifier is CC BY-SA 4.0 and the photo datasets are CC BY 4.0 (credit the authors if you publish the app; see `backend/scripts/setup_disease_models.py`).
+
 ## Decision
 - [x] **Speed:** keep `gemma4:e4b` (decided 18 Dec). Models are kept loaded and warmed up at start instead.
 
