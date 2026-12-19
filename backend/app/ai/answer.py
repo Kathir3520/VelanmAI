@@ -29,6 +29,11 @@ EXPAND = [
     (r"மண்|soil", "soil test pH"),
     (r"இயற்கை|organic|மருந்து இல்லா|without chem", "non-chemical bio options IPM"),
     (r"குலை|blast", "blast"), (r"புகையான்|hopper|bph", "brown planthopper"),
+    # Round 4: common non-disease problems (data/disease/conditions.json)
+    (r"காய்|வாடு|வாடி|வறட்சி|தண்ணி இல்ல|தண்ணீர் இல்ல|dry|drying|wilt|drought|no water", "water shortage drought wilting drying leaves"),
+    (r"தேங்|வெள்ளம்|waterlog|flood|stagnant", "waterlogging too much water drain"),
+    (r"ஓட்டை|துளை|தின்|holes|eaten|chew", "insect chewing holes leaves eaten"),
+    (r"பழைய இலை|கீழ் இலை|old leaves|lower leaves", "old leaves drying naturally"),
 ]
 WEATHER_RX = re.compile(r"மழை|வானிலை|காற்று|வெயில்|rain|weather|wind|forecast", re.I)
 

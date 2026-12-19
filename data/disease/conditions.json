@@ -1,0 +1,68 @@
+{
+ "_about": "Common crop problems that are NOT infectious diseases (water, nutrients, ageing, insects chewing). Used by Ask photo diagnosis when no disease is confirmed, and by Ask search for typed questions. Paraphrased from the cited sources (fetched 19 Dec 2026); verified=no until a person checks it. No doses: fertiliser amounts come only from the app's fertiliser plan / soil test.",
+ "_sources": {
+  "tnau_abiotic": {"title": "TNAU — Abiotic stresses and its management in agriculture (Vijayalakshmi, Crop Physiology)", "url": "https://agritech.tnau.ac.in/pdf/11.pdf"},
+  "tnau_drought": {"title": "TNAU Agritech — Stress management: effect of drought on crops", "url": "https://agritech.tnau.ac.in/agriculture/agri_drought_effect_on_crops.html"},
+  "tnau_disorders": {"title": "TNAU — Physiological and nutritional disorders in agricultural and horticultural crops (Sivakumar)", "url": "https://agritech.tnau.ac.in/pdf/10.pdf"},
+  "kerala_rice_nutrients": {"title": "Kerala Department of Agriculture — Nutrient deficiency symptoms in rice (IPNI Better Crops International)", "url": "https://keralaagriculture.gov.in/wp-content/uploads/2021/04/Nutrient-Deficiency-in-Rice.pdf"},
+  "tnau_insects": {"title": "TNAU — Insect pests of field crops and their management", "url": "http://www.agritech.tnau.ac.in/pdf/6.pdf"}
+ },
+ "conditions": {
+  "water_shortage": {
+   "name_en": "Water shortage (drought stress)", "name_ta": "தண்ணீர் பற்றாக்குறை (வறட்சி பாதிப்பு)", "source": "tnau_drought",
+   "signs": "Leaves wilt, roll and look pale and dry; leaves dry up and die early and may fall; plants stay short with small leaves. Usually many plants in a patch or the whole field are affected together, not single spots.",
+   "check": "Feel the soil near the roots — dry and cracked soil points to water shortage. Wilting that is worst at midday and recovers in the evening is typical of water stress.",
+   "care": "Irrigate, especially at the critical stages (flowering and grain or fruit formation). Mulch with crop trash (sorghum or sugarcane trash) to cut evaporation. TNAU also lists foliar nutrient sprays during critical moisture stress — ask the agriculture officer for the right one for your crop.",
+   "not_disease": true
+  },
+  "waterlogging": {
+   "name_en": "Too much water (waterlogging)", "name_ta": "அதிக தண்ணீர் தேக்கம் (நீர் தேங்குதல்)", "source": "tnau_abiotic",
+   "signs": "Leaves yellow, decay and die, plants wilt even though the soil is wet, leaves drop or droop downward. In rice, iron toxicity in waterlogged soil gives tiny brown spots from the leaf tip, orange-brown leaves and black roots.",
+   "check": "Look for standing water or soil that stays wet for days, and for dark, damaged or rotting roots.",
+   "care": "Drain the stagnant water from around the roots. Use fertilisers in balance and apply enough potash, as TNAU advises after flooding.",
+   "not_disease": true
+  },
+  "nitrogen_shortage": {
+   "name_en": "Nitrogen shortage (yellowing)", "name_ta": "தழைச்சத்து (நைட்ரஜன்) குறைபாடு — இலை மஞ்சளாதல்", "source": "kerala_rice_nutrients",
+   "signs": "Older leaves, and sometimes all leaves, turn light green to lemon yellow starting from the tip; young leaves stay greener; leaves are narrow and short; the whole field may look yellowish; fewer tillers or branches.",
+   "check": "Yellowing that is even over the leaf and the whole field, starting on older leaves, without spots or insects, points to nitrogen shortage.",
+   "care": "Give the next nitrogen (urea) split on time as per your crop plan. Ask in Ask for the fertiliser amount for your acres, or get a soil test.",
+   "not_disease": true
+  },
+  "potassium_shortage": {
+   "name_en": "Potash (potassium) shortage", "name_ta": "சாம்பல் சத்து (பொட்டாஷ்) குறைபாடு", "source": "kerala_rice_nutrients",
+   "signs": "Plants stay dark green but older leaves get yellowish-brown edges and dark brown dead spots that start at the leaf tips, then move along the edges; upper leaves are short and droopy.",
+   "check": "Brown, scorched-looking edges and tips on the older (lower) leaves first point to potash shortage.",
+   "care": "Apply potash (MOP) as per your crop plan; a soil test shows how much is needed.",
+   "not_disease": true
+  },
+  "zinc_shortage": {
+   "name_en": "Zinc shortage", "name_ta": "துத்தநாகச் சத்து குறைபாடு", "source": "kerala_rice_nutrients", "crops": ["rice"],
+   "signs": "In rice: dusty brown spots on the upper leaves of stunted plants, often 2 to 4 weeks after transplanting; uneven growth with patches of poorly growing hills; fewer tillers.",
+   "check": "Stunted, uneven patches with dusty brown spots on young and middle leaves soon after transplanting point to zinc shortage.",
+   "care": "Ask the agriculture officer or a soil test about zinc sulphate for your field.",
+   "not_disease": true
+  },
+  "phosphorus_shortage": {
+   "name_en": "Phosphorus shortage", "name_ta": "மணிச்சத்து (பாஸ்பரஸ்) குறைபாடு", "source": "kerala_rice_nutrients",
+   "signs": "Stunted, dark ('dirty') green plants with narrow, short, very erect leaves and thin stems; older leaves turn brown and die; some varieties show red or purple colour.",
+   "check": "Very dark green, upright, stunted plants with few tillers in the early weeks point to phosphorus shortage.",
+   "care": "Apply the basal phosphorus (DAP / superphosphate) as per your crop plan; a soil test shows how much is needed.",
+   "not_disease": true
+  },
+  "old_leaves": {
+   "name_en": "Old leaves drying naturally", "name_ta": "பழைய இலைகள் இயற்கையாக காய்தல்", "source": "kerala_rice_nutrients",
+   "signs": "Only the oldest, lowest leaves turn yellow and dry while the young leaves above stay green and healthy. Plants move nutrients from old leaves to young ones, so old leaves age and die first.",
+   "check": "If just a few lowest leaves are dry and the new growth is green, it is usually normal ageing; if many leaves or the young leaves dry, look for water or nutrient problems.",
+   "care": "A few dry old leaves need no treatment. Keep watering and the fertiliser plan on time; remove dead leaves if they touch the soil.",
+   "not_disease": true
+  },
+  "insect_chewing": {
+   "name_en": "Leaves eaten by insects (caterpillars, beetles)", "name_ta": "பூச்சிகள் (புழுக்கள், வண்டுகள்) இலையைத் தின்றல்", "source": "tnau_insects",
+   "signs": "Holes in leaves, leaves eaten from the edge or tip, or leaves scraped thin so only the veins remain (skeletonised); sometimes larvae, eggs or droppings are seen.",
+   "check": "Look on both sides of the leaves and at the base of the plant, in the early morning or evening, for caterpillars, eggs or beetles.",
+   "care": "Hand-pick and destroy egg masses and larvae; check how many plants are affected. Tell Ask the crop and the insect, or ask the agriculture officer before any spray.",
+   "not_disease": true
+  }
+ }
+}

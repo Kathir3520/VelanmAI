@@ -60,6 +60,39 @@ def test_gate(monkeypatch, leaf):
     assert disease.diagnose(leaf)["status"] == "unsupported"
 
 
+def test_common_problem_instead_of_disease(monkeypatch, leaf):
+    """Dry / yellow / eaten leaves: a non-disease answer when the photo models do not clearly point to a disease."""
+    _fake(monkeypatch, {"cotton_jassid": 0.4, "cotton_healthy": 0.35, "cotton_leaf_curl": 0.25}, top_sim=0.55, gemma="cond:water_shortage")
+    d = disease.diagnose(leaf)
+    assert d["status"] == "condition" and d["condition"] == "water_shortage" and d["candidates"] == []
+    _fake(monkeypatch, {"blast": 0.8, "brown_spot": 0.1, "healthy": 0.1}, gemma="cond:old_leaves")   # models clearly say blast
+    d = disease.diagnose(leaf)
+    assert d["status"] == "uncertain" and d["condition"] == "old_leaves" and d["final"] is None
+    _fake(monkeypatch, {"potato_early_blight": 0.55, "potato_late_blight": 0.28, "potato_healthy": 0.17}, gemma="potato_early_blight")
+    assert disease.diagnose(leaf)["status"] == "uncertain"          # field-photo look-alike in second place: not sure
+    for cid in disease._conditions()["conditions"]:
+        c = disease.condition(cid)
+        assert c["source"]["url"] and c["name_ta"] and not re.search(r"\d\s*(g|ml|kg|%)\b", c["care"])
+
+
+def test_common_problem_answer_both_languages():
+    from backend.app.ai import agent
+    d = {"engine": "disease", "status": "condition", "condition": "water_shortage", "candidates": [], "crop": "maize", "crop_certain": True, "seen": "dry rolled leaves"}
+    for lang, word in (("ta", "தண்ணீர் பற்றாக்குறை"), ("en", "Water shortage")):
+        facts, rules, fb, extra, src = agent.answer_photo({"slots": {}}, lang, d)
+        assert word in extra["head"] and "1551" in extra["tail"] and src
+        assert "Never name a pesticide" in rules
+    _, _, _, extra, _ = agent.answer_photo({"slots": {}}, "en", {**d, "status": "uncertain", "condition": "old_leaves",
+                                                                "candidates": [{"pest_id": "blast"}, {"pest_id": "brown_spot"}], "crop": "rice"})
+    assert "Old leaves drying naturally" in extra["tail"]
+
+
+def test_typed_dry_leaf_question_finds_common_problem_pages():
+    from backend.app.ai import answer
+    hits, _, _ = answer.retrieve("my maize leaves are drying, no water for 10 days", "my maize leaves are drying, no water for 10 days", None)
+    assert any(h["id"] == "condition:water_shortage" for h in hits)
+
+
 def test_blurry_photo_asks_for_retake(tmp_path):
     Image.new("RGB", (640, 480), (90, 140, 70)).save(tmp_path / "flat.jpg")
     d = disease.diagnose(tmp_path / "flat.jpg")

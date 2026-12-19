@@ -552,7 +552,30 @@ def answer_photo(st, lang, d, text=""):
     if status == "not_plant":
         return {}, "", T("bot.dx.notPlant", lang), {"template_only": True, "photo_request": True}, []
     if status == "unsupported":
-        return {}, "", T("bot.dx.unsupported", lang), {"template_only": True, "tail": T("bot.dx.expert", lang)}, []
+        return {}, "", T("bot.dx.unsupported", lang), {"template_only": True, "photo_request": True,
+                                                      "tail": " ".join([T("bot.dx.notAlwaysDisease", lang), T("bot.dx.expert", lang)])}, []
+    if status == "condition":
+        c = disease.condition(d.get("condition") or "")
+        if c:
+            alt = disease.knowledge(d["candidates"][0]["pest_id"]) if d.get("candidates") else None
+            head = [T("bot.dx.crop", lang, crop=crop_name)] if crop_name and d.get("crop_certain") else []
+            head += [T("bot.dx.condition", lang, name=c["name_ta"] if ta else c["name_en"]), T("bot.dx.sure.condition", lang)]
+            facts = {"problem": {k: c.get(k) for k in ("name_en", "signs", "check", "care")}, "not_an_infection": True}
+            if d.get("seen"):
+                facts["visible_in_photo"] = d["seen"]
+            if alt:
+                facts["other_possibility"] = {k: alt.get(k) for k in ("name_en", "symptoms")}
+            rules = ("The app has ALREADY told the farmer that this looks like the problem in FACTS (not an infection) and adds the safety lines.\n"
+                     "Write 4 to 6 short lines, each starting with '- ', in this order: what is visible in the photo; how to check it in the field "
+                     "(from 'check'); what to do today (from 'care'); how to prevent it next time" +
+                     ("; one line on how to tell it apart from 'other_possibility'" if alt else "") + ".\n"
+                     "Use only FACTS. Never name a pesticide or give a dose or amount. Do NOT mention 1551, the officer or a new photo.")
+            tail = ([T("bot.dx.conditionAlt", lang, name=nm(alt))] if alt else []) + [T("bot.dx.expert", lang), T("bot.dx.limit", lang)]
+            if c.get("source", {}).get("title"):
+                tail.append(T("bot.dx.reference", lang, title=c["source"]["title"]))
+            src = [{"title": c["source"].get("title"), "url": c["source"].get("url"), "verified": False}] if c.get("source", {}).get("url") else []
+            fb = " ".join(x for x in (T("bot.ask.symptomsAre", lang, text=c["signs"]), T("bot.ask.ipmFirst", lang, text=c["care"])) if x)
+            return facts, rules, fb, {"head": " ".join(head), "tail": " ".join(tail), "blocks": True}, src
     final = d.get("final")
     cands = [c["pest_id"] for c in d.get("candidates", [])]
     infos = [disease.knowledge(c) for c in ([final] if final else []) + [c for c in cands if c != final]]
@@ -595,7 +618,9 @@ def answer_photo(st, lang, d, text=""):
     if final and main.get("threshold"):
         tail.append(sent(T("bot.ask.chemOnlyIf", lang, text=main["threshold"])))
     if not final:
-        tail.append(T("bot.dx.unsureNext", lang))
+        oc = disease.condition(d.get("condition") or "") if d.get("condition") else None
+        tail += [T("bot.dx.unsureNext", lang)] + ([T("bot.dx.conditionOr", lang, name=oc["name_ta"] if ta else oc["name_en"])] if oc
+                                                  else [T("bot.dx.notAlwaysDisease", lang)])
     tail += [T("bot.dx.expert", lang), T("bot.dx.limit", lang)]
     if ref:
         tail.append(ref)

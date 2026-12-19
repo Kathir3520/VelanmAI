@@ -41,6 +41,7 @@ PLANT_SIM_MIN = 0.30   # nearest reference photo similarity below this = probabl
 UNSUPPORTED_SIM = 0.50 # below this (and the farmer did not name one of our crops) = crop / problem not in our data
 STRICT_CROPS = {"tomato", "potato", "maize", "chilli"}
 SURE_SCORE = 0.70      # "fairly sure" level; also the level at which a Gemma UNSURE does not block a rice / cotton / banana answer
+WEAK_SIM = 0.65        # 5th percentile of the nearest-photo similarity for supported held-out photos (PlantDoc)
 
 
 # ---------------------------------------------------------------- data
@@ -58,6 +59,23 @@ def _knowledge_file():
 @lru_cache(maxsize=1)
 def _kb():
     return _knowledge_file()
+
+
+@lru_cache(maxsize=1)
+def _conditions():
+    p = BASE / "conditions.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"conditions": {}, "_sources": {}}
+
+
+COND = "cond:"   # prefix of non-disease problems (water, nutrients, ageing, insects chewing) in the vision check
+
+
+def condition(cid: str) -> dict | None:
+    """A common non-disease problem (data/disease/conditions.json), with its source."""
+    c = (_conditions()["conditions"] or {}).get(cid.removeprefix(COND))
+    if not c:
+        return None
+    return {**c, "id": cid.removeprefix(COND), "source": _conditions()["_sources"].get(c.get("source"), {})}
 
 
 def available() -> bool:
@@ -199,12 +217,15 @@ def vision_check(im: Image.Image, cands: list[str], crop_hint: str | None) -> di
     kb = [knowledge(c) for c in cands]
     lines = [f"- {k['label']}: {k['name_en']} ({k['crop']}). Signs: {k.get('symptoms') or 'green healthy leaf, no spots, streaks, curling or damage'}"
              for k in kb if k]
-    prompt = ("You are a plant pathologist checking a farmer's photo.\n"
+    lines += [f"- {COND}{cid}: {c['name_en']} (any crop; not an infection). Signs: {c['signs']}" for cid, c in (_conditions()["conditions"] or {}).items()]
+    prompt = ("You are a plant pathologist checking a farmer's photo. Leaves often dry or yellow from water, nutrients or age, not only from disease.\n"
               "1) is_plant: true only if the photo shows a plant, leaf, stem, fruit or crop.\n"
               f"2) crop: the crop you see, one word in English (one of: {', '.join(CROPS)}, or 'other' if it is another plant, or 'unknown').\n"
               + (f"   The farmer says the crop is: {crop_hint}.\n" if crop_hint else "") +
               "3) seen: one short sentence describing the visible spots, colours, lesions, curling, insects or damage.\n"
-              "4) answer: exactly one id from this list that matches what you see, or UNSURE if none clearly matches:\n" + "\n".join(lines) +
+              "4) answer: exactly one id from this list that matches what you see, or UNSURE if none clearly matches. "
+              f"Choose a '{COND}' id ONLY when there are no distinct spots, lesions, streaks, rings, mould or curling — "
+              "distinct spots or streaks mean an infection id or UNSURE:\n" + "\n".join(lines) +
               "\n5) fits: the visible signs that fit your answer; against: visible signs that do not fit or point to another id. Be brief. Do not guess.")
     try:
         m = llm.chat([{"role": "user", "content": prompt, "images": [vision.b64_jpeg(im)]}], fmt=CHECK_SCHEMA, temperature=0, timeout=90)
@@ -212,7 +233,7 @@ def vision_check(im: Image.Image, cands: list[str], crop_hint: str | None) -> di
     except Exception as e:
         log.warning("disease vision check failed: %s", e)
         return {"is_plant": None, "crop": "unknown", "seen": "", "answer": "UNSURE", "error": str(e)[:120]}
-    if out.get("answer") not in cands:
+    if out.get("answer") not in cands and not (str(out.get("answer", "")).startswith(COND) and condition(out["answer"])):
         out["answer"] = "UNSURE"
     out["crop"] = (out.get("crop") or "unknown").strip().lower()
     return out
@@ -244,10 +265,11 @@ def diagnose(path, crop_hint: str | None = None, use_llm: bool = True, check_qua
     # not a plant: Gemma says so, or nothing in our reference photos is even close (car 0.15, cup 0.10 on the test photos)
     if ver.get("is_plant") is False or ms["top_sim"] < PLANT_SIM_MIN:
         return {**base, "status": "not_plant", "final": None, "candidates": [], "matches": []}
+    cond = ver.get("answer") if str(ver.get("answer", "")).startswith(COND) else None
     # a plant, but far from every reference photo of our 7 crops (held-out supported photos: 5th percentile 0.65;
     # a coconut leaf 0.42) → a crop or problem we have no data for. Gemma's crop word alone is not trusted (it said
     # "other" for clear cotton and tomato leaves in testing).
-    if not hint and ms["top_sim"] < UNSUPPORTED_SIM:
+    if not hint and ms["top_sim"] < UNSUPPORTED_SIM and not cond:
         return {**base, "status": "unsupported", "final": None, "candidates": [], "matches": []}
     # Gemma must not contradict the photo models: it may agree or say UNSURE (it often says UNSURE on correct photos),
     # but if it picks another candidate or another of our crops, the answer becomes "not sure".
@@ -258,19 +280,36 @@ def diagnose(path, crop_hint: str | None = None, use_llm: bool = True, check_qua
     # 0.6 for bacterial leaf blight with Gemma UNSURE — that must stay "not sure").
     agree = not use_llm or ver.get("answer") == top or (ver.get("answer") == "UNSURE" and not strict and s1 >= SURE_SCORE)
     clear = s1 >= SCORE_MIN and (s1 - s2) >= MARGIN_MIN
+    second = ranked[1][0] if len(ranked) > 1 else None
+    if strict and second and second in ((knowledge(top) or {}).get("similar") or {}) and s1 < SURE_SCORE:
+        clear = False   # field photo, and the runner-up is a documented look-alike (potato late blight scored 0.55 as early blight)
     crop_ok = hint or ver.get("crop") not in CROPS or ver["crop"] == labels()[top]["crop"]
     if agree and clear and crop_ok:
         final, status = top, "confident"
         cand = [top] + [k for k, _ in ranked[1:3] if labels()[k]["crop"] == labels()[top]["crop"] and fused[k] >= 0.1]
+    elif cond and not (clear and ms["top_sim"] >= WEAK_SIM and labels()[top]["kind"] != "healthy"):
+        # Gemma sees a non-disease problem (drying, yellowing, insect holes …) and the photo models do NOT clearly point to a
+        # disease: say that, "likely" only. (When the models clearly point to a disease, Gemma's pick only makes it "not sure":
+        # in testing it called real brown spot "old leaves" and blast "waterlogging".)
+        alt = top if (s1 >= 0.35 and ms["top_sim"] >= WEAK_SIM and labels()[top]["kind"] != "healthy") else None
+        base["crop_certain"] = bool(hint) or ver.get("crop") == labels()[top]["crop"]
+        return {**base, "status": "condition", "final": None, "condition": cond.removeprefix(COND),
+                "candidates": [{"pest_id": alt}] if alt else [], "matches": []}
     else:
         final, status = None, "uncertain"
         same = lambda k: labels()[k]["crop"] == labels()[top]["crop"]   # "may be A or B": both of the same crop
         cand = list(dict.fromkeys([top] + ([ver["answer"]] if ver.get("answer") in fused and same(ver["answer"]) else [])
                                   + [k for k, _ in ranked[1:] if same(k)][:1]))[:2]
+    if cond and not final:
+        base["condition"] = cond.removeprefix(COND)   # "not sure" answer also mentions the non-disease possibility
     show = final or cand[0]
     matches = [n for n in ms["neighbours"] if n["label"] == show][:3]
     # the crop line is shown only when the photo models and Gemma do not disagree about the crop
     base["crop_certain"] = bool(hint) or bool(final) or ver.get("crop") == labels()[top]["crop"]
+    # weak match and the crop is not clear: do not list diseases of a crop that may not be in the photo (a withered
+    # maple leaf was "may be cotton bacterial blight or jassid") — say we cannot identify it
+    if not final and not base["crop_certain"] and ms["top_sim"] < WEAK_SIM:
+        return {**base, "status": "unsupported", "final": None, "candidates": [], "matches": []}
     base["gemma_agrees"] = ver.get("answer") == top
     return {**base, "status": status, "final": final, "candidates": [{"pest_id": c} for c in cand],
             "confidence_level": "fairly_sure" if final and s1 >= SURE_SCORE else ("likely" if final else "not_sure"),

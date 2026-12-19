@@ -109,8 +109,25 @@ def build_docs():
         docs.append({"id": f"use:{r['pest_id']}:{r['chemical']}", "title": f"{r['chemical']} — {p.get('name_en', r['pest_id'])}", "text_en": en, "text_ta": ta,
                      "kind": "pesticide", "pest_id": r["pest_id"], "crop": r["crop_id"], "chemical": r["chemical"],
                      "source_url": r.get("source_url"), "verified": bool(r["_verified"]), "sample": bool(r["_sample"])})
-    docs += disease_docs()
+    docs += disease_docs() + condition_docs()
     return docs
+
+
+def condition_docs():
+    """Round 4: water shortage, waterlogging, nutrient shortages, old leaves, insect chewing (data/disease/conditions.json)."""
+    try:
+        from . import disease
+        cs = disease._conditions()
+    except Exception:
+        return []
+    out = []
+    for cid in (cs.get("conditions") or {}):
+        c = disease.condition(cid)
+        en = f"{c['name_en']} — not a disease. Signs: {c['signs']} How to check: {c['check']} What to do: {c['care']}"
+        out.append({"id": f"condition:{cid}", "title": c["name_en"], "text_en": en, "text_ta": "", "kind": "knowledge",
+                    "source_url": c["source"].get("url"), "verified": False, "sample": False,
+                    "aliases": c["name_ta"]})
+    return out
 
 
 def disease_docs():

@@ -153,37 +153,38 @@
    "right": 17
   }
  },
- "seconds_per_photo": 0.11,
+ "seconds_per_photo": 0.1,
  "full_pipeline": {
   "banana": {
    "n": 10,
-   "secs": 57.90117573738098,
-   "uncertain": 7,
-   "right_in_candidates": 7,
-   "confident_right": 3
+   "secs": 143.52900314331055,
+   "uncertain": 9,
+   "right_in_candidates": 9,
+   "confident_right": 1
   },
   "cotton": {
    "n": 10,
-   "secs": 65.11957502365112,
-   "confident_right": 5,
-   "uncertain": 5,
-   "right_in_candidates": 5
+   "secs": 145.23660826683044,
+   "confident_right": 4,
+   "uncertain": 6,
+   "right_in_candidates": 6
   },
   "plantdoc": {
    "n": 10,
-   "secs": 43.55305314064026,
+   "secs": 103.89129137992859,
    "confident_right": 1,
    "retake": 3,
    "right_in_candidates": 4,
-   "uncertain": 5,
-   "unsupported": 1
+   "uncertain": 4,
+   "unsupported": 1,
+   "condition": 1
   },
   "rice": {
    "n": 10,
-   "secs": 67.16359043121338,
-   "confident_right": 6,
-   "uncertain": 4,
-   "right_in_candidates": 4
+   "secs": 150.7973906993866,
+   "confident_right": 3,
+   "uncertain": 7,
+   "right_in_candidates": 7
   },
   "edge": {
    "n": 4,

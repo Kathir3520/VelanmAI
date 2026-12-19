@@ -106,7 +106,7 @@ def main():
                 continue
             print(f"{src:9} n={f['n']}  confident right {f['confident_right']}  confident WRONG {f['confident_wrong']}  "
                   f"not sure {f['uncertain']} (right one among the shown options {f['right_in_candidates']})  "
-                  f"other {f['not_plant'] + f['unsupported'] + f['retake']}  {f['secs'] / f['n']:.1f} s/photo")
+                  f"common-problem answer {f['condition']}  other {f['not_plant'] + f['unsupported'] + f['retake']}  {f['secs'] / f['n']:.1f} s/photo")
     (disease.BASE / "eval_results.json").write_text(json.dumps(out, indent=1))
 
 

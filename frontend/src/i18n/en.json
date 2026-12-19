@@ -593,7 +593,8 @@
       "looksLike": "Suspected problem: {{name}} — {{pathogen}}.",
       "sure": {
         "fairly_sure": "How sure: fairly sure — the photo matches our reference photos and the leaf signs agree.",
-        "likely": "How sure: likely, but not certain — the signs match, with some doubt."
+        "likely": "How sure: likely, but not certain — the signs match, with some doubt.",
+        "condition": "How sure: likely, from the photo only — check the field to confirm."
       },
       "mayBe": "It may be {{names}}. I cannot be sure from this photo.",
       "healthy": "The leaf looks healthy — no disease signs matched.",
@@ -612,7 +613,11 @@
         "chilli": "Chilli / capsicum",
         "banana": "Banana",
         "cotton": "Cotton"
-      }
+      },
+      "condition": "This looks like: {{name}} — not an infection.",
+      "conditionAlt": "If spots keep spreading over the next days, it may instead be {{name}} — then send a new photo.",
+      "notAlwaysDisease": "Leaves can also dry or turn yellow from too little or too much water, old age or fertiliser shortage — not every dry leaf is a disease.",
+      "conditionOr": "It may also be {{name}}, not an infection — check the soil water, which leaves are affected, and your fertiliser schedule."
     }
   },
   "dose": {
