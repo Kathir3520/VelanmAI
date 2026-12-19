@@ -246,6 +246,24 @@ export function ChatScreen() {
   )
 }
 
+/** Answer text with structure: a short line ending in ':' is a section heading (bold), '- ' lines are bullet points. */
+function AnswerText({ text }: { text: string }) {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
+  return (
+    <>
+      {lines.map((l, i) => {
+        if (l.length <= 48 && /[:：]$/.test(l) && !l.startsWith('- ')) {
+          return <div key={i} className={`font-semibold text-ink ${i ? 'mt-2.5' : ''}`}>{l.replace(/[:：]$/, '')}</div>
+        }
+        if (l.startsWith('- ') || l.startsWith('• ')) {
+          return <div key={i} className="flex gap-2 pl-0.5"><span aria-hidden className="text-primary">•</span><span className="min-w-0">{l.slice(2)}</span></div>
+        }
+        return <div key={i} className={i ? 'mt-1' : ''}>{l}</div>
+      })}
+    </>
+  )
+}
+
 function UserBubble({ m }: { m: Msg }) {
   return (
     <div className="flex justify-end">
@@ -272,7 +290,7 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
         </div>
       )}
       <div className={`max-w-[92%] rounded-xl rounded-bl-sm px-4 py-3 text-[16px] leading-relaxed break-words whitespace-pre-line [overflow-wrap:anywhere] ${m.error ? 'bg-danger-light text-danger' : 'bg-white border border-line'}`}>
-        {m.text ? m.text : m.streaming ? (m.steps[m.steps.length - 1] === 'photo' ? <span className="text-muted">{t('ask.checkingPhoto')} <TypingDots /></span> : <TypingDots />) : null}
+        {m.text ? <AnswerText text={m.text} /> : m.streaming ? (m.steps[m.steps.length - 1] === 'photo' ? <span className="text-muted">{t('ask.checkingPhoto')} <TypingDots /></span> : <TypingDots />) : null}
         {m.error && <div className="mt-1 text-[15px] flex items-center gap-1"><AlertTriangle size={16} /> {t('ask.notSure')}</div>}
         {!m.streaming && m.text && !m.error && (
           <div className="mt-2 flex items-center gap-2 flex-wrap">

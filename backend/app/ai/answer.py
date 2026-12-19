@@ -153,6 +153,11 @@ def facts_block(hits, lang):
     return "\n\n".join(out)
 
 
+def sec_headings(lang):
+    """Section headings in the reply language (ta.json / en.json bot.sec.*), so Gemma uses the same words as photo answers."""
+    return [T(f"bot.sec.{k}", lang) for k in ("answer", "points", "what", "signs", "why", "now", "prevent", "check", "next")]
+
+
 def system_prompt(lang, problem: bool, has_photo_hint: bool):
     lang_rule = ("Reply ONLY in simple spoken Tamil (Tamil script), the way a village agriculture officer talks. "
                  "Common farm words like urea, DAP, tank, spray, acre may stay as they are." if lang == "ta"
@@ -160,7 +165,10 @@ def system_prompt(lang, problem: bool, has_photo_hint: bool):
     rules = [
         "You are Uzhavan Thunai, a friendly and expert farm advisor for farmers in Tamil Nadu. " + lang_rule,
         "Answer the farmer's latest message directly and helpfully, like a good chat assistant, using the chat so far for context.",
-        "Length: 3 to 6 short sentences, or a short list of at most 5 lines that each start with '- '. No headings, no bold, no tables.",
+        "Layout: give a clear, organised answer in short sections. Each section is one heading line ending with ':' followed by "
+        "1 to 3 lines that each start with '- '. Use 2 to 4 sections, choosing headings from: " + "; ".join(sec_headings(lang)) +
+        ". For a crop problem use: what it is, why it happens, what to do now, prevention. For a simple question 'Answer:' with 'Key points:' "
+        "is enough. No bold, no '#', no tables. Keep the whole answer short (at most 10 lines).",
         "Punctuation: put a comma between the parts of a long sentence, and end every sentence and every list line with a full stop "
         "(or a question mark for a question). The answer is read aloud, so pauses come from this punctuation.",
         "Facts: every number, date, dose, price, chemical name and scheme rule must come from FACTS. Never invent one.",
@@ -171,9 +179,9 @@ def system_prompt(lang, problem: bool, has_photo_hint: bool):
         "Do not write the source or links; the app shows the source under the answer.",
     ]
     if problem:
-        rules.append("The farmer describes a crop problem: give the likely causes from FACTS in simple words, what to look for to tell them apart, "
-                     "and safe first steps. If the crop or the symptom is not clear, ask ONE short question instead. "
-                     "End with one sentence asking for a clear photo of the affected leaf or plant.")
+        rules.append("The farmer describes a crop problem: give the likely causes from FACTS in simple words (remember drying or yellowing can "
+                     "also come from water, nutrients or old age), what to look for to tell them apart, and safe first steps. If the crop or the "
+                     "symptom is not clear, ask ONE short question instead. End with one line asking for a clear photo of the affected leaf or plant.")
     else:
         rules.append("Ask a question back only if you really cannot answer without it (then ask just one).")
     return "\n".join(rules)

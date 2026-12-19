@@ -621,6 +621,20 @@
       "conditionAlt": "If spots keep spreading over the next days, it may instead be {{name}} — then send a new photo.",
       "notAlwaysDisease": "Leaves can also dry or turn yellow from too little or too much water, old age or fertiliser shortage — not every dry leaf is a disease.",
       "conditionOr": "It may also be {{name}}, not an infection — check the soil water, which leaves are affected, and your fertiliser schedule."
+    },
+    "sec": {
+      "what": "What it is:",
+      "maybe": "What it may be:",
+      "signs": "Signs to look for:",
+      "why": "Why it happens:",
+      "now": "What to do now:",
+      "prevent": "Prevention:",
+      "help": "Safety and help:",
+      "apart": "How to tell them apart:",
+      "check": "How to check in the field:",
+      "next": "Next step:",
+      "answer": "Answer:",
+      "points": "Key points:"
     }
   },
   "dose": {

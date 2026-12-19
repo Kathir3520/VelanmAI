@@ -75,16 +75,16 @@ def test_common_problem_instead_of_disease(monkeypatch, leaf):
         assert c["source"]["url"] and c["name_ta"] and not re.search(r"\d\s*(g|ml|kg|%)\b", c["care"])
 
 
-def test_common_problem_answer_both_languages():
+def test_common_problem_answer_both_languages(fake_sections):
     from backend.app.ai import agent
     d = {"engine": "disease", "status": "condition", "condition": "water_shortage", "candidates": [], "crop": "maize", "crop_certain": True, "seen": "dry rolled leaves"}
     for lang, word in (("ta", "தண்ணீர் பற்றாக்குறை"), ("en", "Water shortage")):
-        facts, rules, fb, extra, src = agent.answer_photo({"slots": {}}, lang, d)
-        assert word in extra["head"] and "1551" in extra["tail"] and src
-        assert "Never name a pesticide" in rules
-    _, _, _, extra, _ = agent.answer_photo({"slots": {}}, "en", {**d, "status": "uncertain", "condition": "old_leaves",
-                                                                "candidates": [{"pest_id": "blast"}, {"pest_id": "brown_spot"}], "crop": "rice"})
-    assert "Old leaves drying naturally" in extra["tail"]
+        _, _, text, extra, src = agent.answer_photo({"slots": {}}, lang, d)
+        assert word in text and "1551" in text and src
+    assert "How to check in the field:" in text and "No pesticide names" in fake_sections[-1]
+    _, _, text, _, _ = agent.answer_photo({"slots": {}}, "en", {**d, "status": "uncertain", "condition": "old_leaves",
+                                                               "candidates": [{"pest_id": "blast"}, {"pest_id": "brown_spot"}], "crop": "rice"})
+    assert "Old leaves drying naturally" in text
 
 
 def test_typed_dry_leaf_question_finds_common_problem_pages():
@@ -99,22 +99,40 @@ def test_blurry_photo_asks_for_retake(tmp_path):
     assert d["retake"] and d["status"] == "retake"
 
 
-def test_answer_language_safety_and_no_dose():
+@pytest.fixture()
+def fake_sections(monkeypatch):
+    """Gemma's section writer, faked: one line per asked section, plus one line with an invented dose that must be dropped."""
+    from backend.app.ai import llm
+    calls = []
+
+    def chat_json(messages, temperature=0.1, schema=None):
+        calls.append(messages[0]["content"])
+        keys = schema["required"]
+        return {k: [f"{k} line from facts.", "Spray 999 ml per tank."] for k in keys}
+    monkeypatch.setattr(llm, "chat_json", chat_json)
+    return calls
+
+
+def test_answer_sections_language_safety_and_no_dose(fake_sections):
     from backend.app.ai import agent
     d = {"engine": "disease", "status": "confident", "final": "tomato_late_blight", "candidates": [{"pest_id": "tomato_late_blight"}],
          "crop": "tomato", "crop_certain": True, "gemma_agrees": True, "seen": "brown patches", "confidence_level": "likely"}
-    for lang in ("ta", "en"):
-        facts, rules, fb, extra, src = agent.answer_photo({"slots": {}}, lang, d)
-        head_tail = extra["head"] + " " + extra["tail"]
-        assert ("தக்காளி" in extra["head"]) == (lang == "ta")
-        assert "1551" in extra["tail"] and src and src[0]["url"]
-        assert not re.search(r"\d+\s*(g|ml|kg)\b", head_tail)          # never a dose
-        assert "Phytophthora infestans" in extra["head"]                 # scientific name kept in English
+    for lang, heads in (("ta", ["இது என்ன", "ஏன் வருகிறது", "இப்போது என்ன செய்ய வேண்டும்", "தடுப்பு முறை", "பாதுகாப்பும் உதவியும்"]),
+                        ("en", ["What it is:", "Signs to look for:", "Why it happens:", "What to do now:", "Prevention:", "Safety and help:"])):
+        facts, rules, text, extra, src = agent.answer_photo({"slots": {}}, lang, d)
+        assert extra["template_only"] and extra["blocks"]
+        assert all(h in text for h in heads), text                         # the answer is in labelled sections
+        assert ("தக்காளி" in text) == (lang == "ta") and "1551" in text and src and src[0]["url"]
+        assert "999" not in text                                            # an invented dose from the model is dropped
+        assert not re.search(r"\d+\s*(g|ml|kg)\b", text)                    # never a dose
+        assert "Phytophthora infestans" in text                             # scientific name kept in English
+    assert "Write in simple spoken Tamil" in fake_sections[0]
     _, _, text, extra, _ = agent.answer_photo({"slots": {}}, "en", {**d, "status": "not_plant"})
     assert extra["template_only"] and "not look like" in text
     d2 = {**d, "status": "uncertain", "final": None, "candidates": [{"pest_id": "tomato_late_blight"}, {"pest_id": "tomato_early_blight"}]}
-    facts, rules, fb, extra, _ = agent.answer_photo({"slots": {}}, "en", d2)
-    assert "may be" in extra["head"] and "do not recommend any chemical" in rules and extra["photo_request"]
+    _, _, text, extra, _ = agent.answer_photo({"slots": {}}, "en", d2)
+    assert "may be" in text and "How to tell them apart:" in text and extra["photo_request"]
+    assert "Do NOT name any chemical" in fake_sections[-1]
 
 
 def test_photo_in_ask_uses_app_language_and_asks_nothing(monkeypatch, leaf):

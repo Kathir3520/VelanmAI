@@ -540,97 +540,127 @@ def photo_result(st):
     return disease.result(image_id, crop) if st.get("photo_v2") else vision.diagnosis_result(image_id, crop)
 
 
+SECTION_SCHEMA = {"type": "object", "properties": {k: {"type": "array", "items": {"type": "string"}} for k in ("signs", "why", "now", "prevent", "apart", "check")}}
+
+
+def sections(facts, lang, keys, guide, fallback):
+    """One Gemma call that fills named sections (each a list of short lines) from FACTS. Every line passes the number guard and the
+    unsafe-phrase check; a section left empty is filled from the data (fallback). Returns {key: [lines]}."""
+    allowed = guards.allowed_numbers(facts, [])
+    lang_rule = "simple spoken Tamil (Tamil script); technical names may stay in English" if lang == "ta" else "simple plain English"
+    prompt = (f"You are a Tamil Nadu agricultural extension officer answering a farmer. Write in {lang_rule}.\n"
+              f"Fill these sections as JSON lists of 1 to 3 short sentences each (max 18 words per sentence): {', '.join(keys)}.\n" + guide +
+              "\nUse ONLY FACTS. Every number must be copied from FACTS. Never give a pesticide dose or amount. No headings or bullet symbols inside the sentences."
+              f"\nFACTS (JSON):\n{json.dumps(facts, ensure_ascii=False, default=str)[:6000]}")
+    try:
+        out = llm.chat_json([{"role": "user", "content": prompt}], temperature=0.2, schema={**SECTION_SCHEMA, "required": list(keys)})
+    except Exception as e:
+        log.warning("sections: %s", e); out = {}
+    res = {}
+    for k in keys:
+        lines = []
+        for x in (out.get(k) or [])[:3]:
+            x = clean_script(str(x)).strip().lstrip("-•* ").strip()
+            if x and not guards.bad_numbers(x, allowed) and not guards.unsafe_phrases(x):
+                lines.append(end_stop(x))
+        res[k] = lines or [end_stop(x) for x in fallback.get(k, []) if x]
+    return res
+
+
+def layout(blocks, lang):
+    """[(section key, [lines])] → text with a heading line ('What it is:') and '- ' bullet lines; empty sections are skipped."""
+    out = []
+    for key, lines in blocks:
+        lines = [l for l in lines if l]
+        if lines:
+            out.append(T(f"bot.sec.{key}", lang))
+            out += [f"- {l}" for l in lines]
+    return "\n".join(out)
+
+
 def answer_photo(st, lang, d, text=""):
-    """Round 4 photo diagnosis answer. Code writes what is decided (crop, name or "not sure", how sure, safety, reference);
-    Gemma explains only from the knowledge facts (symptoms seen, why it fits, similar problems, causes, what to do), number-guarded."""
+    """Round 4 photo diagnosis answer, in sections (What it is / Signs / Why it happens / What to do now / Prevention /
+    Safety and help). Code writes everything decided (crop, name or "not sure", how sure, safety, reference); one Gemma call
+    fills the explanation sections from the knowledge facts only (number-guarded, never a dose)."""
     from . import disease
     ta = lang == "ta"
     nm = lambda k: f"{k['name_ta']} ({k['name_en']})" if ta else k["name_en"]
     crop_key = d.get("crop")
     crop_name = T(f"bot.dx.cropName.{crop_key}", lang) if crop_key in disease.CROPS else None
+    crop_line = [T("bot.dx.crop", lang, crop=crop_name)] if crop_name and d.get("crop_certain", True) else []
     status = d.get("status")
+    done = lambda body, src=(), **kw: ({}, "", body, {"template_only": True, "blocks": True, **kw}, list(src))
+    help_lines = lambda src_title: [T("bot.dx.expert", lang), T("bot.dx.limit", lang)] + ([T("bot.dx.reference", lang, title=src_title)] if src_title else [])
     if status == "not_plant":
-        return {}, "", T("bot.dx.notPlant", lang), {"template_only": True, "photo_request": True}, []
+        return done(T("bot.dx.notPlant", lang), photo_request=True)
     if status == "unsupported":
-        return {}, "", T("bot.dx.unsupported", lang), {"template_only": True, "photo_request": True,
-                                                      "tail": " ".join([T("bot.dx.notAlwaysDisease", lang), T("bot.dx.expert", lang)])}, []
+        return done(layout([("what", [T("bot.dx.unsupported", lang)]), ("next", [T("bot.dx.notAlwaysDisease", lang)]),
+                            ("help", [T("bot.dx.expert", lang)])], lang), photo_request=True)
     if status == "condition":
         c = disease.condition(d.get("condition") or "")
         if c:
             alt = disease.knowledge(d["candidates"][0]["pest_id"]) if d.get("candidates") else None
-            head = [T("bot.dx.crop", lang, crop=crop_name)] if crop_name and d.get("crop_certain") else []
-            head += [T("bot.dx.condition", lang, name=c["name_ta"] if ta else c["name_en"]), T("bot.dx.sure.condition", lang)]
-            facts = {"problem": {k: c.get(k) for k in ("name_en", "signs", "check", "care")}, "not_an_infection": True}
-            if d.get("seen"):
-                facts["visible_in_photo"] = d["seen"]
-            if alt:
-                facts["other_possibility"] = {k: alt.get(k) for k in ("name_en", "symptoms")}
-            rules = ("The app has ALREADY told the farmer that this looks like the problem in FACTS (not an infection) and adds the safety lines.\n"
-                     "Write 4 to 6 short lines, each starting with '- ', in this order: what is visible in the photo; how to check it in the field "
-                     "(from 'check'); what to do today (from 'care'); how to prevent it next time" +
-                     ("; one line on how to tell it apart from 'other_possibility'" if alt else "") + ".\n"
-                     "Use only FACTS. Never name a pesticide or give a dose or amount. Do NOT mention 1551, the officer or a new photo.")
-            tail = ([T("bot.dx.conditionAlt", lang, name=nm(alt))] if alt else []) + [T("bot.dx.expert", lang), T("bot.dx.limit", lang)]
-            if c.get("source", {}).get("title"):
-                tail.append(T("bot.dx.reference", lang, title=c["source"]["title"]))
+            facts = {"problem": {k: c.get(k) for k in ("name_en", "signs", "check", "care")}, "not_an_infection": True,
+                     "visible_in_photo": d.get("seen") or None, "other_possibility": {k: alt.get(k) for k in ("name_en", "symptoms")} if alt else None}
+            sec = sections(facts, lang, ("signs", "check", "now", "prevent"),
+                           "signs = what is visible in the photo and the signs of this problem; check = how to confirm it in the field (from 'check'); "
+                           "now = what to do today (from 'care'); prevent = how to avoid it next time. No pesticide names.",
+                           {"signs": [c["signs"]], "check": [c["check"]], "now": [c["care"]], "prevent": []})
             src = [{"title": c["source"].get("title"), "url": c["source"].get("url"), "verified": False}] if c.get("source", {}).get("url") else []
-            fb = " ".join(x for x in (T("bot.ask.symptomsAre", lang, text=c["signs"]), T("bot.ask.ipmFirst", lang, text=c["care"])) if x)
-            return facts, rules, fb, {"head": " ".join(head), "tail": " ".join(tail), "blocks": True}, src
+            body = layout([("what", crop_line + [T("bot.dx.condition", lang, name=c["name_ta"] if ta else c["name_en"]), T("bot.dx.sure.condition", lang)]),
+                           ("signs", sec["signs"]), ("check", sec["check"]), ("now", sec["now"]), ("prevent", sec["prevent"]),
+                           ("help", ([T("bot.dx.conditionAlt", lang, name=nm(alt))] if alt else []) + help_lines(c["source"].get("title")))], lang)
+            return done(body, src)
     final = d.get("final")
     cands = [c["pest_id"] for c in d.get("candidates", [])]
     infos = [disease.knowledge(c) for c in ([final] if final else []) + [c for c in cands if c != final]]
     infos = [i for i in infos if i]
     if not infos:
-        return {}, "", T("bot.ask.notSure", lang), {"template_only": True, "photo_request": True}, []
+        return done(T("bot.ask.notSure", lang), photo_request=True)
     main = infos[0]
     sources = [{"title": i["source"].get("title"), "url": i["source"].get("url"), "verified": False} for i in infos if i.get("source", {}).get("url")]
-    ref = T("bot.dx.reference", lang, title=infos[0]["source"].get("title") or "TNAU") if infos[0].get("source") else ""
-    head = [T("bot.dx.crop", lang, crop=crop_name)] if crop_name and d.get("crop_certain", True) else []
+    ref_title = (main.get("source") or {}).get("title")
     if final and main.get("healthy"):
-        head.append(T("bot.dx.healthy", lang))
-        return {}, "", " ".join(head), {"template_only": True, "tail": " ".join([T("bot.ask.healthyTail", lang), T("bot.dx.limit", lang)])}, sources
+        return done(layout([("what", crop_line + [T("bot.dx.healthy", lang)]), ("next", [T("bot.ask.healthyTail", lang)]),
+                            ("help", [T("bot.dx.limit", lang)])], lang), sources)
+    keep = ("name_en", "pathogen", "kind", "symptoms", "conditions", "similar", "cultural", "chemicals", "note", "threshold")
+    facts = {"crop": main["crop"], "confident": bool(final), "candidates": [{k: i.get(k) for k in keep} for i in infos[:2]],
+             "visible_in_photo": d.get("seen") if d.get("gemma_agrees") else None}
     if final:
-        head.append(T("bot.dx.looksLike", lang, name=nm(main), pathogen=main.get("pathogen") or "-"))
-        head.append(T(f"bot.dx.sure.{d.get('confidence_level') or 'likely'}", lang))
+        viral = main.get("kind") == "viral"
+        sec = sections(facts, lang, ("signs", "why", "now", "prevent"),
+                       "signs = what is visible in the photo (from 'visible_in_photo' if given) and the documented signs, and how it differs from the "
+                       "similar problem in 'similar'; why = the cause and the weather or field conditions that help it spread; now = what to do today: "
+                       "non-chemical / cultural steps first, then " +
+                       ("say clearly that no chemical can cure a virus and do NOT name any product; " if viral else
+                        "you may name a chemical ONLY exactly as written in 'chemicals', with no dose, and say to confirm with the agriculture officer first; ") +
+                       "prevent = how to prevent it next time. If 'note' exists, include it in 'why'.",
+                       {"signs": [main.get("symptoms")], "why": [main.get("conditions")], "now": [main.get("cultural")], "prevent": []})
+        bad = main["name_en"].lower()   # a line that tells the farmer to "use" the disease itself is a model mix-up: drop it
+        sec["now"] = [l for l in sec["now"] if bad not in l.lower()] or [end_stop(main.get("cultural") or "")]
+        safety = ([T("bot.dx.chemNote", lang)] if main.get("chemicals") else []) + \
+                 ([sent(T("bot.ask.chemOnlyIf", lang, text=main["threshold"]))] if main.get("threshold") else [])
+        what = crop_line + [T("bot.dx.looksLike", lang, name=nm(main), pathogen=main.get("pathogen") or "-"),
+                            T(f"bot.dx.sure.{d.get('confidence_level') or 'likely'}", lang)]
+        body = layout([("what", what), ("signs", sec["signs"]), ("why", sec["why"]), ("now", sec["now"]), ("prevent", sec["prevent"]),
+                       ("help", safety + help_lines(ref_title))], lang)
     else:
-        head.append(T("bot.dx.mayBe", lang, names=T("bot.ask.or", lang).join(nm(i) for i in infos[:2])))
-    facts = {"crop": main["crop"], "confident": bool(final),
-             "why_suspected": "the photo is closest to verified reference photos of this problem" + (" and the leaf check agreed" if d.get("gemma_agrees") else ""),
-             "candidates": [{k: i.get(k) for k in ("name_en", "pathogen", "kind", "symptoms", "conditions", "similar", "cultural", "chemicals", "note", "threshold")}
-                            for i in infos[:2]]}
-    if d.get("gemma_agrees") and d.get("seen"):   # the vision model's own description, only when it agreed with the decision
-        facts["visible_in_photo"] = d["seen"]
-    rules = ("The app has ALREADY told the farmer the crop and the suspected problem (or that it is not sure), and adds the safety lines itself.\n"
-             "Write 4 to 6 short lines, each starting with '- ', in this order: "
-             + ("what is visible in the photo (from 'visible_in_photo'); " if facts.get("visible_in_photo") else "the signs to look for on the leaf (from 'symptoms'); ")
-             + "why it is suspected (from 'why_suspected' and the symptoms); how it differs from the similar problem in FACTS; "
-             "what causes it or helps it spread; what to do today, non-chemical / cultural steps first; prevention.\n"
-             "Never say the photo does not match or shows no signs — the decision is already made.\n"
-             + ("If 'confident' is false: say how the farmer can tell the candidates apart, and do not recommend any chemical.\n" if not final else
-                "You may name a chemical only exactly as written in FACTS 'chemicals', never a dose or amount, and say to confirm with the agriculture officer first.\n")
-             + "Use only FACTS. Do NOT repeat the problem name at the start. Do NOT mention the photo quality, 1551, the officer or sending a new photo "
-             "(the app adds those). If a FACTS 'note' exists, include it. Technical names may stay in English inside the sentence.")
-    fb = [T("bot.ask.symptomsAre", lang, text=main["symptoms"]) if main.get("symptoms") else "",
-          T("bot.ask.ipmFirst", lang, text=main["cultural"]) if (final and main.get("cultural")) else ""]
-    tail = []
-    if final and main.get("chemicals"):
-        tail.append(T("bot.dx.chemNote", lang))
-    if final and main.get("threshold"):
-        tail.append(sent(T("bot.ask.chemOnlyIf", lang, text=main["threshold"])))
-    if not final:
+        sec = sections(facts, lang, ("apart", "now"),
+                       "apart = how the farmer can tell the candidates apart in the field (compare their 'symptoms' and 'similar'); "
+                       "now = safe non-chemical steps that help in either case (from 'cultural'). Do NOT name any chemical.",
+                       {"apart": [i.get("symptoms") for i in infos[:2]], "now": [main.get("cultural")]})
         oc = disease.condition(d.get("condition") or "") if d.get("condition") else None
-        tail += [T("bot.dx.unsureNext", lang)] + ([T("bot.dx.conditionOr", lang, name=oc["name_ta"] if ta else oc["name_en"])] if oc
-                                                  else [T("bot.dx.notAlwaysDisease", lang)])
-    tail += [T("bot.dx.expert", lang), T("bot.dx.limit", lang)]
-    if ref:
-        tail.append(ref)
-    extra = {"head": " ".join(head), "tail": " ".join(tail), "photo_request": not final, "blocks": True}
+        nxt = [T("bot.dx.unsureNext", lang)] + ([T("bot.dx.conditionOr", lang, name=oc["name_ta"] if ta else oc["name_en"])] if oc
+                                                 else [T("bot.dx.notAlwaysDisease", lang)])
+        body = layout([("maybe", crop_line + [T("bot.dx.mayBe", lang, names=T("bot.ask.or", lang).join(nm(i) for i in infos[:2]))]),
+                       ("apart", sec["apart"]), ("now", sec["now"]), ("next", nxt), ("help", help_lines(ref_title))], lang)
+    extra = {"photo_request": not final}
     pest = main.get("pest_id")
     if final and pest and any(r["pest_id"] == pest for r in refdata.rows("pesticide_use")):   # rice: the existing dose engine
         p = refdata.one("pests", pest_id=pest)
         if p:
             extra["dose_offer"] = {"pest": pest, "text": T("bot.ask.doseOffer", lang, name=p["name_ta"] if ta else p["name_en"])}
-    return facts, rules, " ".join(x for x in fb if x), extra, sources
+    return done(body, sources, **extra)
 
 
 def day_words(iso, lang):
@@ -1013,7 +1043,12 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
         if blocks:
             yield ("token", {"text": "\n"})
     if extra.get("template_only"):
-        yield from emit_text(fallback, speaker)
+        if blocks:   # sectioned answer: keep each heading / bullet on its own line
+            for line_ in [x for x in fallback.split("\n") if x.strip()]:
+                yield from emit_text(line_, speaker)
+                yield ("token", {"text": "\n"})
+        else:
+            yield from emit_text(fallback, speaker)
         final_text = fallback
         extra = {k: v for k, v in extra.items() if k != "template_only"}
     else:
