@@ -26,13 +26,14 @@ def test_mac_voice_is_slower_and_pauses(tmp_path, monkeypatch):
     from backend.app.config import settings
     monkeypatch.setattr(settings, "audio_dir", tmp_path)
     monkeypatch.setattr(settings, "tts_ta_engine", "mac_say")
+    monkeypatch.setattr(settings, "tts_neural", "off")                         # the offline voice (used when there is no internet)
     text = "வயலில் தண்ணீர் தேங்காமல் பார்த்துக்கொள்ளுங்கள்."
     monkeypatch.setattr(settings, "tts_ta_speed", 1.0)
     normal = sf.info(tmp_path / tts.synth(text, "ta")).duration
     monkeypatch.setattr(settings, "tts_ta_speed", 0.85)
     f = tts.synth(text, "ta")
     wav, sr = sf.read(tmp_path / f)
-    assert sr == 22050 and len(wav) / sr > normal * 1.1                       # 15 % slower = a new, longer file
+    assert sr == 24000 and len(wav) / sr > normal * 1.1                       # 15 % slower = a new, longer file
     tail = wav[-int(0.45 * sr):]
     assert abs(tail).max() < 0.01                                              # ends with the full-stop pause
     assert tts.synth(text, "ta") == f                                          # same text again = the saved file

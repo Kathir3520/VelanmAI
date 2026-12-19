@@ -64,15 +64,50 @@ TA_WORDS = {
     "tank": "டேங்க்", "spray": "ஸ்ப்ரே", "urea": "யூரியா", "dap": "டிஏபி", "mop": "எம்ஓபி", "acre": "ஏக்கர்", "acres": "ஏக்கர்",
     "sc": "எஸ்சி", "ec": "ஈசி", "wp": "டபிள்யூபி", "wg": "டபிள்யூஜி", "sl": "எஸ்எல்", "pmfby": "பிஎம்எஃப்பிஒய்", "tnau": "டிஎன்ஏயு",
     "km/h": "கிலோமீட்டர் வேகம்", "mm": "மில்லிமீட்டர்", "%": "சதவீதம்", "₹": "ரூபாய்", "rs": "ரூபாய்", "ph": "பிஎச்",
-    "co": "கோ", "adt": "ஏடிடி", "bpt": "பிபிடி", "vao": "விஏஓ", "aao": "ஏஏஓ", "pdf": "பிடிஎஃப்",
+    "cibrc": "சிஐபிஆர்சி", "kvk": "கேவிகே", "co": "கோ", "adt": "ஏடிடி", "bpt": "பிபிடி", "vao": "விஏஓ", "aao": "ஏஏஓ", "pdf": "பிடிஎஃப்",
 }
 LETTERS = {"a": "ஏ", "b": "பி", "c": "சி", "d": "டி", "e": "ஈ", "f": "எஃப்", "g": "ஜி", "h": "ஹெச்", "i": "ஐ", "j": "ஜே", "k": "கே",
            "l": "எல்", "m": "எம்", "n": "என்", "o": "ஓ", "p": "பி", "q": "க்யூ", "r": "ஆர்", "s": "எஸ்", "t": "டி", "u": "யு",
            "v": "வி", "w": "டபிள்யூ", "x": "எக்ஸ்", "y": "ஒய்", "z": "இசட்"}
 
 
+HELPLINES = {"1551", "1800", "112", "108", "100", "1100", "14447"}
+
+
+def clean_for_speech(text: str, lang: str) -> str:
+    """Screen text → text a person would say: no Markdown, links, bullets, brackets of codes or symbols read aloud.
+    Nothing is added or dropped except formatting; ranges become 'X to Y'."""
+    t = text or ""
+    t = re.sub(r"<[^>]+>", " ", t)                                  # HTML tags
+    t = re.sub(r"https?://\S+|www\.\S+", " ", t)                      # links are not spoken
+    t = re.sub(r"[*_`#>|~]+", " ", t)                                 # Markdown marks
+    t = re.sub(r"(?m)^\s*(?:[-•▪●◦]|\d{1,2}[.)])\s+", "", t)          # list bullets / numbers at line start
+    t = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", " ", t)       # emoji
+    to = " முதல் {} வரை" if lang == "ta" else " to {}"
+    t = re.sub(r"(\d(?:[\d.,]*\d)?)\s*[–-]\s*(\d(?:[\d.,]*\d)?)", lambda m: m.group(1) + to.format(m.group(2)), t)  # 24.3–28.3
+    t = re.sub(r"\bCIB\s*&\s*RC\b", "CIBRC" if lang == "ta" else "C I B R C", t)
+    t = t.replace("&", " மற்றும் " if lang == "ta" else " and ")
+    per = {"ha": ("ஹெக்டேருக்கு", "per hectare"), "acre": ("ஏக்கருக்கு", "per acre"), "kg": ("கிலோவுக்கு", "per kilo"),
+           "l": ("லிட்டருக்கு", "per litre"), "tank": ("டேங்குக்கு", "per tank")}
+    t = re.sub(r"/\s*(ha|acre|kg|l|tank)\b", lambda m: " " + per[m.group(1).lower()][0 if lang == "ta" else 1], t, flags=re.I)
+    t = re.sub(r"(?<=[A-Za-z\u0B80-\u0BFF])\s*/\s*(?=[A-Za-z\u0B80-\u0BFF])", " அல்லது " if lang == "ta" else " or ",
+               t.replace("km/h", "km_per_h")).replace("km_per_h", "km/h")
+    t = re.sub(r"\s*[—–]\s*", ", ", t)                                # a dash in a sentence = a short pause
+    t = re.sub(r"[()\[\]{}\"“”]", " ", t)
+    t = re.sub(r"\s+([,.;:?!])", r"\1", t)
+    t = re.sub(r"([,;:])\1+", r"\1", t)
+    return re.sub(r"\s+", " ", t).strip(" ,;")
+
+
+def _digits(m, lang):
+    f = ta_int if lang == "ta" else en_int
+    return " " + " ".join(f(int(d)) for d in m) + " "
+
+
 def for_tts(text: str, lang: str) -> str:
-    t = text.replace("₹", " ₹ ").replace("%", " % ").replace("–", " ").replace("—", " ")
+    t = re.sub(r"(?<![\d.])(\d{5,}|" + "|".join(sorted(HELPLINES, key=len, reverse=True)) + r")(?![\d.,])",
+               lambda m: _digits(m.group(1), lang), text)                 # phone / helpline numbers: digit by digit
+    t = t.replace("₹", " ₹ ").replace("%", " % ").replace("–", " ").replace("—", " ")
     t = re.sub(r"\d[\d,]*(?:\.\d+)?", lambda m: " " + number_words(m.group(0), lang) + " ", t)
     if lang == "ta":
         def latin(m):
@@ -86,6 +121,8 @@ def for_tts(text: str, lang: str) -> str:
         t = re.sub(r"km/h|[A-Za-z]+|%|₹", latin, t)
     else:
         t = t.replace("₹", " rupees ").replace("%", " percent ")
+        units = {"kg": "kilos", "ml": "millilitres", "g": "grams", "l": "litres", "ha": "hectare", "mm": "millimetres", "km/h": "kilometres per hour"}
+        t = re.sub(r"(?<=\s)(kg|ml|g|l|ha|mm|km/h)(?=[\s.,;:]|$)", lambda m: units[m.group(1).lower()], t, flags=re.I)
     return re.sub(r"\s+", " ", t).strip()
 
 

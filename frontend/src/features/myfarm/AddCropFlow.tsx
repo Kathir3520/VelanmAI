@@ -20,7 +20,7 @@ function useDebounced<T>(v: T, ms = 150) {
   return d
 }
 
-/** Add crop: one question per screen, back button on each. Crop → place (District → Block → Village, pre-filled) → acres → sown? → date. */
+/** Add crop: one question per screen, back button on each. Crop → place (District → Block → Village, chosen by the farmer, never pre-filled) → acres → sown? → date. */
 export function AddCropFlow() {
   const { t, i18n } = useTranslation()
   const ta = i18n.language === 'ta'
@@ -33,11 +33,7 @@ export function AddCropFlow() {
   const [crop, setCrop] = useState<Crop | null>(null)
   const [place, setPlace] = useState<Place>({ district: null, block: null, village: null })
   const saved = prof.data?.profile
-  useEffect(() => {  // pre-fill the saved farm place (asked again so it can be changed)
-    if (!saved?.village || !opts.data) return
-    const v = opts.data.districts.find((d: any) => d.district === saved.district)?.villages.find((x: any) => x.village === saved.village)
-    setPlace((p) => p.village ? p : { district: saved.district, block: v?.block || null, village: saved.village })
-  }, [saved?.district, saved?.village, opts.data])
+  // The place is never pre-selected: the farmer picks district → block → village for every crop (owner's decision).
   const [amount, setAmount] = useState('1')
   const [unit, setUnit] = useState<'acres' | 'cents'>('acres')
   const [planted, setPlanted] = useState<boolean | null>(null)

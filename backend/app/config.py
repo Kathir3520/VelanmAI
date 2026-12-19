@@ -20,6 +20,12 @@ class Settings:
     tts_ta_engine = _get("TTS_TA_ENGINE", "mms")
     tts_ta_voice = _get("TTS_TA_VOICE", "Vani")
     tts_ta_speed = float(_get("TTS_TA_SPEED", "0.85"))  # 1.0 = normal; 0.85 = 15 % slower (pitch unchanged)
+    # VelanmAI voice: neural voices (edge = Microsoft Edge "Read aloud" neural voices, free, no key, needs internet).
+    # When it fails (no internet), the voice falls back to TTS_TA_ENGINE above (Tamil) / MMS (English).
+    tts_neural = _get("TTS_NEURAL", "edge")                    # edge | off
+    tts_ta_neural_voice = _get("TTS_TA_NEURAL_VOICE", "ta-IN-PallaviNeural")
+    tts_en_neural_voice = _get("TTS_EN_NEURAL_VOICE", "en-IN-NeerjaNeural")
+    tts_neural_rate = _get("TTS_NEURAL_RATE", "-8%")         # a little slower than normal for farmers
     asr_ta_model = _get("ASR_TA_MODEL", "ai4bharat/indic-conformer-600m-multilingual")
     whisper_model = _get("WHISPER_MODEL", "base")
     # Round 3 speech: which engine reads Tamil / English speech (names of engines in ai/stt.py; models from the lines above/below)

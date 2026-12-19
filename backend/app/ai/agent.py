@@ -19,7 +19,7 @@ from .. import clock
 from ..texts import T, TP
 
 log = logging.getLogger("agent")
-_tts_pool = ThreadPoolExecutor(max_workers=1)
+_tts_pool = ThreadPoolExecutor(max_workers=3)  # clips are still played in order (futures are read in order)
 _work = ThreadPoolExecutor(max_workers=4)  # slow steps (Gemma, photo check) run here so voice clips can be sent meanwhile
 MAX_QUESTIONS = 1  # Round 3: at most one question back; other gaps get defaults that the read-back shows
 NOT_SURE_SCORE = 2.0
@@ -220,7 +220,8 @@ class Speaker:
         self.lang, self.futs, self.sent, self.files = lang, [], 0, []
 
     def add(self, sentence):
-        for chunk in voice_chunks(sentence):  # short pieces: the first clip is ready quickly
+        # neural voice: whole sentences (natural rhythm); offline voices: short pieces so the first clip is ready quickly
+        for chunk in voice_chunks(sentence, 240 if tts.neural() else 70):
             self.futs.append(_tts_pool.submit(tts.synth, chunk, self.lang))
 
     def ready(self, wait=False):
