@@ -324,6 +324,12 @@ def clean_script(sentence: str) -> str:
     return re.sub(r"\s{2,}", " ", FOREIGN.sub("", sentence))
 
 
+def end_stop(sentence: str) -> str:
+    """A sentence or list line without end punctuation gets a full stop (shown on screen, and the voice pauses there)."""
+    s = sentence.rstrip()
+    return s if not s or s[-1] in ".?!।:;," else s + "."
+
+
 SENT_END = re.compile(r"[.?!।](?=\s)|\n")  # a dot inside 21.6 is not an end
 
 
@@ -351,13 +357,15 @@ def guarded_stream(messages, allowed, speaker, fallback_text):
                 sent, buf = clean_script(buf[:m.end()]).strip(), buf[m.end():]
                 if not sent:
                     continue
+                if m.group() == "\n":  # a list line ended by a line break, often without a full stop
+                    sent = end_stop(sent)
                 if not check(sent):
                     raise ValueError(f"blocked: {guards.bad_numbers(sent, allowed)}")
                 shown.append(sent)
                 yield from emit_text(sent, speaker)
                 if m.group() == "\n":  # keep list lines on their own line
                     yield ("token", {"text": "\n"})
-        buf = clean_script(buf)
+        buf = end_stop(clean_script(buf))
         if buf.strip():
             if not check(buf):
                 raise ValueError("blocked tail")

@@ -16,6 +16,10 @@ class Settings:
     hf_token = _get("HF_TOKEN") or None
     tts_ta_model = _get("TTS_TA_MODEL", "facebook/mms-tts-tam")
     tts_en_model = _get("TTS_EN_MODEL", "facebook/mms-tts-eng")
+    # Round 4: Tamil voice engine. mms = TTS_TA_MODEL above (open-source); mac_say = the Mac's built-in Tamil voice (free, offline)
+    tts_ta_engine = _get("TTS_TA_ENGINE", "mms")
+    tts_ta_voice = _get("TTS_TA_VOICE", "Vani")
+    tts_ta_speed = float(_get("TTS_TA_SPEED", "0.85"))  # 1.0 = normal; 0.85 = 15 % slower (pitch unchanged)
     asr_ta_model = _get("ASR_TA_MODEL", "ai4bharat/indic-conformer-600m-multilingual")
     whisper_model = _get("WHISPER_MODEL", "base")
     # Round 3 speech: which engine reads Tamil / English speech (names of engines in ai/stt.py; models from the lines above/below)
