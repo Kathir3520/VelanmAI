@@ -9,6 +9,11 @@ Quick facts for this machine/project:
 - Demo state reset: `POST /demo/reset` (don't delete `data/app.db` while the server runs).
 - torch is pinned to 2.8 (IndicConformer needs `torch.jit.load`). `HF_HUB_OFFLINE=1` is the default.
 
+**Owner decisions in Round 4 (19 Dec; these override the copied rules below where they differ):**
+- Free only (no paid APIs, no Sarvam). The Tamil reply voice is the Mac's built-in "Vani" voice (free, offline, not open-source), 85 % speed (`TTS_TA_ENGINE=mac_say` in `.env`; `mms` switches back).
+- Ask answers show no "Source / ஆதாரம்" line (sources are still saved; dose cards keep their source + unverified label).
+- The owner approves each task before work starts; commit after each task, never push. Tracker: `PROGRESS.md` (Round 4 section).
+
 The rules below are copied word for word from MASTER_PROMPT.md (sections 0, 2, 11, 15, 16).
 
 ---

@@ -9,7 +9,7 @@ import { MicButton, type Transcript } from '../../components/MicButton'
 import { ChatDrawer } from './ChatDrawer'
 import { ListenButton } from '../../components/ListenButton'
 import { DoseCard, type Dose } from '../../components/DoseCard'
-import { SourceLink, UnverifiedBadge, Badge } from '../../components/ui'
+import { Badge } from '../../components/ui'
 
 interface Src { url: string; title?: string; verified?: boolean | string; sample?: boolean }
 interface Opt { label: string; value: string }
@@ -301,15 +301,8 @@ function BotBubble({ m, isLast, busy, onOption, onPhoto, onReadback }: {
         </div>
       ) : null}
 
-      {m.sources.length > 0 && !m.streaming && (
-        <div className="max-w-[92%] text-[12px] text-muted flex flex-wrap items-center gap-x-1 gap-y-0.5 px-1">
-          <span>{t('app.source')}:</span>
-          {m.sources.slice(0, 3).map((s, i) => (
-            <span key={i}>{i > 0 && '· '}<a href={s.url} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-2">{s.title || (s.url ? new URL(s.url, location.href).hostname : '')}</a></span>
-          ))}
-          {m.sources.some((s) => s.sample) ? <Badge tone="gold">{t('app.sample')}</Badge> : m.sources.some((s) => !s.verified) && <UnverifiedBadge verified={false} />}
-        </div>
-      )}
+      {/* Round 4 (owner's decision): no "Source" line under Ask answers. The backend still sends and saves the sources
+          (m.sources), so the line can come back; dose cards keep their own source + unverified label. */}
     </div>
   )
 }
