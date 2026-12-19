@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronUp, Search, Truck, Star, Pin } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronUp, Search, Truck, Star, Pin, X, Plus } from 'lucide-react'
 import { api } from '../../lib/api'
-import { Card, SectionTitle, Loading, ErrorBox, Badge } from '../../components/ui'
+import { Card, Loading, ErrorBox, Badge } from '../../components/ui'
 import { ListenButton } from '../../components/ListenButton'
 
 interface Hist { date: string; modal: number; min: number; max: number }
@@ -12,7 +13,10 @@ interface Market {
   modal_per_kg: number; min_per_kg: number; max_per_kg: number; change: number; trend: 'rising' | 'falling' | 'steady'; trend_days: number
   distance_km?: number; transport_per_quintal?: number; net_modal?: number; history: Hist[]
 }
-interface Crop { commodity: string; name_ta?: string; mine: boolean; markets: Market[]; best_market?: string; transport_rs_per_km: number }
+interface Crop {
+  commodity: string; name_ta?: string | null; name_en?: string; crop_ids: string[]; mine: boolean; no_price: boolean
+  markets: Market[]; best_market?: string; transport_rs_per_km: number
+}
 interface MandiData { crops: Crop[]; sample: boolean; loaded: boolean; from_village?: { ta: string; en: string }; transport_rs_per_km?: number }
 
 const kg = (q: number) => (q / 100).toFixed(2)
@@ -80,15 +84,32 @@ function MarketRow({ m, best, ta, selected, onPick }: { m: Market; best: boolean
   )
 }
 
-function CropCard({ c, from }: { c: Crop; from?: { ta: string; en: string } }) {
+const NONE: Crop[] = []
+const cropName = (c: Crop, ta: boolean) => (ta ? c.name_ta : c.name_en) || c.name_en || c.commodity
+
+/** A crop the app knows but the price file has no rows for: say so (never a made-up price). */
+function NoPriceCard({ c }: { c: Crop }) {
   const { t, i18n } = useTranslation()
   const ta = i18n.language === 'ta'
-  const [open, setOpen] = useState(false)
+  return (
+    <Card>
+      <div className="flex items-center gap-2">
+        <span className="text-[16px] font-semibold flex-1">{cropName(c, ta)}{c.mine && <Pin size={16} className="inline ml-1 text-muted" />}</span>
+      </div>
+      <div className="text-[14px] text-muted mt-1">{t('mandi.noPrice')}</div>
+    </Card>
+  )
+}
+
+function CropCard({ c, from, startOpen = false }: { c: Crop; from?: { ta: string; en: string }; startOpen?: boolean }) {
+  const { t, i18n } = useTranslation()
+  const ta = i18n.language === 'ta'
+  const [open, setOpen] = useState(startOpen)
   const best = c.markets.find((m) => m.market === c.best_market) || c.markets[0]
   const [pick, setPick] = useState<string | null>(null)
-  if (!best) return null
+  if (!best) return <NoPriceCard c={c} />
   const shown = c.markets.find((m) => m.market === pick) || best
-  const name = ta ? c.name_ta || c.commodity : c.commodity
+  const name = cropName(c, ta)
   const sell = sellLine(best)
   const mName = (m: Market) => (ta && m.market_ta) || m.market
   const speech = ta
@@ -135,12 +156,71 @@ function CropCard({ c, from }: { c: Crop; from?: { ta: string; en: string } }) {
   )
 }
 
-export function MandiScreen() {
+/** Two tabs at the top, styled like the day strip on the crop page: My crops | All crops. */
+function Tabs({ tab, setTab, mine, all }: { tab: 'mine' | 'all'; setTab: (x: 'mine' | 'all') => void; mine: number; all: number }) {
   const { t } = useTranslation()
+  const btn = (id: 'mine' | 'all', label: string, n: number) => (
+    <button role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+      className={`flex-1 min-h-12 px-3 rounded-xl border text-[15px] leading-tight ${tab === id ? 'bg-primary text-white border-primary font-semibold' : 'bg-white border-line text-ink2 font-medium'}`}>
+      {label} <span className={tab === id ? 'text-white/80' : 'text-muted'}>({n})</span>
+    </button>)
+  return <div role="tablist" aria-label={t('mandi.title')} className="flex gap-2 mt-3">{btn('mine', t('mandi.myCrops'), mine)}{btn('all', t('mandi.allCrops'), all)}</div>
+}
+
+/** Crops matching the typed text: the Add crop search (/farm/crop-search: Tamil, English, Tanglish, typos) + plain name match. */
+function useCropMatches(crops: Crop[], text: string) {
+  const s = text.trim()
+  const found = useQuery({ queryKey: ['crop-search', s], queryFn: () => api<{ items: { crop_id: string }[] }>(`/farm/crop-search?q=${encodeURIComponent(s)}`),
+    enabled: s.length > 0, staleTime: Infinity })
+  return useMemo(() => {
+    if (!s) return crops
+    const ids = (found.data?.items || []).map((x) => x.crop_id)
+    const byId = ids.map((id) => crops.find((c) => c.crop_ids.includes(id))).filter(Boolean) as Crop[]
+    const plain = crops.filter((c) => [c.commodity, c.name_en || '', c.name_ta || ''].some((n) => n.toLowerCase().includes(s.toLowerCase())))
+    return [...new Set([...byId, ...plain])]
+  }, [found.data, crops, s])
+}
+
+/** Search box with a suggestion list while typing. */
+function CropSearch({ sugg, value, setValue, onPick }: { sugg: Crop[]; value: string; setValue: (v: string) => void; onPick: (c: Crop) => void }) {
+  const { t, i18n } = useTranslation()
+  const ta = i18n.language === 'ta'
+  const [focus, setFocus] = useState(false)
+  const s = value.trim()
+  return (
+    <div className="relative">
+      <label className="flex items-center gap-2 min-h-12 rounded-xl border border-line bg-white px-3 focus-within:border-primary">
+        <Search size={18} className="text-muted" />
+        <input value={value} onChange={(e) => setValue(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setTimeout(() => setFocus(false), 150)}
+          placeholder={t('mandi.search')} aria-autocomplete="list" className="flex-1 min-w-0 text-[16px] outline-none bg-transparent" />
+        {value && <button onClick={() => setValue('')} aria-label={t('mandi.clear')} className="min-h-11 min-w-11 -mr-2 flex items-center justify-center text-muted"><X size={20} /></button>}
+      </label>
+      {focus && s && (
+        <ul role="listbox" className="absolute z-10 left-0 right-0 mt-1 rounded-xl border border-line bg-white overflow-hidden">
+          {sugg.length ? sugg.slice(0, 6).map((c) => (
+            <li key={c.commodity}>
+              <button role="option" aria-selected={false} onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(c); setFocus(false) }}
+                className="w-full min-h-12 px-3 py-2 text-left flex items-center gap-2 border-b border-line last:border-b-0 active:bg-surface2">
+                <span className="text-[15px] font-medium text-ink flex-1">{cropName(c, ta)}</span>
+                <span className="text-[13px] text-muted">{cropName(c, !ta)}</span>
+              </button>
+            </li>))
+            : <li className="px-3 py-3 text-[14px] text-muted">{t('mandi.noCrop')}</li>}
+        </ul>)}
+    </div>
+  )
+}
+
+export function MandiScreen() {
+  const { t, i18n } = useTranslation()
+  const nav = useNavigate()
   const q = useQuery({ queryKey: ['mandi'], queryFn: () => api<MandiData>('/mandi'), staleTime: 5 * 60_000 })
+  const [tab, setTab] = useState<'mine' | 'all' | null>(null)
   const [search, setSearch] = useState('')
+  const [picked, setPicked] = useState<string | null>(null)
   const [district, setDistrict] = useState('')
   const districts = useMemo(() => [...new Set((q.data?.crops || []).flatMap((c) => c.markets.map((m) => m.district)))].sort(), [q.data])
+  const matches = useCropMatches(q.data?.crops || NONE, picked ? '' : search)
 
   if (q.isLoading) return <Loading />
   if (q.isError) return <div className="mt-6"><ErrorBox onRetry={() => q.refetch()} /></div>
@@ -150,35 +230,39 @@ export function MandiScreen() {
   const filt = (c: Crop) => ({ ...c, markets: district ? c.markets.filter((m) => m.district === district) : c.markets,
     best_market: district ? [...c.markets.filter((m) => m.district === district)].sort((a, b) => (b.net_modal ?? b.modal) - (a.net_modal ?? a.modal))[0]?.market : c.best_market })
   const mine = d.crops.filter((c) => c.mine).map(filt)
-  const s = search.trim().toLowerCase()
-  const others = d.crops.filter((c) => !c.mine).filter((c) => !s || c.commodity.toLowerCase().includes(s) || (c.name_ta || '').includes(search.trim())).map(filt)
+  const view = tab ?? (mine.length ? 'mine' : 'all')
+  const all = (picked ? d.crops.filter((c) => c.commodity === picked) : matches).map(filt)
+  const setText = (v: string) => { setSearch(v); setPicked(null) }
 
   return (
     <div className="pb-6">
       <h1 className="text-[20px] font-semibold text-ink mt-1">{t('mandi.title')}</h1>
       <div className="mt-2 rounded-xl bg-gold-light border border-gold px-3 py-2 text-[15px] font-semibold text-[#7a5200]">{t('mandi.sampleLabel')}</div>
+      <Tabs tab={view} setTab={setTab} mine={mine.length} all={d.crops.length} />
 
-      {mine.length > 0 && (<>
-        <SectionTitle>{t('mandi.myCrops')}</SectionTitle>
-        <div className="space-y-3">{mine.map((c) => <CropCard key={c.commodity + district} c={c} from={d.from_village} />)}</div>
+      {view === 'mine' ? (
+        <div className="space-y-3 mt-3">
+          {mine.map((c) => <CropCard key={c.commodity + district} c={c} from={d.from_village} />)}
+          {mine.length === 0 && (
+            <Card className="flex flex-col gap-3 items-start">
+              <div className="text-[15px] text-ink2">{t('mandi.noMine')}</div>
+              <button onClick={() => nav('/farm/add')} className="min-h-12 px-4 rounded-xl bg-primary text-white font-semibold text-[15px] inline-flex items-center gap-2"><Plus size={20} /> {t('farm3.addCrop')}</button>
+            </Card>)}
+        </div>
+      ) : (<>
+        <div className="flex flex-col gap-2 mt-3 mb-3">
+          <CropSearch sugg={matches} value={search} setValue={setText} onPick={(c) => { setPicked(c.commodity); setSearch(cropName(c, i18n.language === 'ta')) }} />
+          <select value={district} onChange={(e) => setDistrict(e.target.value)} aria-label={t('mandi.allDistricts')}
+            className="min-h-12 w-full rounded-xl border border-line bg-white px-2 text-[15px]">
+            <option value="">{t('mandi.allDistricts')}</option>
+            {districts.map((x) => <option key={x} value={x}>{x}</option>)}
+          </select>
+        </div>
+        <div className="space-y-3">
+          {all.map((c) => <CropCard key={c.commodity + district + (picked || '')} c={c} from={d.from_village} startOpen={picked === c.commodity} />)}
+          {all.length === 0 && <p className="text-muted text-center">{t('mandi.noCrop')}</p>}
+        </div>
       </>)}
-
-      <SectionTitle>{mine.length ? t('mandi.allCrops') : t('mandi.title')}</SectionTitle>
-      <div className="flex flex-col gap-2 mb-3">
-        <label className="flex items-center gap-2 min-h-11 rounded-lg border border-line bg-white px-3 focus-within:border-primary">
-          <Search size={18} className="text-muted" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('mandi.search')} className="flex-1 min-w-0 text-[16px] outline-none bg-transparent" />
-        </label>
-        <select value={district} onChange={(e) => setDistrict(e.target.value)} aria-label={t('mandi.allDistricts')}
-          className="min-h-12 w-full rounded-xl border border-line bg-white px-2 text-[15px]">
-          <option value="">{t('mandi.allDistricts')}</option>
-          {districts.map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
-      </div>
-      <div className="space-y-3">
-        {others.map((c) => <CropCard key={c.commodity + district} c={c} from={d.from_village} />)}
-        {others.length === 0 && <p className="text-muted text-center">{t('mandi.noCrop')}</p>}
-      </div>
     </div>
   )
 }

@@ -1,211 +1,841 @@
 date,market,district,commodity,variety,min_price,max_price,modal_price
-2026-12-04,Thanjavur,Thanjavur,Paddy,Common,2140,2440,2300
-2026-12-05,Thanjavur,Thanjavur,Paddy,Common,2120,2420,2280
-2026-12-06,Thanjavur,Thanjavur,Paddy,Common,2120,2420,2280
-2026-12-07,Thanjavur,Thanjavur,Paddy,Common,2100,2400,2260
-2026-12-08,Thanjavur,Thanjavur,Paddy,Common,2090,2380,2250
-2026-12-09,Thanjavur,Thanjavur,Paddy,Common,2100,2400,2260
-2026-12-10,Thanjavur,Thanjavur,Paddy,Common,2080,2370,2240
-2026-12-11,Thanjavur,Thanjavur,Paddy,Common,2060,2350,2220
-2026-12-12,Thanjavur,Thanjavur,Paddy,Common,2060,2340,2210
-2026-12-13,Thanjavur,Thanjavur,Paddy,Common,2040,2320,2190
-2026-12-14,Thanjavur,Thanjavur,Paddy,Common,2030,2310,2180
-2026-12-15,Thanjavur,Thanjavur,Paddy,Common,2010,2290,2160
-2026-12-16,Thanjavur,Thanjavur,Paddy,Common,2000,2280,2150
-2026-12-17,Thanjavur,Thanjavur,Paddy,Common,2010,2290,2160
-2026-12-04,Kumbakonam,Thanjavur,Paddy,Common,2200,2510,2370
-2026-12-05,Kumbakonam,Thanjavur,Paddy,Common,2190,2500,2360
-2026-12-06,Kumbakonam,Thanjavur,Paddy,Common,2190,2500,2360
-2026-12-07,Kumbakonam,Thanjavur,Paddy,Common,2180,2480,2340
-2026-12-08,Kumbakonam,Thanjavur,Paddy,Common,2180,2480,2340
-2026-12-09,Kumbakonam,Thanjavur,Paddy,Common,2160,2460,2320
-2026-12-10,Kumbakonam,Thanjavur,Paddy,Common,2140,2440,2300
-2026-12-11,Kumbakonam,Thanjavur,Paddy,Common,2120,2420,2280
-2026-12-12,Kumbakonam,Thanjavur,Paddy,Common,2110,2410,2270
-2026-12-13,Kumbakonam,Thanjavur,Paddy,Common,2110,2410,2270
-2026-12-14,Kumbakonam,Thanjavur,Paddy,Common,2090,2380,2250
-2026-12-15,Kumbakonam,Thanjavur,Paddy,Common,2080,2370,2240
-2026-12-16,Kumbakonam,Thanjavur,Paddy,Common,2080,2370,2240
-2026-12-17,Kumbakonam,Thanjavur,Paddy,Common,2060,2350,2220
-2026-12-04,Pattukkottai,Thanjavur,Paddy,Common,2190,2490,2350
-2026-12-05,Pattukkottai,Thanjavur,Paddy,Common,2190,2490,2350
-2026-12-06,Pattukkottai,Thanjavur,Paddy,Common,2180,2480,2340
-2026-12-07,Pattukkottai,Thanjavur,Paddy,Common,2170,2470,2330
-2026-12-08,Pattukkottai,Thanjavur,Paddy,Common,2170,2470,2330
-2026-12-09,Pattukkottai,Thanjavur,Paddy,Common,2160,2460,2320
-2026-12-10,Pattukkottai,Thanjavur,Paddy,Common,2160,2460,2320
-2026-12-11,Pattukkottai,Thanjavur,Paddy,Common,2140,2440,2300
-2026-12-12,Pattukkottai,Thanjavur,Paddy,Common,2130,2430,2290
-2026-12-13,Pattukkottai,Thanjavur,Paddy,Common,2110,2410,2270
-2026-12-14,Pattukkottai,Thanjavur,Paddy,Common,2110,2410,2270
-2026-12-15,Pattukkottai,Thanjavur,Paddy,Common,2090,2380,2250
-2026-12-16,Pattukkottai,Thanjavur,Paddy,Common,2070,2360,2230
-2026-12-17,Pattukkottai,Thanjavur,Paddy,Common,2060,2350,2220
-2026-12-04,Tirunelveli,Tirunelveli,Paddy,Common,2160,2460,2320
-2026-12-05,Tirunelveli,Tirunelveli,Paddy,Common,2190,2490,2350
-2026-12-06,Tirunelveli,Tirunelveli,Paddy,Common,2190,2490,2350
-2026-12-07,Tirunelveli,Tirunelveli,Paddy,Common,2190,2490,2350
-2026-12-08,Tirunelveli,Tirunelveli,Paddy,Common,2200,2510,2370
-2026-12-09,Tirunelveli,Tirunelveli,Paddy,Common,2200,2510,2370
-2026-12-10,Tirunelveli,Tirunelveli,Paddy,Common,2210,2520,2380
-2026-12-11,Tirunelveli,Tirunelveli,Paddy,Common,2200,2510,2370
-2026-12-12,Tirunelveli,Tirunelveli,Paddy,Common,2220,2530,2390
-2026-12-13,Tirunelveli,Tirunelveli,Paddy,Common,2240,2550,2410
-2026-12-14,Tirunelveli,Tirunelveli,Paddy,Common,2250,2570,2420
-2026-12-15,Tirunelveli,Tirunelveli,Paddy,Common,2270,2590,2440
-2026-12-16,Tirunelveli,Tirunelveli,Paddy,Common,2270,2590,2440
-2026-12-17,Tirunelveli,Tirunelveli,Paddy,Common,2290,2610,2460
-2026-12-04,Ambasamudram,Tirunelveli,Paddy,Common,2190,2500,2360
-2026-12-05,Ambasamudram,Tirunelveli,Paddy,Common,2190,2500,2360
-2026-12-06,Ambasamudram,Tirunelveli,Paddy,Common,2200,2510,2370
-2026-12-07,Ambasamudram,Tirunelveli,Paddy,Common,2210,2520,2380
-2026-12-08,Ambasamudram,Tirunelveli,Paddy,Common,2210,2520,2380
-2026-12-09,Ambasamudram,Tirunelveli,Paddy,Common,2220,2530,2390
-2026-12-10,Ambasamudram,Tirunelveli,Paddy,Common,2230,2540,2400
-2026-12-11,Ambasamudram,Tirunelveli,Paddy,Common,2240,2550,2410
-2026-12-12,Ambasamudram,Tirunelveli,Paddy,Common,2250,2570,2420
-2026-12-13,Ambasamudram,Tirunelveli,Paddy,Common,2260,2580,2430
-2026-12-14,Ambasamudram,Tirunelveli,Paddy,Common,2280,2600,2450
-2026-12-15,Ambasamudram,Tirunelveli,Paddy,Common,2300,2620,2470
-2026-12-16,Ambasamudram,Tirunelveli,Paddy,Common,2300,2620,2470
-2026-12-17,Ambasamudram,Tirunelveli,Paddy,Common,2320,2640,2490
-2026-12-04,Thanjavur,Thanjavur,Black Gram,Other,7140,8140,7680
-2026-12-05,Thanjavur,Thanjavur,Black Gram,Other,7090,8080,7620
-2026-12-06,Thanjavur,Thanjavur,Black Gram,Other,7040,8020,7570
-2026-12-07,Thanjavur,Thanjavur,Black Gram,Other,7030,8010,7560
-2026-12-08,Thanjavur,Thanjavur,Black Gram,Other,6990,7970,7520
-2026-12-09,Thanjavur,Thanjavur,Black Gram,Other,7000,7980,7530
-2026-12-10,Thanjavur,Thanjavur,Black Gram,Other,6980,7950,7500
-2026-12-11,Thanjavur,Thanjavur,Black Gram,Other,6910,7880,7430
-2026-12-12,Thanjavur,Thanjavur,Black Gram,Other,6870,7830,7390
-2026-12-13,Thanjavur,Thanjavur,Black Gram,Other,6830,7780,7340
-2026-12-14,Thanjavur,Thanjavur,Black Gram,Other,6770,7720,7280
-2026-12-15,Thanjavur,Thanjavur,Black Gram,Other,6730,7670,7240
-2026-12-16,Thanjavur,Thanjavur,Black Gram,Other,6710,7640,7210
-2026-12-17,Thanjavur,Thanjavur,Black Gram,Other,6700,7630,7200
-2026-12-04,Kumbakonam,Thanjavur,Black Gram,Other,7610,8670,8180
-2026-12-05,Kumbakonam,Thanjavur,Black Gram,Other,7610,8670,8180
-2026-12-06,Kumbakonam,Thanjavur,Black Gram,Other,7610,8670,8180
-2026-12-07,Kumbakonam,Thanjavur,Black Gram,Other,7610,8670,8180
-2026-12-08,Kumbakonam,Thanjavur,Black Gram,Other,7620,8680,8190
-2026-12-09,Kumbakonam,Thanjavur,Black Gram,Other,7640,8710,8220
-2026-12-10,Kumbakonam,Thanjavur,Black Gram,Other,7680,8760,8260
-2026-12-11,Kumbakonam,Thanjavur,Black Gram,Other,7690,8770,8270
-2026-12-12,Kumbakonam,Thanjavur,Black Gram,Other,7670,8740,8250
-2026-12-13,Kumbakonam,Thanjavur,Black Gram,Other,7700,8780,8280
-2026-12-14,Kumbakonam,Thanjavur,Black Gram,Other,7720,8800,8300
-2026-12-15,Kumbakonam,Thanjavur,Black Gram,Other,7750,8830,8330
-2026-12-16,Kumbakonam,Thanjavur,Black Gram,Other,7820,8910,8410
-2026-12-17,Kumbakonam,Thanjavur,Black Gram,Other,7870,8970,8460
-2026-12-04,Pattukkottai,Thanjavur,Black Gram,Other,7230,8240,7770
-2026-12-05,Pattukkottai,Thanjavur,Black Gram,Other,7240,8250,7780
-2026-12-06,Pattukkottai,Thanjavur,Black Gram,Other,7240,8260,7790
-2026-12-07,Pattukkottai,Thanjavur,Black Gram,Other,7230,8240,7770
-2026-12-08,Pattukkottai,Thanjavur,Black Gram,Other,7210,8220,7750
-2026-12-09,Pattukkottai,Thanjavur,Black Gram,Other,7170,8170,7710
-2026-12-10,Pattukkottai,Thanjavur,Black Gram,Other,7130,8130,7670
-2026-12-11,Pattukkottai,Thanjavur,Black Gram,Other,7100,8090,7630
-2026-12-12,Pattukkottai,Thanjavur,Black Gram,Other,7060,8050,7590
-2026-12-13,Pattukkottai,Thanjavur,Black Gram,Other,7000,7980,7530
-2026-12-14,Pattukkottai,Thanjavur,Black Gram,Other,7020,8000,7550
-2026-12-15,Pattukkottai,Thanjavur,Black Gram,Other,6980,7960,7510
-2026-12-16,Pattukkottai,Thanjavur,Black Gram,Other,6920,7890,7440
-2026-12-17,Pattukkottai,Thanjavur,Black Gram,Other,6900,7870,7420
-2026-12-04,Tirunelveli,Tirunelveli,Black Gram,Other,6990,7970,7520
-2026-12-05,Tirunelveli,Tirunelveli,Black Gram,Other,7000,7980,7530
-2026-12-06,Tirunelveli,Tirunelveli,Black Gram,Other,6980,7960,7510
-2026-12-07,Tirunelveli,Tirunelveli,Black Gram,Other,6920,7890,7440
-2026-12-08,Tirunelveli,Tirunelveli,Black Gram,Other,6860,7820,7380
-2026-12-09,Tirunelveli,Tirunelveli,Black Gram,Other,6830,7780,7340
-2026-12-10,Tirunelveli,Tirunelveli,Black Gram,Other,6810,7760,7320
-2026-12-11,Tirunelveli,Tirunelveli,Black Gram,Other,6820,7770,7330
-2026-12-12,Tirunelveli,Tirunelveli,Black Gram,Other,6800,7750,7310
-2026-12-13,Tirunelveli,Tirunelveli,Black Gram,Other,6770,7720,7280
-2026-12-14,Tirunelveli,Tirunelveli,Black Gram,Other,6710,7640,7210
-2026-12-15,Tirunelveli,Tirunelveli,Black Gram,Other,6680,7610,7180
-2026-12-16,Tirunelveli,Tirunelveli,Black Gram,Other,6690,7620,7190
-2026-12-17,Tirunelveli,Tirunelveli,Black Gram,Other,6660,7590,7160
-2026-12-04,Ambasamudram,Tirunelveli,Black Gram,Other,7080,8070,7610
-2026-12-05,Ambasamudram,Tirunelveli,Black Gram,Other,7040,8020,7570
-2026-12-06,Ambasamudram,Tirunelveli,Black Gram,Other,6990,7970,7520
-2026-12-07,Ambasamudram,Tirunelveli,Black Gram,Other,6980,7960,7510
-2026-12-08,Ambasamudram,Tirunelveli,Black Gram,Other,6930,7900,7450
-2026-12-09,Ambasamudram,Tirunelveli,Black Gram,Other,6860,7820,7380
-2026-12-10,Ambasamudram,Tirunelveli,Black Gram,Other,6870,7830,7390
-2026-12-11,Ambasamudram,Tirunelveli,Black Gram,Other,6840,7800,7360
-2026-12-12,Ambasamudram,Tirunelveli,Black Gram,Other,6780,7730,7290
-2026-12-13,Ambasamudram,Tirunelveli,Black Gram,Other,6760,7710,7270
-2026-12-14,Ambasamudram,Tirunelveli,Black Gram,Other,6690,7620,7190
-2026-12-15,Ambasamudram,Tirunelveli,Black Gram,Other,6660,7590,7160
-2026-12-16,Ambasamudram,Tirunelveli,Black Gram,Other,6680,7610,7180
-2026-12-17,Ambasamudram,Tirunelveli,Black Gram,Other,6680,7610,7180
-2026-12-04,Thanjavur,Thanjavur,Groundnut,Pods,5880,6700,6320
-2026-12-05,Thanjavur,Thanjavur,Groundnut,Pods,5930,6760,6380
-2026-12-06,Thanjavur,Thanjavur,Groundnut,Pods,5940,6770,6390
-2026-12-07,Thanjavur,Thanjavur,Groundnut,Pods,5950,6780,6400
-2026-12-08,Thanjavur,Thanjavur,Groundnut,Pods,5970,6810,6420
-2026-12-09,Thanjavur,Thanjavur,Groundnut,Pods,6000,6840,6450
-2026-12-10,Thanjavur,Thanjavur,Groundnut,Pods,6030,6870,6480
-2026-12-11,Thanjavur,Thanjavur,Groundnut,Pods,6060,6910,6520
-2026-12-12,Thanjavur,Thanjavur,Groundnut,Pods,6100,6950,6560
-2026-12-13,Thanjavur,Thanjavur,Groundnut,Pods,6150,7010,6610
-2026-12-14,Thanjavur,Thanjavur,Groundnut,Pods,6150,7010,6610
-2026-12-15,Thanjavur,Thanjavur,Groundnut,Pods,6160,7020,6620
-2026-12-16,Thanjavur,Thanjavur,Groundnut,Pods,6170,7030,6630
-2026-12-17,Thanjavur,Thanjavur,Groundnut,Pods,6210,7080,6680
-2026-12-04,Kumbakonam,Thanjavur,Groundnut,Pods,5650,6430,6070
-2026-12-05,Kumbakonam,Thanjavur,Groundnut,Pods,5630,6410,6050
-2026-12-06,Kumbakonam,Thanjavur,Groundnut,Pods,5620,6400,6040
-2026-12-07,Kumbakonam,Thanjavur,Groundnut,Pods,5630,6410,6050
-2026-12-08,Kumbakonam,Thanjavur,Groundnut,Pods,5640,6420,6060
-2026-12-09,Kumbakonam,Thanjavur,Groundnut,Pods,5670,6470,6100
-2026-12-10,Kumbakonam,Thanjavur,Groundnut,Pods,5730,6530,6160
-2026-12-11,Kumbakonam,Thanjavur,Groundnut,Pods,5750,6550,6180
-2026-12-12,Kumbakonam,Thanjavur,Groundnut,Pods,5800,6610,6240
-2026-12-13,Kumbakonam,Thanjavur,Groundnut,Pods,5860,6680,6300
-2026-12-14,Kumbakonam,Thanjavur,Groundnut,Pods,5910,6740,6360
-2026-12-15,Kumbakonam,Thanjavur,Groundnut,Pods,5920,6750,6370
-2026-12-16,Kumbakonam,Thanjavur,Groundnut,Pods,5920,6750,6370
-2026-12-17,Kumbakonam,Thanjavur,Groundnut,Pods,5930,6760,6380
-2026-12-04,Pattukkottai,Thanjavur,Groundnut,Pods,5600,6380,6020
-2026-12-05,Pattukkottai,Thanjavur,Groundnut,Pods,5610,6390,6030
-2026-12-06,Pattukkottai,Thanjavur,Groundnut,Pods,5600,6380,6020
-2026-12-07,Pattukkottai,Thanjavur,Groundnut,Pods,5540,6320,5960
-2026-12-08,Pattukkottai,Thanjavur,Groundnut,Pods,5540,6320,5960
-2026-12-09,Pattukkottai,Thanjavur,Groundnut,Pods,5510,6290,5930
-2026-12-10,Pattukkottai,Thanjavur,Groundnut,Pods,5500,6260,5910
-2026-12-11,Pattukkottai,Thanjavur,Groundnut,Pods,5500,6260,5910
-2026-12-12,Pattukkottai,Thanjavur,Groundnut,Pods,5450,6210,5860
-2026-12-13,Pattukkottai,Thanjavur,Groundnut,Pods,5420,6180,5830
-2026-12-14,Pattukkottai,Thanjavur,Groundnut,Pods,5410,6170,5820
-2026-12-15,Pattukkottai,Thanjavur,Groundnut,Pods,5370,6120,5770
-2026-12-16,Pattukkottai,Thanjavur,Groundnut,Pods,5370,6120,5770
-2026-12-17,Pattukkottai,Thanjavur,Groundnut,Pods,5340,6080,5740
-2026-12-04,Tirunelveli,Tirunelveli,Groundnut,Pods,5820,6640,6260
-2026-12-05,Tirunelveli,Tirunelveli,Groundnut,Pods,5840,6660,6280
-2026-12-06,Tirunelveli,Tirunelveli,Groundnut,Pods,5800,6610,6240
-2026-12-07,Tirunelveli,Tirunelveli,Groundnut,Pods,5780,6580,6210
-2026-12-08,Tirunelveli,Tirunelveli,Groundnut,Pods,5780,6590,6220
-2026-12-09,Tirunelveli,Tirunelveli,Groundnut,Pods,5780,6580,6210
-2026-12-10,Tirunelveli,Tirunelveli,Groundnut,Pods,5730,6530,6160
-2026-12-11,Tirunelveli,Tirunelveli,Groundnut,Pods,5680,6480,6110
-2026-12-12,Tirunelveli,Tirunelveli,Groundnut,Pods,5640,6420,6060
-2026-12-13,Tirunelveli,Tirunelveli,Groundnut,Pods,5640,6420,6060
-2026-12-14,Tirunelveli,Tirunelveli,Groundnut,Pods,5640,6420,6060
-2026-12-15,Tirunelveli,Tirunelveli,Groundnut,Pods,5590,6370,6010
-2026-12-16,Tirunelveli,Tirunelveli,Groundnut,Pods,5590,6370,6010
-2026-12-17,Tirunelveli,Tirunelveli,Groundnut,Pods,5600,6380,6020
-2026-12-04,Ambasamudram,Tirunelveli,Groundnut,Pods,5840,6660,6280
-2026-12-05,Ambasamudram,Tirunelveli,Groundnut,Pods,5870,6690,6310
-2026-12-06,Ambasamudram,Tirunelveli,Groundnut,Pods,5850,6670,6290
-2026-12-07,Ambasamudram,Tirunelveli,Groundnut,Pods,5900,6720,6340
-2026-12-08,Ambasamudram,Tirunelveli,Groundnut,Pods,5930,6760,6380
-2026-12-09,Ambasamudram,Tirunelveli,Groundnut,Pods,5930,6760,6380
-2026-12-10,Ambasamudram,Tirunelveli,Groundnut,Pods,5970,6810,6420
-2026-12-11,Ambasamudram,Tirunelveli,Groundnut,Pods,5970,6810,6420
-2026-12-12,Ambasamudram,Tirunelveli,Groundnut,Pods,6030,6870,6480
-2026-12-13,Ambasamudram,Tirunelveli,Groundnut,Pods,6030,6870,6480
-2026-12-14,Ambasamudram,Tirunelveli,Groundnut,Pods,6080,6930,6540
-2026-12-15,Ambasamudram,Tirunelveli,Groundnut,Pods,6070,6920,6530
-2026-12-16,Ambasamudram,Tirunelveli,Groundnut,Pods,6070,6920,6530
-2026-12-17,Ambasamudram,Tirunelveli,Groundnut,Pods,6090,6940,6550
+2026-12-06,Thanjavur,Thanjavur,Paddy,Common,2220,2530,2390
+2026-12-07,Thanjavur,Thanjavur,Paddy,Common,2200,2510,2370
+2026-12-08,Thanjavur,Thanjavur,Paddy,Common,2200,2510,2370
+2026-12-09,Thanjavur,Thanjavur,Paddy,Common,2190,2490,2350
+2026-12-10,Thanjavur,Thanjavur,Paddy,Common,2180,2480,2340
+2026-12-11,Thanjavur,Thanjavur,Paddy,Common,2180,2480,2340
+2026-12-12,Thanjavur,Thanjavur,Paddy,Common,2170,2470,2330
+2026-12-13,Thanjavur,Thanjavur,Paddy,Common,2140,2440,2300
+2026-12-14,Thanjavur,Thanjavur,Paddy,Common,2130,2430,2290
+2026-12-15,Thanjavur,Thanjavur,Paddy,Common,2110,2410,2270
+2026-12-16,Thanjavur,Thanjavur,Paddy,Common,2110,2410,2270
+2026-12-17,Thanjavur,Thanjavur,Paddy,Common,2080,2370,2240
+2026-12-18,Thanjavur,Thanjavur,Paddy,Common,2080,2370,2240
+2026-12-19,Thanjavur,Thanjavur,Paddy,Common,2080,2370,2240
+2026-12-06,Kumbakonam,Thanjavur,Paddy,Common,2290,2610,2460
+2026-12-07,Kumbakonam,Thanjavur,Paddy,Common,2280,2600,2450
+2026-12-08,Kumbakonam,Thanjavur,Paddy,Common,2280,2600,2450
+2026-12-09,Kumbakonam,Thanjavur,Paddy,Common,2260,2580,2430
+2026-12-10,Kumbakonam,Thanjavur,Paddy,Common,2260,2580,2430
+2026-12-11,Kumbakonam,Thanjavur,Paddy,Common,2240,2550,2410
+2026-12-12,Kumbakonam,Thanjavur,Paddy,Common,2220,2530,2390
+2026-12-13,Kumbakonam,Thanjavur,Paddy,Common,2200,2510,2370
+2026-12-14,Kumbakonam,Thanjavur,Paddy,Common,2190,2500,2360
+2026-12-15,Kumbakonam,Thanjavur,Paddy,Common,2190,2500,2360
+2026-12-16,Kumbakonam,Thanjavur,Paddy,Common,2180,2480,2340
+2026-12-17,Kumbakonam,Thanjavur,Paddy,Common,2170,2470,2330
+2026-12-18,Kumbakonam,Thanjavur,Paddy,Common,2160,2460,2320
+2026-12-19,Kumbakonam,Thanjavur,Paddy,Common,2150,2450,2310
+2026-12-06,Pattukkottai,Thanjavur,Paddy,Common,2270,2590,2440
+2026-12-07,Pattukkottai,Thanjavur,Paddy,Common,2270,2590,2440
+2026-12-08,Pattukkottai,Thanjavur,Paddy,Common,2260,2580,2430
+2026-12-09,Pattukkottai,Thanjavur,Paddy,Common,2250,2570,2420
+2026-12-10,Pattukkottai,Thanjavur,Paddy,Common,2250,2570,2420
+2026-12-11,Pattukkottai,Thanjavur,Paddy,Common,2240,2550,2410
+2026-12-12,Pattukkottai,Thanjavur,Paddy,Common,2240,2550,2410
+2026-12-13,Pattukkottai,Thanjavur,Paddy,Common,2220,2530,2390
+2026-12-14,Pattukkottai,Thanjavur,Paddy,Common,2210,2520,2380
+2026-12-15,Pattukkottai,Thanjavur,Paddy,Common,2190,2500,2360
+2026-12-16,Pattukkottai,Thanjavur,Paddy,Common,2190,2500,2360
+2026-12-17,Pattukkottai,Thanjavur,Paddy,Common,2170,2470,2330
+2026-12-18,Pattukkottai,Thanjavur,Paddy,Common,2160,2460,2320
+2026-12-19,Pattukkottai,Thanjavur,Paddy,Common,2150,2450,2310
+2026-12-06,Tirunelveli,Tirunelveli,Paddy,Common,2240,2550,2410
+2026-12-07,Tirunelveli,Tirunelveli,Paddy,Common,2270,2590,2440
+2026-12-08,Tirunelveli,Tirunelveli,Paddy,Common,2270,2590,2440
+2026-12-09,Tirunelveli,Tirunelveli,Paddy,Common,2270,2590,2440
+2026-12-10,Tirunelveli,Tirunelveli,Paddy,Common,2290,2610,2460
+2026-12-11,Tirunelveli,Tirunelveli,Paddy,Common,2290,2610,2460
+2026-12-12,Tirunelveli,Tirunelveli,Paddy,Common,2300,2620,2470
+2026-12-13,Tirunelveli,Tirunelveli,Paddy,Common,2300,2620,2470
+2026-12-14,Tirunelveli,Tirunelveli,Paddy,Common,2310,2630,2480
+2026-12-15,Tirunelveli,Tirunelveli,Paddy,Common,2320,2650,2500
+2026-12-16,Tirunelveli,Tirunelveli,Paddy,Common,2330,2660,2510
+2026-12-17,Tirunelveli,Tirunelveli,Paddy,Common,2350,2680,2530
+2026-12-18,Tirunelveli,Tirunelveli,Paddy,Common,2360,2690,2540
+2026-12-19,Tirunelveli,Tirunelveli,Paddy,Common,2370,2700,2550
+2026-12-06,Ambasamudram,Tirunelveli,Paddy,Common,2290,2610,2460
+2026-12-07,Ambasamudram,Tirunelveli,Paddy,Common,2280,2600,2450
+2026-12-08,Ambasamudram,Tirunelveli,Paddy,Common,2290,2610,2460
+2026-12-09,Ambasamudram,Tirunelveli,Paddy,Common,2300,2620,2470
+2026-12-10,Ambasamudram,Tirunelveli,Paddy,Common,2300,2620,2470
+2026-12-11,Ambasamudram,Tirunelveli,Paddy,Common,2320,2640,2490
+2026-12-12,Ambasamudram,Tirunelveli,Paddy,Common,2320,2640,2490
+2026-12-13,Ambasamudram,Tirunelveli,Paddy,Common,2320,2650,2500
+2026-12-14,Ambasamudram,Tirunelveli,Paddy,Common,2340,2670,2520
+2026-12-15,Ambasamudram,Tirunelveli,Paddy,Common,2350,2680,2530
+2026-12-16,Ambasamudram,Tirunelveli,Paddy,Common,2360,2690,2540
+2026-12-17,Ambasamudram,Tirunelveli,Paddy,Common,2380,2710,2560
+2026-12-18,Ambasamudram,Tirunelveli,Paddy,Common,2390,2720,2570
+2026-12-19,Ambasamudram,Tirunelveli,Paddy,Common,2410,2750,2590
+2026-12-06,Thanjavur,Thanjavur,Maize,Yellow,2200,2510,2370
+2026-12-07,Thanjavur,Thanjavur,Maize,Yellow,2190,2490,2350
+2026-12-08,Thanjavur,Thanjavur,Maize,Yellow,2180,2480,2340
+2026-12-09,Thanjavur,Thanjavur,Maize,Yellow,2180,2480,2340
+2026-12-10,Thanjavur,Thanjavur,Maize,Yellow,2160,2460,2320
+2026-12-11,Thanjavur,Thanjavur,Maize,Yellow,2170,2470,2330
+2026-12-12,Thanjavur,Thanjavur,Maize,Yellow,2160,2460,2320
+2026-12-13,Thanjavur,Thanjavur,Maize,Yellow,2140,2440,2300
+2026-12-14,Thanjavur,Thanjavur,Maize,Yellow,2120,2420,2280
+2026-12-15,Thanjavur,Thanjavur,Maize,Yellow,2110,2410,2270
+2026-12-16,Thanjavur,Thanjavur,Maize,Yellow,2090,2380,2250
+2026-12-17,Thanjavur,Thanjavur,Maize,Yellow,2080,2370,2240
+2026-12-18,Thanjavur,Thanjavur,Maize,Yellow,2070,2360,2230
+2026-12-19,Thanjavur,Thanjavur,Maize,Yellow,2060,2350,2220
+2026-12-06,Kumbakonam,Thanjavur,Maize,Yellow,2350,2680,2530
+2026-12-07,Kumbakonam,Thanjavur,Maize,Yellow,2350,2680,2530
+2026-12-08,Kumbakonam,Thanjavur,Maize,Yellow,2350,2680,2530
+2026-12-09,Kumbakonam,Thanjavur,Maize,Yellow,2350,2680,2530
+2026-12-10,Kumbakonam,Thanjavur,Maize,Yellow,2350,2680,2530
+2026-12-11,Kumbakonam,Thanjavur,Maize,Yellow,2360,2690,2540
+2026-12-12,Kumbakonam,Thanjavur,Maize,Yellow,2370,2700,2550
+2026-12-13,Kumbakonam,Thanjavur,Maize,Yellow,2370,2700,2550
+2026-12-14,Kumbakonam,Thanjavur,Maize,Yellow,2370,2700,2550
+2026-12-15,Kumbakonam,Thanjavur,Maize,Yellow,2380,2710,2560
+2026-12-16,Kumbakonam,Thanjavur,Maize,Yellow,2380,2710,2560
+2026-12-17,Kumbakonam,Thanjavur,Maize,Yellow,2390,2720,2570
+2026-12-18,Kumbakonam,Thanjavur,Maize,Yellow,2420,2760,2600
+2026-12-19,Kumbakonam,Thanjavur,Maize,Yellow,2430,2770,2610
+2026-12-06,Pattukkottai,Thanjavur,Maize,Yellow,2230,2540,2400
+2026-12-07,Pattukkottai,Thanjavur,Maize,Yellow,2230,2540,2400
+2026-12-08,Pattukkottai,Thanjavur,Maize,Yellow,2240,2550,2410
+2026-12-09,Pattukkottai,Thanjavur,Maize,Yellow,2230,2540,2400
+2026-12-10,Pattukkottai,Thanjavur,Maize,Yellow,2220,2530,2390
+2026-12-11,Pattukkottai,Thanjavur,Maize,Yellow,2210,2520,2380
+2026-12-12,Pattukkottai,Thanjavur,Maize,Yellow,2200,2510,2370
+2026-12-13,Pattukkottai,Thanjavur,Maize,Yellow,2190,2500,2360
+2026-12-14,Pattukkottai,Thanjavur,Maize,Yellow,2190,2490,2350
+2026-12-15,Pattukkottai,Thanjavur,Maize,Yellow,2170,2470,2330
+2026-12-16,Pattukkottai,Thanjavur,Maize,Yellow,2170,2470,2330
+2026-12-17,Pattukkottai,Thanjavur,Maize,Yellow,2160,2460,2320
+2026-12-18,Pattukkottai,Thanjavur,Maize,Yellow,2140,2440,2300
+2026-12-19,Pattukkottai,Thanjavur,Maize,Yellow,2130,2430,2290
+2026-12-06,Tirunelveli,Tirunelveli,Maize,Yellow,2160,2460,2320
+2026-12-07,Tirunelveli,Tirunelveli,Maize,Yellow,2170,2470,2330
+2026-12-08,Tirunelveli,Tirunelveli,Maize,Yellow,2160,2460,2320
+2026-12-09,Tirunelveli,Tirunelveli,Maize,Yellow,2140,2440,2300
+2026-12-10,Tirunelveli,Tirunelveli,Maize,Yellow,2120,2420,2280
+2026-12-11,Tirunelveli,Tirunelveli,Maize,Yellow,2110,2410,2270
+2026-12-12,Tirunelveli,Tirunelveli,Maize,Yellow,2100,2400,2260
+2026-12-13,Tirunelveli,Tirunelveli,Maize,Yellow,2110,2410,2270
+2026-12-14,Tirunelveli,Tirunelveli,Maize,Yellow,2100,2400,2260
+2026-12-15,Tirunelveli,Tirunelveli,Maize,Yellow,2090,2380,2250
+2026-12-16,Tirunelveli,Tirunelveli,Maize,Yellow,2070,2360,2230
+2026-12-17,Tirunelveli,Tirunelveli,Maize,Yellow,2060,2350,2220
+2026-12-18,Tirunelveli,Tirunelveli,Maize,Yellow,2060,2350,2220
+2026-12-19,Tirunelveli,Tirunelveli,Maize,Yellow,2060,2340,2210
+2026-12-06,Ambasamudram,Tirunelveli,Maize,Yellow,2190,2490,2350
+2026-12-07,Ambasamudram,Tirunelveli,Maize,Yellow,2180,2480,2340
+2026-12-08,Ambasamudram,Tirunelveli,Maize,Yellow,2160,2460,2320
+2026-12-09,Ambasamudram,Tirunelveli,Maize,Yellow,2160,2460,2320
+2026-12-10,Ambasamudram,Tirunelveli,Maize,Yellow,2140,2440,2300
+2026-12-11,Ambasamudram,Tirunelveli,Maize,Yellow,2120,2420,2280
+2026-12-12,Ambasamudram,Tirunelveli,Maize,Yellow,2120,2420,2280
+2026-12-13,Ambasamudram,Tirunelveli,Maize,Yellow,2110,2410,2270
+2026-12-14,Ambasamudram,Tirunelveli,Maize,Yellow,2090,2380,2250
+2026-12-15,Ambasamudram,Tirunelveli,Maize,Yellow,2090,2380,2250
+2026-12-16,Ambasamudram,Tirunelveli,Maize,Yellow,2060,2350,2220
+2026-12-17,Ambasamudram,Tirunelveli,Maize,Yellow,2060,2340,2210
+2026-12-18,Ambasamudram,Tirunelveli,Maize,Yellow,2060,2350,2220
+2026-12-19,Ambasamudram,Tirunelveli,Maize,Yellow,2060,2350,2220
+2026-12-06,Thanjavur,Thanjavur,Ragi,Local,4940,5630,5310
+2026-12-07,Thanjavur,Thanjavur,Ragi,Local,4980,5670,5350
+2026-12-08,Thanjavur,Thanjavur,Ragi,Local,4990,5690,5370
+2026-12-09,Thanjavur,Thanjavur,Ragi,Local,4990,5690,5370
+2026-12-10,Thanjavur,Thanjavur,Ragi,Local,5010,5710,5390
+2026-12-11,Thanjavur,Thanjavur,Ragi,Local,5030,5730,5410
+2026-12-12,Thanjavur,Thanjavur,Ragi,Local,5060,5770,5440
+2026-12-13,Thanjavur,Thanjavur,Ragi,Local,5090,5800,5470
+2026-12-14,Thanjavur,Thanjavur,Ragi,Local,5120,5840,5510
+2026-12-15,Thanjavur,Thanjavur,Ragi,Local,5160,5880,5550
+2026-12-16,Thanjavur,Thanjavur,Ragi,Local,5160,5880,5550
+2026-12-17,Thanjavur,Thanjavur,Ragi,Local,5160,5880,5550
+2026-12-18,Thanjavur,Thanjavur,Ragi,Local,5180,5900,5570
+2026-12-19,Thanjavur,Thanjavur,Ragi,Local,5220,5950,5610
+2026-12-06,Kumbakonam,Thanjavur,Ragi,Local,4730,5400,5090
+2026-12-07,Kumbakonam,Thanjavur,Ragi,Local,4720,5380,5080
+2026-12-08,Kumbakonam,Thanjavur,Ragi,Local,4720,5370,5070
+2026-12-09,Kumbakonam,Thanjavur,Ragi,Local,4720,5380,5080
+2026-12-10,Kumbakonam,Thanjavur,Ragi,Local,4730,5400,5090
+2026-12-11,Kumbakonam,Thanjavur,Ragi,Local,4760,5430,5120
+2026-12-12,Kumbakonam,Thanjavur,Ragi,Local,4810,5480,5170
+2026-12-13,Kumbakonam,Thanjavur,Ragi,Local,4830,5500,5190
+2026-12-14,Kumbakonam,Thanjavur,Ragi,Local,4870,5550,5240
+2026-12-15,Kumbakonam,Thanjavur,Ragi,Local,4920,5610,5290
+2026-12-16,Kumbakonam,Thanjavur,Ragi,Local,4970,5660,5340
+2026-12-17,Kumbakonam,Thanjavur,Ragi,Local,4980,5670,5350
+2026-12-18,Kumbakonam,Thanjavur,Ragi,Local,4980,5670,5350
+2026-12-19,Kumbakonam,Thanjavur,Ragi,Local,4980,5680,5360
+2026-12-06,Pattukkottai,Thanjavur,Ragi,Local,4710,5360,5060
+2026-12-07,Pattukkottai,Thanjavur,Ragi,Local,4720,5370,5070
+2026-12-08,Pattukkottai,Thanjavur,Ragi,Local,4700,5350,5050
+2026-12-09,Pattukkottai,Thanjavur,Ragi,Local,4650,5300,5000
+2026-12-10,Pattukkottai,Thanjavur,Ragi,Local,4660,5310,5010
+2026-12-11,Pattukkottai,Thanjavur,Ragi,Local,4620,5270,4970
+2026-12-12,Pattukkottai,Thanjavur,Ragi,Local,4610,5260,4960
+2026-12-13,Pattukkottai,Thanjavur,Ragi,Local,4610,5260,4960
+2026-12-14,Pattukkottai,Thanjavur,Ragi,Local,4580,5220,4920
+2026-12-15,Pattukkottai,Thanjavur,Ragi,Local,4550,5180,4890
+2026-12-16,Pattukkottai,Thanjavur,Ragi,Local,4540,5170,4880
+2026-12-17,Pattukkottai,Thanjavur,Ragi,Local,4500,5130,4840
+2026-12-18,Pattukkottai,Thanjavur,Ragi,Local,4510,5140,4850
+2026-12-19,Pattukkottai,Thanjavur,Ragi,Local,4480,5110,4820
+2026-12-06,Tirunelveli,Tirunelveli,Ragi,Local,4890,5580,5260
+2026-12-07,Tirunelveli,Tirunelveli,Ragi,Local,4900,5590,5270
+2026-12-08,Tirunelveli,Tirunelveli,Ragi,Local,4870,5550,5240
+2026-12-09,Tirunelveli,Tirunelveli,Ragi,Local,4850,5520,5210
+2026-12-10,Tirunelveli,Tirunelveli,Ragi,Local,4850,5530,5220
+2026-12-11,Tirunelveli,Tirunelveli,Ragi,Local,4850,5520,5210
+2026-12-12,Tirunelveli,Tirunelveli,Ragi,Local,4810,5480,5170
+2026-12-13,Tirunelveli,Tirunelveli,Ragi,Local,4770,5440,5130
+2026-12-14,Tirunelveli,Tirunelveli,Ragi,Local,4730,5400,5090
+2026-12-15,Tirunelveli,Tirunelveli,Ragi,Local,4730,5400,5090
+2026-12-16,Tirunelveli,Tirunelveli,Ragi,Local,4730,5400,5090
+2026-12-17,Tirunelveli,Tirunelveli,Ragi,Local,4700,5350,5050
+2026-12-18,Tirunelveli,Tirunelveli,Ragi,Local,4700,5350,5050
+2026-12-19,Tirunelveli,Tirunelveli,Ragi,Local,4700,5350,5050
+2026-12-06,Ambasamudram,Tirunelveli,Ragi,Local,4900,5590,5270
+2026-12-07,Ambasamudram,Tirunelveli,Ragi,Local,4920,5610,5290
+2026-12-08,Ambasamudram,Tirunelveli,Ragi,Local,4910,5600,5280
+2026-12-09,Ambasamudram,Tirunelveli,Ragi,Local,4950,5640,5320
+2026-12-10,Ambasamudram,Tirunelveli,Ragi,Local,4980,5680,5360
+2026-12-11,Ambasamudram,Tirunelveli,Ragi,Local,4980,5680,5360
+2026-12-12,Ambasamudram,Tirunelveli,Ragi,Local,5010,5710,5390
+2026-12-13,Ambasamudram,Tirunelveli,Ragi,Local,5010,5710,5390
+2026-12-14,Ambasamudram,Tirunelveli,Ragi,Local,5060,5770,5440
+2026-12-15,Ambasamudram,Tirunelveli,Ragi,Local,5060,5770,5440
+2026-12-16,Ambasamudram,Tirunelveli,Ragi,Local,5110,5820,5490
+2026-12-17,Ambasamudram,Tirunelveli,Ragi,Local,5100,5810,5480
+2026-12-18,Ambasamudram,Tirunelveli,Ragi,Local,5100,5810,5480
+2026-12-19,Ambasamudram,Tirunelveli,Ragi,Local,5120,5830,5500
+2026-12-06,Thanjavur,Thanjavur,Red Gram,Arhar,8040,9160,8640
+2026-12-07,Thanjavur,Thanjavur,Red Gram,Arhar,8050,9180,8660
+2026-12-08,Thanjavur,Thanjavur,Red Gram,Arhar,8050,9180,8660
+2026-12-09,Thanjavur,Thanjavur,Red Gram,Arhar,8130,9260,8740
+2026-12-10,Thanjavur,Thanjavur,Red Gram,Arhar,8140,9280,8750
+2026-12-11,Thanjavur,Thanjavur,Red Gram,Arhar,8170,9310,8780
+2026-12-12,Thanjavur,Thanjavur,Red Gram,Arhar,8210,9360,8830
+2026-12-13,Thanjavur,Thanjavur,Red Gram,Arhar,8280,9430,8900
+2026-12-14,Thanjavur,Thanjavur,Red Gram,Arhar,8300,9470,8930
+2026-12-15,Thanjavur,Thanjavur,Red Gram,Arhar,8370,9540,9000
+2026-12-16,Thanjavur,Thanjavur,Red Gram,Arhar,8410,9580,9040
+2026-12-17,Thanjavur,Thanjavur,Red Gram,Arhar,8440,9610,9070
+2026-12-18,Thanjavur,Thanjavur,Red Gram,Arhar,8470,9660,9110
+2026-12-19,Thanjavur,Thanjavur,Red Gram,Arhar,8450,9640,9090
+2026-12-06,Kumbakonam,Thanjavur,Red Gram,Arhar,7800,8890,8390
+2026-12-07,Kumbakonam,Thanjavur,Red Gram,Arhar,7790,8880,8380
+2026-12-08,Kumbakonam,Thanjavur,Red Gram,Arhar,7730,8810,8310
+2026-12-09,Kumbakonam,Thanjavur,Red Gram,Arhar,7660,8730,8240
+2026-12-10,Kumbakonam,Thanjavur,Red Gram,Arhar,7640,8710,8220
+2026-12-11,Kumbakonam,Thanjavur,Red Gram,Arhar,7580,8640,8150
+2026-12-12,Kumbakonam,Thanjavur,Red Gram,Arhar,7510,8550,8070
+2026-12-13,Kumbakonam,Thanjavur,Red Gram,Arhar,7490,8530,8050
+2026-12-14,Kumbakonam,Thanjavur,Red Gram,Arhar,7460,8500,8020
+2026-12-15,Kumbakonam,Thanjavur,Red Gram,Arhar,7430,8470,7990
+2026-12-16,Kumbakonam,Thanjavur,Red Gram,Arhar,7420,8460,7980
+2026-12-17,Kumbakonam,Thanjavur,Red Gram,Arhar,7430,8470,7990
+2026-12-18,Kumbakonam,Thanjavur,Red Gram,Arhar,7360,8380,7910
+2026-12-19,Kumbakonam,Thanjavur,Red Gram,Arhar,7290,8310,7840
+2026-12-06,Pattukkottai,Thanjavur,Red Gram,Arhar,7540,8600,8110
+2026-12-07,Pattukkottai,Thanjavur,Red Gram,Arhar,7510,8560,8080
+2026-12-08,Pattukkottai,Thanjavur,Red Gram,Arhar,7510,8550,8070
+2026-12-09,Pattukkottai,Thanjavur,Red Gram,Arhar,7510,8560,8080
+2026-12-10,Pattukkottai,Thanjavur,Red Gram,Arhar,7480,8520,8040
+2026-12-11,Pattukkottai,Thanjavur,Red Gram,Arhar,7460,8500,8020
+2026-12-12,Pattukkottai,Thanjavur,Red Gram,Arhar,7430,8470,7990
+2026-12-13,Pattukkottai,Thanjavur,Red Gram,Arhar,7390,8430,7950
+2026-12-14,Pattukkottai,Thanjavur,Red Gram,Arhar,7380,8420,7940
+2026-12-15,Pattukkottai,Thanjavur,Red Gram,Arhar,7350,8370,7900
+2026-12-16,Pattukkottai,Thanjavur,Red Gram,Arhar,7320,8340,7870
+2026-12-17,Pattukkottai,Thanjavur,Red Gram,Arhar,7280,8300,7830
+2026-12-18,Pattukkottai,Thanjavur,Red Gram,Arhar,7290,8310,7840
+2026-12-19,Pattukkottai,Thanjavur,Red Gram,Arhar,7280,8300,7830
+2026-12-06,Tirunelveli,Tirunelveli,Red Gram,Arhar,8170,9310,8780
+2026-12-07,Tirunelveli,Tirunelveli,Red Gram,Arhar,8230,9380,8850
+2026-12-08,Tirunelveli,Tirunelveli,Red Gram,Arhar,8240,9390,8860
+2026-12-09,Tirunelveli,Tirunelveli,Red Gram,Arhar,8270,9420,8890
+2026-12-10,Tirunelveli,Tirunelveli,Red Gram,Arhar,8290,9440,8910
+2026-12-11,Tirunelveli,Tirunelveli,Red Gram,Arhar,8310,9480,8940
+2026-12-12,Tirunelveli,Tirunelveli,Red Gram,Arhar,8320,9490,8950
+2026-12-13,Tirunelveli,Tirunelveli,Red Gram,Arhar,8370,9540,9000
+2026-12-14,Tirunelveli,Tirunelveli,Red Gram,Arhar,8400,9570,9030
+2026-12-15,Tirunelveli,Tirunelveli,Red Gram,Arhar,8400,9570,9030
+2026-12-16,Tirunelveli,Tirunelveli,Red Gram,Arhar,8420,9590,9050
+2026-12-17,Tirunelveli,Tirunelveli,Red Gram,Arhar,8410,9580,9040
+2026-12-18,Tirunelveli,Tirunelveli,Red Gram,Arhar,8460,9650,9100
+2026-12-19,Tirunelveli,Tirunelveli,Red Gram,Arhar,8540,9730,9180
+2026-12-06,Ambasamudram,Tirunelveli,Red Gram,Arhar,7940,9050,8540
+2026-12-07,Ambasamudram,Tirunelveli,Red Gram,Arhar,8020,9140,8620
+2026-12-08,Ambasamudram,Tirunelveli,Red Gram,Arhar,8090,9220,8700
+2026-12-09,Ambasamudram,Tirunelveli,Red Gram,Arhar,8090,9220,8700
+2026-12-10,Ambasamudram,Tirunelveli,Red Gram,Arhar,8170,9310,8780
+2026-12-11,Ambasamudram,Tirunelveli,Red Gram,Arhar,8190,9340,8810
+2026-12-12,Ambasamudram,Tirunelveli,Red Gram,Arhar,8220,9370,8840
+2026-12-13,Ambasamudram,Tirunelveli,Red Gram,Arhar,8300,9460,8920
+2026-12-14,Ambasamudram,Tirunelveli,Red Gram,Arhar,8360,9530,8990
+2026-12-15,Ambasamudram,Tirunelveli,Red Gram,Arhar,8360,9530,8990
+2026-12-16,Ambasamudram,Tirunelveli,Red Gram,Arhar,8390,9560,9020
+2026-12-17,Ambasamudram,Tirunelveli,Red Gram,Arhar,8420,9590,9050
+2026-12-18,Ambasamudram,Tirunelveli,Red Gram,Arhar,8440,9610,9070
+2026-12-19,Ambasamudram,Tirunelveli,Red Gram,Arhar,8440,9610,9070
+2026-12-06,Thanjavur,Thanjavur,Black Gram,Other,7510,8550,8070
+2026-12-07,Thanjavur,Thanjavur,Black Gram,Other,7530,8590,8100
+2026-12-08,Thanjavur,Thanjavur,Black Gram,Other,7560,8620,8130
+2026-12-09,Thanjavur,Thanjavur,Black Gram,Other,7550,8610,8120
+2026-12-10,Thanjavur,Thanjavur,Black Gram,Other,7560,8620,8130
+2026-12-11,Thanjavur,Thanjavur,Black Gram,Other,7610,8670,8180
+2026-12-12,Thanjavur,Thanjavur,Black Gram,Other,7640,8700,8210
+2026-12-13,Thanjavur,Thanjavur,Black Gram,Other,7630,8690,8200
+2026-12-14,Thanjavur,Thanjavur,Black Gram,Other,7700,8780,8280
+2026-12-15,Thanjavur,Thanjavur,Black Gram,Other,7760,8840,8340
+2026-12-16,Thanjavur,Thanjavur,Black Gram,Other,7830,8930,8420
+2026-12-17,Thanjavur,Thanjavur,Black Gram,Other,7830,8930,8420
+2026-12-18,Thanjavur,Thanjavur,Black Gram,Other,7840,8940,8430
+2026-12-19,Thanjavur,Thanjavur,Black Gram,Other,7820,8910,8410
+2026-12-06,Kumbakonam,Thanjavur,Black Gram,Other,7850,8950,8440
+2026-12-07,Kumbakonam,Thanjavur,Black Gram,Other,7910,9020,8510
+2026-12-08,Kumbakonam,Thanjavur,Black Gram,Other,7970,9080,8570
+2026-12-09,Kumbakonam,Thanjavur,Black Gram,Other,8020,9140,8620
+2026-12-10,Kumbakonam,Thanjavur,Black Gram,Other,8090,9220,8700
+2026-12-11,Kumbakonam,Thanjavur,Black Gram,Other,8110,9240,8720
+2026-12-12,Kumbakonam,Thanjavur,Black Gram,Other,8150,9290,8760
+2026-12-13,Kumbakonam,Thanjavur,Black Gram,Other,8170,9320,8790
+2026-12-14,Kumbakonam,Thanjavur,Black Gram,Other,8210,9360,8830
+2026-12-15,Kumbakonam,Thanjavur,Black Gram,Other,8220,9370,8840
+2026-12-16,Kumbakonam,Thanjavur,Black Gram,Other,8230,9380,8850
+2026-12-17,Kumbakonam,Thanjavur,Black Gram,Other,8290,9440,8910
+2026-12-18,Kumbakonam,Thanjavur,Black Gram,Other,8300,9460,8920
+2026-12-19,Kumbakonam,Thanjavur,Black Gram,Other,8360,9530,8990
+2026-12-06,Pattukkottai,Thanjavur,Black Gram,Other,7470,8510,8030
+2026-12-07,Pattukkottai,Thanjavur,Black Gram,Other,7470,8510,8030
+2026-12-08,Pattukkottai,Thanjavur,Black Gram,Other,7390,8430,7950
+2026-12-09,Pattukkottai,Thanjavur,Black Gram,Other,7390,8430,7950
+2026-12-10,Pattukkottai,Thanjavur,Black Gram,Other,7330,8350,7880
+2026-12-11,Pattukkottai,Thanjavur,Black Gram,Other,7330,8350,7880
+2026-12-12,Pattukkottai,Thanjavur,Black Gram,Other,7290,8310,7840
+2026-12-13,Pattukkottai,Thanjavur,Black Gram,Other,7250,8270,7800
+2026-12-14,Pattukkottai,Thanjavur,Black Gram,Other,7230,8240,7770
+2026-12-15,Pattukkottai,Thanjavur,Black Gram,Other,7240,8250,7780
+2026-12-16,Pattukkottai,Thanjavur,Black Gram,Other,7180,8180,7720
+2026-12-17,Pattukkottai,Thanjavur,Black Gram,Other,7110,8110,7650
+2026-12-18,Pattukkottai,Thanjavur,Black Gram,Other,7090,8080,7620
+2026-12-19,Pattukkottai,Thanjavur,Black Gram,Other,7030,8010,7560
+2026-12-06,Tirunelveli,Tirunelveli,Black Gram,Other,7340,8360,7890
+2026-12-07,Tirunelveli,Tirunelveli,Black Gram,Other,7270,8290,7820
+2026-12-08,Tirunelveli,Tirunelveli,Black Gram,Other,7280,8300,7830
+2026-12-09,Tirunelveli,Tirunelveli,Black Gram,Other,7260,8280,7810
+2026-12-10,Tirunelveli,Tirunelveli,Black Gram,Other,7240,8250,7780
+2026-12-11,Tirunelveli,Tirunelveli,Black Gram,Other,7180,8180,7720
+2026-12-12,Tirunelveli,Tirunelveli,Black Gram,Other,7140,8140,7680
+2026-12-13,Tirunelveli,Tirunelveli,Black Gram,Other,7130,8130,7670
+2026-12-14,Tirunelveli,Tirunelveli,Black Gram,Other,7080,8070,7610
+2026-12-15,Tirunelveli,Tirunelveli,Black Gram,Other,7080,8070,7610
+2026-12-16,Tirunelveli,Tirunelveli,Black Gram,Other,7100,8090,7630
+2026-12-17,Tirunelveli,Tirunelveli,Black Gram,Other,7020,8000,7550
+2026-12-18,Tirunelveli,Tirunelveli,Black Gram,Other,6950,7920,7470
+2026-12-19,Tirunelveli,Tirunelveli,Black Gram,Other,6910,7880,7430
+2026-12-06,Ambasamudram,Tirunelveli,Black Gram,Other,7920,9030,8520
+2026-12-07,Ambasamudram,Tirunelveli,Black Gram,Other,7950,9060,8550
+2026-12-08,Ambasamudram,Tirunelveli,Black Gram,Other,8000,9120,8600
+2026-12-09,Ambasamudram,Tirunelveli,Black Gram,Other,8040,9160,8640
+2026-12-10,Ambasamudram,Tirunelveli,Black Gram,Other,8080,9210,8690
+2026-12-11,Ambasamudram,Tirunelveli,Black Gram,Other,8120,9250,8730
+2026-12-12,Ambasamudram,Tirunelveli,Black Gram,Other,8180,9330,8800
+2026-12-13,Ambasamudram,Tirunelveli,Black Gram,Other,8260,9410,8880
+2026-12-14,Ambasamudram,Tirunelveli,Black Gram,Other,8270,9420,8890
+2026-12-15,Ambasamudram,Tirunelveli,Black Gram,Other,8280,9430,8900
+2026-12-16,Ambasamudram,Tirunelveli,Black Gram,Other,8290,9440,8910
+2026-12-17,Ambasamudram,Tirunelveli,Black Gram,Other,8290,9440,8910
+2026-12-18,Ambasamudram,Tirunelveli,Black Gram,Other,8350,9520,8980
+2026-12-19,Ambasamudram,Tirunelveli,Black Gram,Other,8400,9570,9030
+2026-12-06,Thanjavur,Thanjavur,Green Gram,Moong,8010,9130,8610
+2026-12-07,Thanjavur,Thanjavur,Green Gram,Moong,8070,9200,8680
+2026-12-08,Thanjavur,Thanjavur,Green Gram,Moong,8060,9190,8670
+2026-12-09,Thanjavur,Thanjavur,Green Gram,Moong,8110,9240,8720
+2026-12-10,Thanjavur,Thanjavur,Green Gram,Moong,8170,9320,8790
+2026-12-11,Thanjavur,Thanjavur,Green Gram,Moong,8200,9350,8820
+2026-12-12,Thanjavur,Thanjavur,Green Gram,Moong,8190,9340,8810
+2026-12-13,Thanjavur,Thanjavur,Green Gram,Moong,8240,9390,8860
+2026-12-14,Thanjavur,Thanjavur,Green Gram,Moong,8260,9410,8880
+2026-12-15,Thanjavur,Thanjavur,Green Gram,Moong,8300,9460,8920
+2026-12-16,Thanjavur,Thanjavur,Green Gram,Moong,8370,9540,9000
+2026-12-17,Thanjavur,Thanjavur,Green Gram,Moong,8420,9590,9050
+2026-12-18,Thanjavur,Thanjavur,Green Gram,Moong,8460,9650,9100
+2026-12-19,Thanjavur,Thanjavur,Green Gram,Moong,8450,9640,9090
+2026-12-06,Kumbakonam,Thanjavur,Green Gram,Moong,7990,9110,8590
+2026-12-07,Kumbakonam,Thanjavur,Green Gram,Moong,8000,9120,8600
+2026-12-08,Kumbakonam,Thanjavur,Green Gram,Moong,8070,9200,8680
+2026-12-09,Kumbakonam,Thanjavur,Green Gram,Moong,8160,9300,8770
+2026-12-10,Kumbakonam,Thanjavur,Green Gram,Moong,8190,9340,8810
+2026-12-11,Kumbakonam,Thanjavur,Green Gram,Moong,8200,9350,8820
+2026-12-12,Kumbakonam,Thanjavur,Green Gram,Moong,8280,9430,8900
+2026-12-13,Kumbakonam,Thanjavur,Green Gram,Moong,8290,9440,8910
+2026-12-14,Kumbakonam,Thanjavur,Green Gram,Moong,8300,9470,8930
+2026-12-15,Kumbakonam,Thanjavur,Green Gram,Moong,8300,9460,8920
+2026-12-16,Kumbakonam,Thanjavur,Green Gram,Moong,8310,9480,8940
+2026-12-17,Kumbakonam,Thanjavur,Green Gram,Moong,8340,9510,8970
+2026-12-18,Kumbakonam,Thanjavur,Green Gram,Moong,8380,9550,9010
+2026-12-19,Kumbakonam,Thanjavur,Green Gram,Moong,8380,9550,9010
+2026-12-06,Pattukkottai,Thanjavur,Green Gram,Moong,8100,9230,8710
+2026-12-07,Pattukkottai,Thanjavur,Green Gram,Moong,8090,9220,8700
+2026-12-08,Pattukkottai,Thanjavur,Green Gram,Moong,8030,9150,8630
+2026-12-09,Pattukkottai,Thanjavur,Green Gram,Moong,8000,9120,8600
+2026-12-10,Pattukkottai,Thanjavur,Green Gram,Moong,7960,9070,8560
+2026-12-11,Pattukkottai,Thanjavur,Green Gram,Moong,7900,9010,8500
+2026-12-12,Pattukkottai,Thanjavur,Green Gram,Moong,7890,8990,8480
+2026-12-13,Pattukkottai,Thanjavur,Green Gram,Moong,7810,8900,8400
+2026-12-14,Pattukkottai,Thanjavur,Green Gram,Moong,7820,8910,8410
+2026-12-15,Pattukkottai,Thanjavur,Green Gram,Moong,7830,8930,8420
+2026-12-16,Pattukkottai,Thanjavur,Green Gram,Moong,7770,8850,8350
+2026-12-17,Pattukkottai,Thanjavur,Green Gram,Moong,7770,8850,8350
+2026-12-18,Pattukkottai,Thanjavur,Green Gram,Moong,7770,8850,8350
+2026-12-19,Pattukkottai,Thanjavur,Green Gram,Moong,7740,8820,8320
+2026-12-06,Tirunelveli,Tirunelveli,Green Gram,Moong,8330,9500,8960
+2026-12-07,Tirunelveli,Tirunelveli,Green Gram,Moong,8390,9560,9020
+2026-12-08,Tirunelveli,Tirunelveli,Green Gram,Moong,8440,9610,9070
+2026-12-09,Tirunelveli,Tirunelveli,Green Gram,Moong,8430,9600,9060
+2026-12-10,Tirunelveli,Tirunelveli,Green Gram,Moong,8490,9680,9130
+2026-12-11,Tirunelveli,Tirunelveli,Green Gram,Moong,8570,9760,9210
+2026-12-12,Tirunelveli,Tirunelveli,Green Gram,Moong,8610,9820,9260
+2026-12-13,Tirunelveli,Tirunelveli,Green Gram,Moong,8660,9870,9310
+2026-12-14,Tirunelveli,Tirunelveli,Green Gram,Moong,8720,9940,9380
+2026-12-15,Tirunelveli,Tirunelveli,Green Gram,Moong,8720,9940,9380
+2026-12-16,Tirunelveli,Tirunelveli,Green Gram,Moong,8760,9990,9420
+2026-12-17,Tirunelveli,Tirunelveli,Green Gram,Moong,8790,10020,9450
+2026-12-18,Tirunelveli,Tirunelveli,Green Gram,Moong,8850,10090,9520
+2026-12-19,Tirunelveli,Tirunelveli,Green Gram,Moong,8920,10170,9590
+2026-12-06,Ambasamudram,Tirunelveli,Green Gram,Moong,8300,9470,8930
+2026-12-07,Ambasamudram,Tirunelveli,Green Gram,Moong,8230,9380,8850
+2026-12-08,Ambasamudram,Tirunelveli,Green Gram,Moong,8210,9360,8830
+2026-12-09,Ambasamudram,Tirunelveli,Green Gram,Moong,8220,9370,8840
+2026-12-10,Ambasamudram,Tirunelveli,Green Gram,Moong,8170,9320,8790
+2026-12-11,Ambasamudram,Tirunelveli,Green Gram,Moong,8140,9280,8750
+2026-12-12,Ambasamudram,Tirunelveli,Green Gram,Moong,8060,9190,8670
+2026-12-13,Ambasamudram,Tirunelveli,Green Gram,Moong,7980,9090,8580
+2026-12-14,Ambasamudram,Tirunelveli,Green Gram,Moong,7950,9060,8550
+2026-12-15,Ambasamudram,Tirunelveli,Green Gram,Moong,7900,9000,8490
+2026-12-16,Ambasamudram,Tirunelveli,Green Gram,Moong,7840,8940,8430
+2026-12-17,Ambasamudram,Tirunelveli,Green Gram,Moong,7800,8890,8390
+2026-12-18,Ambasamudram,Tirunelveli,Green Gram,Moong,7730,8810,8310
+2026-12-19,Ambasamudram,Tirunelveli,Green Gram,Moong,7740,8820,8320
+2026-12-06,Thanjavur,Thanjavur,Groundnut,Pods,7200,8200,7740
+2026-12-07,Thanjavur,Thanjavur,Groundnut,Pods,7130,8130,7670
+2026-12-08,Thanjavur,Thanjavur,Groundnut,Pods,7120,8120,7660
+2026-12-09,Thanjavur,Thanjavur,Groundnut,Pods,7080,8070,7610
+2026-12-10,Thanjavur,Thanjavur,Groundnut,Pods,7010,7990,7540
+2026-12-11,Thanjavur,Thanjavur,Groundnut,Pods,6970,7940,7490
+2026-12-12,Thanjavur,Thanjavur,Groundnut,Pods,6960,7930,7480
+2026-12-13,Thanjavur,Thanjavur,Groundnut,Pods,6900,7870,7420
+2026-12-14,Thanjavur,Thanjavur,Groundnut,Pods,6900,7870,7420
+2026-12-15,Thanjavur,Thanjavur,Groundnut,Pods,6910,7880,7430
+2026-12-16,Thanjavur,Thanjavur,Groundnut,Pods,6880,7840,7400
+2026-12-17,Thanjavur,Thanjavur,Groundnut,Pods,6840,7800,7360
+2026-12-18,Thanjavur,Thanjavur,Groundnut,Pods,6820,7770,7330
+2026-12-19,Thanjavur,Thanjavur,Groundnut,Pods,6800,7750,7310
+2026-12-06,Kumbakonam,Thanjavur,Groundnut,Pods,7080,8070,7610
+2026-12-07,Kumbakonam,Thanjavur,Groundnut,Pods,7020,8000,7550
+2026-12-08,Kumbakonam,Thanjavur,Groundnut,Pods,6980,7950,7500
+2026-12-09,Kumbakonam,Thanjavur,Groundnut,Pods,6970,7940,7490
+2026-12-10,Kumbakonam,Thanjavur,Groundnut,Pods,6920,7890,7440
+2026-12-11,Kumbakonam,Thanjavur,Groundnut,Pods,6900,7870,7420
+2026-12-12,Kumbakonam,Thanjavur,Groundnut,Pods,6830,7780,7340
+2026-12-13,Kumbakonam,Thanjavur,Groundnut,Pods,6760,7710,7270
+2026-12-14,Kumbakonam,Thanjavur,Groundnut,Pods,6710,7650,7220
+2026-12-15,Kumbakonam,Thanjavur,Groundnut,Pods,6710,7640,7210
+2026-12-16,Kumbakonam,Thanjavur,Groundnut,Pods,6690,7620,7190
+2026-12-17,Kumbakonam,Thanjavur,Groundnut,Pods,6680,7610,7180
+2026-12-18,Kumbakonam,Thanjavur,Groundnut,Pods,6630,7560,7130
+2026-12-19,Kumbakonam,Thanjavur,Groundnut,Pods,6600,7530,7100
+2026-12-06,Pattukkottai,Thanjavur,Groundnut,Pods,7020,8000,7550
+2026-12-07,Pattukkottai,Thanjavur,Groundnut,Pods,7090,8080,7620
+2026-12-08,Pattukkottai,Thanjavur,Groundnut,Pods,7120,8120,7660
+2026-12-09,Pattukkottai,Thanjavur,Groundnut,Pods,7130,8130,7670
+2026-12-10,Pattukkottai,Thanjavur,Groundnut,Pods,7120,8120,7660
+2026-12-11,Pattukkottai,Thanjavur,Groundnut,Pods,7150,8150,7690
+2026-12-12,Pattukkottai,Thanjavur,Groundnut,Pods,7160,8160,7700
+2026-12-13,Pattukkottai,Thanjavur,Groundnut,Pods,7160,8160,7700
+2026-12-14,Pattukkottai,Thanjavur,Groundnut,Pods,7190,8190,7730
+2026-12-15,Pattukkottai,Thanjavur,Groundnut,Pods,7250,8270,7800
+2026-12-16,Pattukkottai,Thanjavur,Groundnut,Pods,7330,8350,7880
+2026-12-17,Pattukkottai,Thanjavur,Groundnut,Pods,7350,8370,7900
+2026-12-18,Pattukkottai,Thanjavur,Groundnut,Pods,7400,8440,7960
+2026-12-19,Pattukkottai,Thanjavur,Groundnut,Pods,7470,8510,8030
+2026-12-06,Tirunelveli,Tirunelveli,Groundnut,Pods,6700,7630,7200
+2026-12-07,Tirunelveli,Tirunelveli,Groundnut,Pods,6670,7600,7170
+2026-12-08,Tirunelveli,Tirunelveli,Groundnut,Pods,6680,7610,7180
+2026-12-09,Tirunelveli,Tirunelveli,Groundnut,Pods,6620,7550,7120
+2026-12-10,Tirunelveli,Tirunelveli,Groundnut,Pods,6620,7550,7120
+2026-12-11,Tirunelveli,Tirunelveli,Groundnut,Pods,6590,7520,7090
+2026-12-12,Tirunelveli,Tirunelveli,Groundnut,Pods,6590,7520,7090
+2026-12-13,Tirunelveli,Tirunelveli,Groundnut,Pods,6580,7500,7080
+2026-12-14,Tirunelveli,Tirunelveli,Groundnut,Pods,6540,7450,7030
+2026-12-15,Tirunelveli,Tirunelveli,Groundnut,Pods,6540,7450,7030
+2026-12-16,Tirunelveli,Tirunelveli,Groundnut,Pods,6510,7420,7000
+2026-12-17,Tirunelveli,Tirunelveli,Groundnut,Pods,6440,7350,6930
+2026-12-18,Tirunelveli,Tirunelveli,Groundnut,Pods,6370,7260,6850
+2026-12-19,Tirunelveli,Tirunelveli,Groundnut,Pods,6340,7230,6820
+2026-12-06,Ambasamudram,Tirunelveli,Groundnut,Pods,7010,7990,7540
+2026-12-07,Ambasamudram,Tirunelveli,Groundnut,Pods,7030,8010,7560
+2026-12-08,Ambasamudram,Tirunelveli,Groundnut,Pods,7050,8030,7580
+2026-12-09,Ambasamudram,Tirunelveli,Groundnut,Pods,7050,8030,7580
+2026-12-10,Ambasamudram,Tirunelveli,Groundnut,Pods,7060,8050,7590
+2026-12-11,Ambasamudram,Tirunelveli,Groundnut,Pods,7070,8060,7600
+2026-12-12,Ambasamudram,Tirunelveli,Groundnut,Pods,7090,8080,7620
+2026-12-13,Ambasamudram,Tirunelveli,Groundnut,Pods,7110,8100,7640
+2026-12-14,Ambasamudram,Tirunelveli,Groundnut,Pods,7170,8170,7710
+2026-12-15,Ambasamudram,Tirunelveli,Groundnut,Pods,7170,8170,7710
+2026-12-16,Ambasamudram,Tirunelveli,Groundnut,Pods,7160,8160,7700
+2026-12-17,Ambasamudram,Tirunelveli,Groundnut,Pods,7210,8220,7750
+2026-12-18,Ambasamudram,Tirunelveli,Groundnut,Pods,7220,8230,7760
+2026-12-19,Ambasamudram,Tirunelveli,Groundnut,Pods,7210,8220,7750
+2026-12-06,Thanjavur,Thanjavur,Soybean,Yellow,5240,5970,5630
+2026-12-07,Thanjavur,Thanjavur,Soybean,Yellow,5210,5940,5600
+2026-12-08,Thanjavur,Thanjavur,Soybean,Yellow,5170,5890,5560
+2026-12-09,Thanjavur,Thanjavur,Soybean,Yellow,5120,5840,5510
+2026-12-10,Thanjavur,Thanjavur,Soybean,Yellow,5080,5790,5460
+2026-12-11,Thanjavur,Thanjavur,Soybean,Yellow,5080,5790,5460
+2026-12-12,Thanjavur,Thanjavur,Soybean,Yellow,5040,5750,5420
+2026-12-13,Thanjavur,Thanjavur,Soybean,Yellow,5050,5760,5430
+2026-12-14,Thanjavur,Thanjavur,Soybean,Yellow,5010,5710,5390
+2026-12-15,Thanjavur,Thanjavur,Soybean,Yellow,4980,5670,5350
+2026-12-16,Thanjavur,Thanjavur,Soybean,Yellow,4950,5640,5320
+2026-12-17,Thanjavur,Thanjavur,Soybean,Yellow,4910,5600,5280
+2026-12-18,Thanjavur,Thanjavur,Soybean,Yellow,4880,5560,5250
+2026-12-19,Thanjavur,Thanjavur,Soybean,Yellow,4890,5580,5260
+2026-12-06,Kumbakonam,Thanjavur,Soybean,Yellow,5510,6290,5930
+2026-12-07,Kumbakonam,Thanjavur,Soybean,Yellow,5570,6350,5990
+2026-12-08,Kumbakonam,Thanjavur,Soybean,Yellow,5590,6370,6010
+2026-12-09,Kumbakonam,Thanjavur,Soybean,Yellow,5630,6410,6050
+2026-12-10,Kumbakonam,Thanjavur,Soybean,Yellow,5620,6400,6040
+2026-12-11,Kumbakonam,Thanjavur,Soybean,Yellow,5650,6440,6080
+2026-12-12,Kumbakonam,Thanjavur,Soybean,Yellow,5670,6470,6100
+2026-12-13,Kumbakonam,Thanjavur,Soybean,Yellow,5710,6510,6140
+2026-12-14,Kumbakonam,Thanjavur,Soybean,Yellow,5740,6540,6170
+2026-12-15,Kumbakonam,Thanjavur,Soybean,Yellow,5750,6550,6180
+2026-12-16,Kumbakonam,Thanjavur,Soybean,Yellow,5740,6540,6170
+2026-12-17,Kumbakonam,Thanjavur,Soybean,Yellow,5790,6600,6230
+2026-12-18,Kumbakonam,Thanjavur,Soybean,Yellow,5780,6590,6220
+2026-12-19,Kumbakonam,Thanjavur,Soybean,Yellow,5810,6620,6250
+2026-12-06,Pattukkottai,Thanjavur,Soybean,Yellow,5250,5980,5640
+2026-12-07,Pattukkottai,Thanjavur,Soybean,Yellow,5280,6020,5680
+2026-12-08,Pattukkottai,Thanjavur,Soybean,Yellow,5320,6060,5720
+2026-12-09,Pattukkottai,Thanjavur,Soybean,Yellow,5330,6070,5730
+2026-12-10,Pattukkottai,Thanjavur,Soybean,Yellow,5340,6080,5740
+2026-12-11,Pattukkottai,Thanjavur,Soybean,Yellow,5360,6110,5760
+2026-12-12,Pattukkottai,Thanjavur,Soybean,Yellow,5380,6140,5790
+2026-12-13,Pattukkottai,Thanjavur,Soybean,Yellow,5380,6140,5790
+2026-12-14,Pattukkottai,Thanjavur,Soybean,Yellow,5410,6170,5820
+2026-12-15,Pattukkottai,Thanjavur,Soybean,Yellow,5410,6170,5820
+2026-12-16,Pattukkottai,Thanjavur,Soybean,Yellow,5430,6190,5840
+2026-12-17,Pattukkottai,Thanjavur,Soybean,Yellow,5470,6230,5880
+2026-12-18,Pattukkottai,Thanjavur,Soybean,Yellow,5500,6260,5910
+2026-12-19,Pattukkottai,Thanjavur,Soybean,Yellow,5510,6290,5930
+2026-12-06,Tirunelveli,Tirunelveli,Soybean,Yellow,5250,5990,5650
+2026-12-07,Tirunelveli,Tirunelveli,Soybean,Yellow,5280,6020,5680
+2026-12-08,Tirunelveli,Tirunelveli,Soybean,Yellow,5280,6020,5680
+2026-12-09,Tirunelveli,Tirunelveli,Soybean,Yellow,5280,6020,5680
+2026-12-10,Tirunelveli,Tirunelveli,Soybean,Yellow,5310,6050,5710
+2026-12-11,Tirunelveli,Tirunelveli,Soybean,Yellow,5320,6060,5720
+2026-12-12,Tirunelveli,Tirunelveli,Soybean,Yellow,5330,6070,5730
+2026-12-13,Tirunelveli,Tirunelveli,Soybean,Yellow,5380,6130,5780
+2026-12-14,Tirunelveli,Tirunelveli,Soybean,Yellow,5380,6130,5780
+2026-12-15,Tirunelveli,Tirunelveli,Soybean,Yellow,5370,6120,5770
+2026-12-16,Tirunelveli,Tirunelveli,Soybean,Yellow,5410,6170,5820
+2026-12-17,Tirunelveli,Tirunelveli,Soybean,Yellow,5420,6180,5830
+2026-12-18,Tirunelveli,Tirunelveli,Soybean,Yellow,5460,6220,5870
+2026-12-19,Tirunelveli,Tirunelveli,Soybean,Yellow,5460,6220,5870
+2026-12-06,Ambasamudram,Tirunelveli,Soybean,Yellow,5190,5910,5580
+2026-12-07,Ambasamudram,Tirunelveli,Soybean,Yellow,5170,5890,5560
+2026-12-08,Ambasamudram,Tirunelveli,Soybean,Yellow,5140,5860,5530
+2026-12-09,Ambasamudram,Tirunelveli,Soybean,Yellow,5130,5850,5520
+2026-12-10,Ambasamudram,Tirunelveli,Soybean,Yellow,5120,5830,5500
+2026-12-11,Ambasamudram,Tirunelveli,Soybean,Yellow,5120,5830,5500
+2026-12-12,Ambasamudram,Tirunelveli,Soybean,Yellow,5120,5830,5500
+2026-12-13,Ambasamudram,Tirunelveli,Soybean,Yellow,5070,5780,5450
+2026-12-14,Ambasamudram,Tirunelveli,Soybean,Yellow,5070,5780,5450
+2026-12-15,Ambasamudram,Tirunelveli,Soybean,Yellow,5040,5750,5420
+2026-12-16,Ambasamudram,Tirunelveli,Soybean,Yellow,5030,5730,5410
+2026-12-17,Ambasamudram,Tirunelveli,Soybean,Yellow,5000,5700,5380
+2026-12-18,Ambasamudram,Tirunelveli,Soybean,Yellow,4970,5660,5340
+2026-12-19,Ambasamudram,Tirunelveli,Soybean,Yellow,4970,5660,5340
+2026-12-06,Thanjavur,Thanjavur,Wheat,Other,2470,2820,2660
+2026-12-07,Thanjavur,Thanjavur,Wheat,Other,2460,2810,2650
+2026-12-08,Thanjavur,Thanjavur,Wheat,Other,2470,2820,2660
+2026-12-09,Thanjavur,Thanjavur,Wheat,Other,2460,2800,2640
+2026-12-10,Thanjavur,Thanjavur,Wheat,Other,2460,2800,2640
+2026-12-11,Thanjavur,Thanjavur,Wheat,Other,2430,2770,2610
+2026-12-12,Thanjavur,Thanjavur,Wheat,Other,2420,2760,2600
+2026-12-13,Thanjavur,Thanjavur,Wheat,Other,2420,2760,2600
+2026-12-14,Thanjavur,Thanjavur,Wheat,Other,2420,2760,2600
+2026-12-15,Thanjavur,Thanjavur,Wheat,Other,2420,2760,2600
+2026-12-16,Thanjavur,Thanjavur,Wheat,Other,2420,2760,2600
+2026-12-17,Thanjavur,Thanjavur,Wheat,Other,2410,2750,2590
+2026-12-18,Thanjavur,Thanjavur,Wheat,Other,2380,2710,2560
+2026-12-19,Thanjavur,Thanjavur,Wheat,Other,2360,2690,2540
+2026-12-06,Kumbakonam,Thanjavur,Wheat,Other,2410,2750,2590
+2026-12-07,Kumbakonam,Thanjavur,Wheat,Other,2410,2750,2590
+2026-12-08,Kumbakonam,Thanjavur,Wheat,Other,2400,2730,2580
+2026-12-09,Kumbakonam,Thanjavur,Wheat,Other,2400,2730,2580
+2026-12-10,Kumbakonam,Thanjavur,Wheat,Other,2390,2720,2570
+2026-12-11,Kumbakonam,Thanjavur,Wheat,Other,2380,2710,2560
+2026-12-12,Kumbakonam,Thanjavur,Wheat,Other,2360,2690,2540
+2026-12-13,Kumbakonam,Thanjavur,Wheat,Other,2360,2690,2540
+2026-12-14,Kumbakonam,Thanjavur,Wheat,Other,2340,2670,2520
+2026-12-15,Kumbakonam,Thanjavur,Wheat,Other,2340,2670,2520
+2026-12-16,Kumbakonam,Thanjavur,Wheat,Other,2330,2660,2510
+2026-12-17,Kumbakonam,Thanjavur,Wheat,Other,2320,2650,2500
+2026-12-18,Kumbakonam,Thanjavur,Wheat,Other,2300,2620,2470
+2026-12-19,Kumbakonam,Thanjavur,Wheat,Other,2290,2610,2460
+2026-12-06,Pattukkottai,Thanjavur,Wheat,Other,2410,2750,2590
+2026-12-07,Pattukkottai,Thanjavur,Wheat,Other,2390,2720,2570
+2026-12-08,Pattukkottai,Thanjavur,Wheat,Other,2400,2730,2580
+2026-12-09,Pattukkottai,Thanjavur,Wheat,Other,2380,2710,2560
+2026-12-10,Pattukkottai,Thanjavur,Wheat,Other,2360,2690,2540
+2026-12-11,Pattukkottai,Thanjavur,Wheat,Other,2360,2690,2540
+2026-12-12,Pattukkottai,Thanjavur,Wheat,Other,2330,2660,2510
+2026-12-13,Pattukkottai,Thanjavur,Wheat,Other,2320,2650,2500
+2026-12-14,Pattukkottai,Thanjavur,Wheat,Other,2330,2660,2510
+2026-12-15,Pattukkottai,Thanjavur,Wheat,Other,2320,2640,2490
+2026-12-16,Pattukkottai,Thanjavur,Wheat,Other,2310,2630,2480
+2026-12-17,Pattukkottai,Thanjavur,Wheat,Other,2310,2630,2480
+2026-12-18,Pattukkottai,Thanjavur,Wheat,Other,2290,2610,2460
+2026-12-19,Pattukkottai,Thanjavur,Wheat,Other,2280,2600,2450
+2026-12-06,Tirunelveli,Tirunelveli,Wheat,Other,2420,2760,2600
+2026-12-07,Tirunelveli,Tirunelveli,Wheat,Other,2410,2750,2590
+2026-12-08,Tirunelveli,Tirunelveli,Wheat,Other,2400,2730,2580
+2026-12-09,Tirunelveli,Tirunelveli,Wheat,Other,2370,2700,2550
+2026-12-10,Tirunelveli,Tirunelveli,Wheat,Other,2360,2690,2540
+2026-12-11,Tirunelveli,Tirunelveli,Wheat,Other,2360,2690,2540
+2026-12-12,Tirunelveli,Tirunelveli,Wheat,Other,2350,2680,2530
+2026-12-13,Tirunelveli,Tirunelveli,Wheat,Other,2330,2660,2510
+2026-12-14,Tirunelveli,Tirunelveli,Wheat,Other,2320,2650,2500
+2026-12-15,Tirunelveli,Tirunelveli,Wheat,Other,2320,2650,2500
+2026-12-16,Tirunelveli,Tirunelveli,Wheat,Other,2320,2640,2490
+2026-12-17,Tirunelveli,Tirunelveli,Wheat,Other,2290,2610,2460
+2026-12-18,Tirunelveli,Tirunelveli,Wheat,Other,2280,2600,2450
+2026-12-19,Tirunelveli,Tirunelveli,Wheat,Other,2260,2580,2430
+2026-12-06,Ambasamudram,Tirunelveli,Wheat,Other,2420,2760,2600
+2026-12-07,Ambasamudram,Tirunelveli,Wheat,Other,2400,2730,2580
+2026-12-08,Ambasamudram,Tirunelveli,Wheat,Other,2400,2730,2580
+2026-12-09,Ambasamudram,Tirunelveli,Wheat,Other,2380,2710,2560
+2026-12-10,Ambasamudram,Tirunelveli,Wheat,Other,2370,2700,2550
+2026-12-11,Ambasamudram,Tirunelveli,Wheat,Other,2350,2680,2530
+2026-12-12,Ambasamudram,Tirunelveli,Wheat,Other,2340,2670,2520
+2026-12-13,Ambasamudram,Tirunelveli,Wheat,Other,2320,2650,2500
+2026-12-14,Ambasamudram,Tirunelveli,Wheat,Other,2320,2640,2490
+2026-12-15,Ambasamudram,Tirunelveli,Wheat,Other,2310,2630,2480
+2026-12-16,Ambasamudram,Tirunelveli,Wheat,Other,2310,2630,2480
+2026-12-17,Ambasamudram,Tirunelveli,Wheat,Other,2290,2610,2460
+2026-12-18,Ambasamudram,Tirunelveli,Wheat,Other,2280,2600,2450
+2026-12-19,Ambasamudram,Tirunelveli,Wheat,Other,2270,2590,2440
+2026-12-06,Thanjavur,Thanjavur,Bengal Gram,Desi,5650,6440,6080
+2026-12-07,Thanjavur,Thanjavur,Bengal Gram,Desi,5680,6480,6110
+2026-12-08,Thanjavur,Thanjavur,Bengal Gram,Desi,5740,6540,6170
+2026-12-09,Thanjavur,Thanjavur,Bengal Gram,Desi,5740,6540,6170
+2026-12-10,Thanjavur,Thanjavur,Bengal Gram,Desi,5750,6550,6180
+2026-12-11,Thanjavur,Thanjavur,Bengal Gram,Desi,5760,6560,6190
+2026-12-12,Thanjavur,Thanjavur,Bengal Gram,Desi,5800,6610,6240
+2026-12-13,Thanjavur,Thanjavur,Bengal Gram,Desi,5800,6610,6240
+2026-12-14,Thanjavur,Thanjavur,Bengal Gram,Desi,5790,6600,6230
+2026-12-15,Thanjavur,Thanjavur,Bengal Gram,Desi,5790,6600,6230
+2026-12-16,Thanjavur,Thanjavur,Bengal Gram,Desi,5800,6610,6240
+2026-12-17,Thanjavur,Thanjavur,Bengal Gram,Desi,5850,6670,6290
+2026-12-18,Thanjavur,Thanjavur,Bengal Gram,Desi,5900,6720,6340
+2026-12-19,Thanjavur,Thanjavur,Bengal Gram,Desi,5930,6760,6380
+2026-12-06,Kumbakonam,Thanjavur,Bengal Gram,Desi,5650,6430,6070
+2026-12-07,Kumbakonam,Thanjavur,Bengal Gram,Desi,5610,6390,6030
+2026-12-08,Kumbakonam,Thanjavur,Bengal Gram,Desi,5610,6390,6030
+2026-12-09,Kumbakonam,Thanjavur,Bengal Gram,Desi,5610,6390,6030
+2026-12-10,Kumbakonam,Thanjavur,Bengal Gram,Desi,5550,6330,5970
+2026-12-11,Kumbakonam,Thanjavur,Bengal Gram,Desi,5540,6320,5960
+2026-12-12,Kumbakonam,Thanjavur,Bengal Gram,Desi,5510,6290,5930
+2026-12-13,Kumbakonam,Thanjavur,Bengal Gram,Desi,5490,6250,5900
+2026-12-14,Kumbakonam,Thanjavur,Bengal Gram,Desi,5450,6210,5860
+2026-12-15,Kumbakonam,Thanjavur,Bengal Gram,Desi,5400,6160,5810
+2026-12-16,Kumbakonam,Thanjavur,Bengal Gram,Desi,5360,6110,5760
+2026-12-17,Kumbakonam,Thanjavur,Bengal Gram,Desi,5320,6060,5720
+2026-12-18,Kumbakonam,Thanjavur,Bengal Gram,Desi,5280,6020,5680
+2026-12-19,Kumbakonam,Thanjavur,Bengal Gram,Desi,5290,6030,5690
+2026-12-06,Pattukkottai,Thanjavur,Bengal Gram,Desi,5270,6010,5670
+2026-12-07,Pattukkottai,Thanjavur,Bengal Gram,Desi,5260,6000,5660
+2026-12-08,Pattukkottai,Thanjavur,Bengal Gram,Desi,5230,5960,5620
+2026-12-09,Pattukkottai,Thanjavur,Bengal Gram,Desi,5230,5960,5620
+2026-12-10,Pattukkottai,Thanjavur,Bengal Gram,Desi,5180,5900,5570
+2026-12-11,Pattukkottai,Thanjavur,Bengal Gram,Desi,5170,5890,5560
+2026-12-12,Pattukkottai,Thanjavur,Bengal Gram,Desi,5130,5850,5520
+2026-12-13,Pattukkottai,Thanjavur,Bengal Gram,Desi,5120,5830,5500
+2026-12-14,Pattukkottai,Thanjavur,Bengal Gram,Desi,5090,5800,5470
+2026-12-15,Pattukkottai,Thanjavur,Bengal Gram,Desi,5050,5760,5430
+2026-12-16,Pattukkottai,Thanjavur,Bengal Gram,Desi,5050,5760,5430
+2026-12-17,Pattukkottai,Thanjavur,Bengal Gram,Desi,5020,5720,5400
+2026-12-18,Pattukkottai,Thanjavur,Bengal Gram,Desi,5010,5710,5390
+2026-12-19,Pattukkottai,Thanjavur,Bengal Gram,Desi,4970,5660,5340
+2026-12-06,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5510,6290,5930
+2026-12-07,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5510,6280,5920
+2026-12-08,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5500,6260,5910
+2026-12-09,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5540,6320,5960
+2026-12-10,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5550,6330,5970
+2026-12-11,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5590,6370,6010
+2026-12-12,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5640,6420,6060
+2026-12-13,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5650,6430,6070
+2026-12-14,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5650,6440,6080
+2026-12-15,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5710,6510,6140
+2026-12-16,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5740,6540,6170
+2026-12-17,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5740,6540,6170
+2026-12-18,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5780,6580,6210
+2026-12-19,Tirunelveli,Tirunelveli,Bengal Gram,Desi,5780,6590,6220
+2026-12-06,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5360,6110,5760
+2026-12-07,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5340,6080,5740
+2026-12-08,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5340,6080,5740
+2026-12-09,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5350,6100,5750
+2026-12-10,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5300,6040,5700
+2026-12-11,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5300,6040,5700
+2026-12-12,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5250,5990,5650
+2026-12-13,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5250,5980,5640
+2026-12-14,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5220,5950,5610
+2026-12-15,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5220,5950,5610
+2026-12-16,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5210,5940,5600
+2026-12-17,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5220,5950,5610
+2026-12-18,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5220,5950,5610
+2026-12-19,Ambasamudram,Tirunelveli,Bengal Gram,Desi,5170,5890,5560
+2026-12-06,Thanjavur,Thanjavur,Kodo Millet,Varagu,2370,2700,2550
+2026-12-07,Thanjavur,Thanjavur,Kodo Millet,Varagu,2370,2700,2550
+2026-12-08,Thanjavur,Thanjavur,Kodo Millet,Varagu,2370,2700,2550
+2026-12-09,Thanjavur,Thanjavur,Kodo Millet,Varagu,2360,2690,2540
+2026-12-10,Thanjavur,Thanjavur,Kodo Millet,Varagu,2360,2690,2540
+2026-12-11,Thanjavur,Thanjavur,Kodo Millet,Varagu,2340,2670,2520
+2026-12-12,Thanjavur,Thanjavur,Kodo Millet,Varagu,2330,2660,2510
+2026-12-13,Thanjavur,Thanjavur,Kodo Millet,Varagu,2320,2640,2490
+2026-12-14,Thanjavur,Thanjavur,Kodo Millet,Varagu,2320,2640,2490
+2026-12-15,Thanjavur,Thanjavur,Kodo Millet,Varagu,2300,2620,2470
+2026-12-16,Thanjavur,Thanjavur,Kodo Millet,Varagu,2280,2600,2450
+2026-12-17,Thanjavur,Thanjavur,Kodo Millet,Varagu,2270,2590,2440
+2026-12-18,Thanjavur,Thanjavur,Kodo Millet,Varagu,2260,2580,2430
+2026-12-19,Thanjavur,Thanjavur,Kodo Millet,Varagu,2230,2540,2400
+2026-12-06,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2280,2600,2450
+2026-12-07,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2290,2610,2460
+2026-12-08,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2290,2610,2460
+2026-12-09,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2290,2610,2460
+2026-12-10,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2300,2620,2470
+2026-12-11,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2300,2620,2470
+2026-12-12,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2310,2630,2480
+2026-12-13,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2330,2660,2510
+2026-12-14,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2350,2680,2530
+2026-12-15,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2350,2680,2530
+2026-12-16,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2350,2680,2530
+2026-12-17,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2360,2690,2540
+2026-12-18,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2380,2710,2560
+2026-12-19,Kumbakonam,Thanjavur,Kodo Millet,Varagu,2380,2710,2560
+2026-12-06,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2380,2710,2560
+2026-12-07,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2360,2690,2540
+2026-12-08,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2340,2670,2520
+2026-12-09,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2330,2660,2510
+2026-12-10,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2320,2640,2490
+2026-12-11,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2300,2620,2470
+2026-12-12,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2290,2610,2460
+2026-12-13,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2270,2590,2440
+2026-12-14,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2250,2570,2420
+2026-12-15,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2230,2540,2400
+2026-12-16,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2240,2550,2410
+2026-12-17,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2220,2530,2390
+2026-12-18,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2190,2500,2360
+2026-12-19,Pattukkottai,Thanjavur,Kodo Millet,Varagu,2180,2480,2340
+2026-12-06,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2320,2640,2490
+2026-12-07,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2300,2620,2470
+2026-12-08,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2290,2610,2460
+2026-12-09,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2260,2580,2430
+2026-12-10,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2240,2550,2410
+2026-12-11,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2240,2550,2410
+2026-12-12,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2220,2530,2390
+2026-12-13,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2210,2520,2380
+2026-12-14,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2200,2510,2370
+2026-12-15,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2200,2510,2370
+2026-12-16,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2190,2490,2350
+2026-12-17,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2170,2470,2330
+2026-12-18,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2160,2460,2320
+2026-12-19,Tirunelveli,Tirunelveli,Kodo Millet,Varagu,2160,2460,2320
+2026-12-06,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2300,2620,2470
+2026-12-07,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2300,2620,2470
+2026-12-08,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2290,2610,2460
+2026-12-09,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2280,2600,2450
+2026-12-10,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2270,2590,2440
+2026-12-11,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2280,2600,2450
+2026-12-12,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2250,2570,2420
+2026-12-13,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2250,2570,2420
+2026-12-14,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2240,2550,2410
+2026-12-15,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2220,2530,2390
+2026-12-16,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2210,2520,2380
+2026-12-17,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2190,2500,2360
+2026-12-18,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2180,2480,2340
+2026-12-19,Ambasamudram,Tirunelveli,Kodo Millet,Varagu,2160,2460,2320
+2026-12-06,Thanjavur,Thanjavur,Cowpea,Lobia,3920,4460,4210
+2026-12-07,Thanjavur,Thanjavur,Cowpea,Lobia,3920,4460,4210
+2026-12-08,Thanjavur,Thanjavur,Cowpea,Lobia,3900,4440,4190
+2026-12-09,Thanjavur,Thanjavur,Cowpea,Lobia,3880,4420,4170
+2026-12-10,Thanjavur,Thanjavur,Cowpea,Lobia,3870,4410,4160
+2026-12-11,Thanjavur,Thanjavur,Cowpea,Lobia,3830,4370,4120
+2026-12-12,Thanjavur,Thanjavur,Cowpea,Lobia,3790,4320,4080
+2026-12-13,Thanjavur,Thanjavur,Cowpea,Lobia,3780,4300,4060
+2026-12-14,Thanjavur,Thanjavur,Cowpea,Lobia,3760,4280,4040
+2026-12-15,Thanjavur,Thanjavur,Cowpea,Lobia,3740,4260,4020
+2026-12-16,Thanjavur,Thanjavur,Cowpea,Lobia,3740,4260,4020
+2026-12-17,Thanjavur,Thanjavur,Cowpea,Lobia,3730,4250,4010
+2026-12-18,Thanjavur,Thanjavur,Cowpea,Lobia,3700,4220,3980
+2026-12-19,Thanjavur,Thanjavur,Cowpea,Lobia,3680,4200,3960
+2026-12-06,Kumbakonam,Thanjavur,Cowpea,Lobia,3960,4520,4260
+2026-12-07,Kumbakonam,Thanjavur,Cowpea,Lobia,3970,4530,4270
+2026-12-08,Kumbakonam,Thanjavur,Cowpea,Lobia,3980,4540,4280
+2026-12-09,Kumbakonam,Thanjavur,Cowpea,Lobia,3980,4540,4280
+2026-12-10,Kumbakonam,Thanjavur,Cowpea,Lobia,4020,4580,4320
+2026-12-11,Kumbakonam,Thanjavur,Cowpea,Lobia,4030,4590,4330
+2026-12-12,Kumbakonam,Thanjavur,Cowpea,Lobia,4050,4610,4350
+2026-12-13,Kumbakonam,Thanjavur,Cowpea,Lobia,4050,4620,4360
+2026-12-14,Kumbakonam,Thanjavur,Cowpea,Lobia,4060,4630,4370
+2026-12-15,Kumbakonam,Thanjavur,Cowpea,Lobia,4100,4670,4410
+2026-12-16,Kumbakonam,Thanjavur,Cowpea,Lobia,4140,4720,4450
+2026-12-17,Kumbakonam,Thanjavur,Cowpea,Lobia,4150,4730,4460
+2026-12-18,Kumbakonam,Thanjavur,Cowpea,Lobia,4150,4730,4460
+2026-12-19,Kumbakonam,Thanjavur,Cowpea,Lobia,4180,4760,4490
+2026-12-06,Pattukkottai,Thanjavur,Cowpea,Lobia,3780,4300,4060
+2026-12-07,Pattukkottai,Thanjavur,Cowpea,Lobia,3750,4270,4030
+2026-12-08,Pattukkottai,Thanjavur,Cowpea,Lobia,3710,4230,3990
+2026-12-09,Pattukkottai,Thanjavur,Cowpea,Lobia,3670,4190,3950
+2026-12-10,Pattukkottai,Thanjavur,Cowpea,Lobia,3660,4180,3940
+2026-12-11,Pattukkottai,Thanjavur,Cowpea,Lobia,3650,4160,3920
+2026-12-12,Pattukkottai,Thanjavur,Cowpea,Lobia,3640,4140,3910
+2026-12-13,Pattukkottai,Thanjavur,Cowpea,Lobia,3610,4110,3880
+2026-12-14,Pattukkottai,Thanjavur,Cowpea,Lobia,3570,4070,3840
+2026-12-15,Pattukkottai,Thanjavur,Cowpea,Lobia,3540,4040,3810
+2026-12-16,Pattukkottai,Thanjavur,Cowpea,Lobia,3530,4030,3800
+2026-12-17,Pattukkottai,Thanjavur,Cowpea,Lobia,3520,4010,3780
+2026-12-18,Pattukkottai,Thanjavur,Cowpea,Lobia,3510,4000,3770
+2026-12-19,Pattukkottai,Thanjavur,Cowpea,Lobia,3510,4000,3770
+2026-12-06,Tirunelveli,Tirunelveli,Cowpea,Lobia,3920,4470,4220
+2026-12-07,Tirunelveli,Tirunelveli,Cowpea,Lobia,3910,4450,4200
+2026-12-08,Tirunelveli,Tirunelveli,Cowpea,Lobia,3890,4430,4180
+2026-12-09,Tirunelveli,Tirunelveli,Cowpea,Lobia,3900,4440,4190
+2026-12-10,Tirunelveli,Tirunelveli,Cowpea,Lobia,3860,4400,4150
+2026-12-11,Tirunelveli,Tirunelveli,Cowpea,Lobia,3840,4380,4130
+2026-12-12,Tirunelveli,Tirunelveli,Cowpea,Lobia,3840,4380,4130
+2026-12-13,Tirunelveli,Tirunelveli,Cowpea,Lobia,3850,4390,4140
+2026-12-14,Tirunelveli,Tirunelveli,Cowpea,Lobia,3820,4360,4110
+2026-12-15,Tirunelveli,Tirunelveli,Cowpea,Lobia,3790,4310,4070
+2026-12-16,Tirunelveli,Tirunelveli,Cowpea,Lobia,3790,4320,4080
+2026-12-17,Tirunelveli,Tirunelveli,Cowpea,Lobia,3790,4320,4080
+2026-12-18,Tirunelveli,Tirunelveli,Cowpea,Lobia,3790,4310,4070
+2026-12-19,Tirunelveli,Tirunelveli,Cowpea,Lobia,3750,4270,4030
+2026-12-06,Ambasamudram,Tirunelveli,Cowpea,Lobia,4020,4580,4320
+2026-12-07,Ambasamudram,Tirunelveli,Cowpea,Lobia,4050,4610,4350
+2026-12-08,Ambasamudram,Tirunelveli,Cowpea,Lobia,4060,4630,4370
+2026-12-09,Ambasamudram,Tirunelveli,Cowpea,Lobia,4100,4670,4410
+2026-12-10,Ambasamudram,Tirunelveli,Cowpea,Lobia,4120,4700,4430
+2026-12-11,Ambasamudram,Tirunelveli,Cowpea,Lobia,4160,4740,4470
+2026-12-12,Ambasamudram,Tirunelveli,Cowpea,Lobia,4180,4760,4490
+2026-12-13,Ambasamudram,Tirunelveli,Cowpea,Lobia,4190,4780,4510
+2026-12-14,Ambasamudram,Tirunelveli,Cowpea,Lobia,4190,4780,4510
+2026-12-15,Ambasamudram,Tirunelveli,Cowpea,Lobia,4210,4800,4530
+2026-12-16,Ambasamudram,Tirunelveli,Cowpea,Lobia,4230,4820,4550
+2026-12-17,Ambasamudram,Tirunelveli,Cowpea,Lobia,4220,4810,4540
+2026-12-18,Ambasamudram,Tirunelveli,Cowpea,Lobia,4260,4850,4580
+2026-12-19,Ambasamudram,Tirunelveli,Cowpea,Lobia,4260,4850,4580

@@ -2,7 +2,10 @@
 import math
 from ..config import settings
 
-COMMODITY = {"paddy": "Paddy", "blackgram": "Black Gram", "groundnut": "Groundnut"}
+# crop_id (crops.csv) -> commodity name in the mandi file (Agmarknet style). Crops not listed here have no price rows.
+COMMODITY = {"paddy": "Paddy", "paddy_samba": "Paddy", "maize": "Maize", "ragi": "Ragi", "redgram": "Red Gram",
+             "blackgram": "Black Gram", "greengram": "Green Gram", "groundnut": "Groundnut", "soybean": "Soybean",
+             "wheat": "Wheat", "bengalgram": "Bengal Gram", "varagu": "Kodo Millet", "cowpea": "Cowpea"}
 
 
 def haversine_km(a, b):

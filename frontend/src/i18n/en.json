@@ -271,7 +271,10 @@
     "quintal": "quintal",
     "transport": "transport",
     "from": "from {{v}}",
-    "noCrop": "No crop found"
+    "noCrop": "No crop found",
+    "noPrice": "Price not available yet",
+    "noMine": "Your crops will show here. Add a crop in My Farm.",
+    "clear": "Clear"
   },
   "demo": {
     "title": "Demo controls",
