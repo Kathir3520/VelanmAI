@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronUp, Search, Truck, Star, Pin, X, Plus } from 'lucide-react'
 import { api } from '../../lib/api'
-import { Card, Loading, ErrorBox, Badge } from '../../components/ui'
+import { Card, Loading, ErrorBox } from '../../components/ui'
 import { ListenButton } from '../../components/ListenButton'
 
 interface Hist { date: string; modal: number; min: number; max: number }
@@ -130,10 +130,9 @@ function CropCard({ c, from, startOpen = false }: { c: Crop; from?: { ta: string
         <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1"><Change c={best.change} /><TrendChip m={best} /></div>
         {c.mine && <div className={`mt-1 text-[16px] font-semibold ${sell.tone}`}>{t(sell.key)}</div>}
       </button>
+      {/* Owner's decision (R4): no per-card "Sample data" tag or date here; the banner at the top of the page still says Sample data. */}
       <div className="mt-2 flex items-center gap-2 flex-wrap">
         <ListenButton text={speech} compact />
-        <Badge tone="gold">{t('app.sample')}</Badge>
-        <span className="text-xs text-muted">{day(best.date)}</span>
       </div>
       {open && (
         <div className="mt-3 border-t pt-3">
