@@ -104,6 +104,11 @@ def get_weather(place: str):
     loc = find_place(place)
     if not loc:
         return {"error": "place_unknown", "known_places": [r["village"] for r in refdata.rows("soil_village")]}
+    return get_weather_at(loc)
+
+
+def get_weather_at(loc: dict, full: bool = False):
+    """Live Open-Meteo forecast (cached 30 min) + the spray rule check for a place {name, name_ta, lat, lon, district}."""
     from ..services import open_meteo
     raw, fetched, stale = open_meteo.get_raw(f"{loc['district']}|{loc['name']}", loc["lat"], loc["lon"])
     hours, days = open_meteo.normalise(raw, clock.get_state("simulate_rain", "0") == "1")
@@ -128,9 +133,12 @@ def get_weather(place: str):
         now_check = {"ok_to_spray_now": ev["known"] and not ev["blocked"], "next_hours_checked": rule_row["rule_json"].get("within_hours"),
                      "max_rain_chance_pct": ev.get("max_prob"), "rain_mm": ev.get("rain_mm"), "max_wind_kmh": ev.get("max_wind"),
                      "rain_starts": ev["first_rain"].strftime("%Y-%m-%d %H:%M") if hasattr(ev.get("first_rain"), "strftime") else ev.get("first_rain")}
-    return {"place": loc["name"], "place_ta": loc.get("name_ta"), "days": days[:5], "good_spray_windows": windows[:3], "now_check": now_check,
-            "spray_rule": rule_row["rule_json"] if rule_row else None, "fetched_at": fetched.isoformat(), "stale": stale,
-            "sources": [{"url": "https://open-meteo.com", "verified": True}, *([_src(rule_row)] if rule_row else [])]}
+    out = {"place": loc["name"], "place_ta": loc.get("name_ta"), "days": days[:5], "good_spray_windows": windows[:3], "now_check": now_check,
+           "spray_rule": rule_row["rule_json"] if rule_row else None, "fetched_at": fetched.isoformat(), "stale": stale,
+           "sources": [{"url": "https://open-meteo.com", "verified": True}, *([_src(rule_row)] if rule_row else [])]}
+    if full:  # the code-written weather answer also needs every hour and all 8 days
+        out["hours"], out["all_days"] = hours, days
+    return out
 
 
 def get_mandi(crop: str, market: str | None = None):

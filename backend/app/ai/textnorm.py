@@ -110,6 +110,7 @@ def for_tts(text: str, lang: str) -> str:
     t = t.replace("₹", " ₹ ").replace("%", " % ").replace("–", " ").replace("—", " ")
     t = re.sub(r"\d[\d,]*(?:\.\d+)?", lambda m: " " + number_words(m.group(0), lang) + " ", t)
     if lang == "ta":
+        t = t.replace("கி.மீ", "கிலோமீட்டர்").replace("Open-Meteo", "ஓப்பன் மீட்டியோ")   # R6 weather answers
         def latin(m):
             w = m.group(0)
             k = w.lower()

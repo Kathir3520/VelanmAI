@@ -22,7 +22,7 @@ def fetch(lat, lon) -> dict:
     return r.json()
 
 
-def get_raw(key: str, lat: float, lon: float, max_age_h: float = 1.0, force=False):
+def get_raw(key: str, lat: float, lon: float, max_age_h: float = 0.5, force=False):
     """Returns (raw_json, fetched_at, stale). Uses cache if fresh or if the network fails."""
     with Session(engine) as s:
         c = s.get(WeatherCache, key)

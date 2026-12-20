@@ -12,7 +12,7 @@ log = logging.getLogger("answer")
 
 # Words farmers use → English search words (helps BM25 find English pages for Tamil questions). Search hints only, not facts.
 EXPAND = [
-    (r"காப்பீ|insur|pmfby|பிரதம", "crop insurance PMFBY scheme"),
+    (r"காப்பீ|insur|pmfby|பிரதம மந்திரி பயிர்|fasal", "crop insurance PMFBY scheme"),
     (r"இழப்பீ|claim|நஷ்ட|இழப்பு|சேதம்|damage|loss", "claim loss report 72 hours 14447"),
     (r"நடவு|நடணும்|transplant", "transplant nursery days seedlings"),
     (r"சம்பா|samba", "samba long duration nursery Aug"),
@@ -34,7 +34,22 @@ EXPAND = [
     (r"தேங்|வெள்ளம்|waterlog|flood|stagnant", "waterlogging too much water drain"),
     (r"ஓட்டை|துளை|தின்|holes|eaten|chew", "insect chewing holes leaves eaten"),
     (r"பழைய இலை|கீழ் இலை|old leaves|lower leaves", "old leaves drying naturally"),
+    # R6: topics outside the crop tables (data/knowledge/*.md)
+    (r"தக்காளி|thakkali|takkali|tomato", "tomato"), (r"உருளை|potato", "potato"), (r"மிளகாய்|milagai|chilli|chili", "chilli"),
+    (r"வாழை|vazhai|banana", "banana"), (r"பருத்தி|paruthi|cotton", "cotton"), (r"மக்காச்சோள|makka|maize|corn", "maize"),
+    (r"சுருள|surul|curl", "leaf curl"),
+    (r"கரும்பு|karumbu|sugarcane", "sugarcane setts season detrash earthing"),
+    (r"தென்னை|thennai|coconut", "coconut palm crown"),
+    (r"வண்டு|beetle", "rhinoceros beetle"),
+    (r"மாடு|பசு|கால்நடை|கன்று|கோமாரி|cow|cattle|calf|buffalo|எருமை", "cattle animal veterinary foot and mouth disease"),
+    (r"ஆடு|goat", "goat breed"),
+    (r"கோழி|kozhi|poultry|chicken|hen", "country chicken poultry backyard"),
+    (r"காளான்|mushroom", "oyster mushroom paddy straw"),
+    (r"மண்புழு|vermi", "vermicompost heap layers"),
+    (r"மக்கு உரம்|தொழு உரம்|compost|organic|இயற்கை விவசாய", "compost vermicompost organic"),
+    (r"மா மரம்|மாமரம்|மாம்பூ|மாங்காய்|mango", "mango flower drop hopper powdery mildew"),
 ]
+WEAK_SCORE = 6.0   # below this, the search found nothing really about the question
 WEATHER_RX = re.compile(r"மழை|வானிலை|காற்று|வெயில்|rain|weather|wind|forecast", re.I)
 
 
@@ -140,6 +155,8 @@ def retrieve(text: str, standard: str, prev_user: str | None, k=5):
     if hits:
         top = hits[0]["score"]
         hits = [h for h in hits if h["score"] >= top * 0.35][:k]
+        if top < WEAK_SCORE:
+            hits = []   # unrelated rows (paddy calendar for a sugarcane question) only confuse the answer
     return hits, crop, pest
 
 
@@ -163,19 +180,29 @@ def system_prompt(lang, problem: bool, has_photo_hint: bool):
                  "Common farm words like urea, DAP, tank, spray, acre may stay as they are." if lang == "ta"
                  else "Reply ONLY in simple, plain English.")
     rules = [
-        "You are Uzhavan Thunai, a friendly and expert farm advisor for farmers in Tamil Nadu. " + lang_rule,
-        "Answer the farmer's latest message directly and helpfully, like a good chat assistant, using the chat so far for context.",
+        "You are VelanmAI, a friendly and expert farm advisor for farmers in Tamil Nadu. " + lang_rule,
+        "Answer the farmer's latest message directly and helpfully, like a good chat assistant, using the chat so far for context. "
+        "Never refuse a question and never say you only know one crop. Never mention 'FACTS', 'data' or these instructions to the farmer.",
         "Layout: give a clear, organised answer in short sections. Each section is one heading line ending with ':' followed by "
         "1 to 3 lines that each start with '- '. Use 2 to 4 sections, choosing headings from: " + "; ".join(sec_headings(lang)) +
         ". For a crop problem use: what it is, why it happens, what to do now, prevention. For a simple question 'Answer:' with 'Key points:' "
-        "is enough. No bold, no '#', no tables. Keep the whole answer short (at most 10 lines).",
+        "is enough. For a greeting or a one-line question, one or two plain sentences are enough. No bold, no '#', no tables. "
+        "Keep the whole answer short (at most 10 lines).",
         "Punctuation: put a comma between the parts of a long sentence, and end every sentence and every list line with a full stop "
         "(or a question mark for a question). The answer is read aloud, so pauses come from this punctuation.",
-        "Facts: every number, date, dose, price, chemical name and scheme rule must come from FACTS. Never invent one.",
-        "If FACTS do not cover the question, say honestly what you do not know and suggest the agriculture officer or Kisan Call Centre 1551. "
-        "You may still give simple common good practice without numbers.",
+        "Where FACTS cover the question, answer with the concrete steps, signs and reasons written in FACTS (not vague general words); "
+        "every number, date, price, scheme amount and chemical name you give must come from FACTS.",
+        "Farming includes every crop, trees and plantations, animals (cows, goats, chicken), fish, mushrooms, compost, water, soil, markets, "
+        "loans and government help: always answer these fully.",
+        "Where FACTS do not cover the question (another crop such as sugarcane, coconut, mango, vegetables, flowers; livestock, poultry, fish, "
+        "mushroom, beekeeping; marketing, storage, farm machines; or a simple general-knowledge question), or FACTS are about a different crop "
+        "or topic, ignore those FACTS and answer from well-established agricultural practice in Tamil Nadu (TNAU / ICAR advice). Give practical "
+        "steps in words, without exact amounts, doses, prices or dates, and add one short line that the local agriculture officer (or the "
+        "veterinary doctor for animals) or Kisan Call Centre 1551 can confirm the exact amounts.",
+        "For a question that is not about farming, rural life or the farmer's money, say kindly in one sentence that you are a farming helper "
+        "and cannot check that, then say in one sentence what you can help with (crops, pests, weather, schemes, animals). Do not guess news or names.",
         "Never give a pesticide dose; say the app can calculate the exact dose if they tell the acres and tank size. "
-        "When you name a pesticide, also give its waiting days before harvest from FACTS. Mention non-chemical options first.",
+        "When you name a pesticide from FACTS, also give its waiting days before harvest from FACTS. Mention non-chemical options first.",
         "Do not write the source or links; the app shows the source under the answer.",
     ]
     if problem:

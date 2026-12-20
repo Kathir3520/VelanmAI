@@ -176,7 +176,7 @@ def search(query: str, k=4, pest_id=None, crop=None):
         if pest_id and d.get("pest_id") == pest_id:
             s += 5
         if crop and d.get("crop") and d["crop"] != crop:
-            s -= 2
+            s = s - 2 if crop.startswith(d["crop"]) or d["crop"].startswith(crop) else s * 0.4   # paddy vs paddy_samba stay close
         if s > 0:
             ranked.append((s, d))
     ranked.sort(key=lambda x: -x[0])

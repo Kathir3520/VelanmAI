@@ -260,5 +260,8 @@ def route(text: str) -> dict:
             if typ == "when_to_spray" and AMOUNT_RX.search(fixed):
                 break
             return {**base, "crop": cs.get("crop"), "type": typ}
+    from . import weather_answer
+    if weather_answer.is_weather_question(fixed) and not PROBLEM_RX.search(fixed):
+        return {**base, "crop": cs.get("crop"), "type": "weather"}  # live forecast, written by code
     problem = bool(PROBLEM_RX.search(fixed)) and not re.search(r"என்றால் என்ன|என்ன நோய் இது|what is|explain", fixed, re.I)
     return {**base, **{k: v for k, v in cs.items() if k in ("crop", "pest")}, "type": "general", "problem": problem}

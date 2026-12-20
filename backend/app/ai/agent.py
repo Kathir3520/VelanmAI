@@ -28,7 +28,7 @@ REQUIRED = {
     "dose": ["pest", "crop", "tank_l", "acres"],
     "fertiliser": ["crop", "acres", "crop_age_days"],
     "disease": ["crop", "symptoms", "crop_age_days"],
-    "when_to_spray": ["crop", "place"],
+    "when_to_spray": ["place"],   # spraying depends on the weather, not on the crop
 }
 READBACK_TYPES = {"dose", "fertiliser"}
 
@@ -699,30 +699,72 @@ def day_words(iso, lang):
 
 def answer_spray_time(st, lang):
     """Pure data answer: code writes it from the weather rule (no LLM, so dates and numbers cannot be wrong)."""
+    from . import weather_answer
     s = st["slots"]
-    res = tools.get_weather(s["place"])
+    loc, _ = weather_answer.place_from_text(st.get("standard_text") or "")
+    res = tools.get_weather_at(loc) if loc else tools.get_weather(s["place"])
     if res.get("error"):
         return None
     ta = lang == "ta"
     place = (res.get("place_ta") or res["place"]) if ta else res["place"]
     nc = res.get("now_check") or {}
+    rule = res.get("spray_rule") or {}
     w = res["good_spray_windows"]
-    out = []
+    now_lines = []
     if nc.get("ok_to_spray_now"):
-        out.append(T("bot.ask.sprayOk", lang, place=place, hours=nc["next_hours_checked"], rain=fmt(nc["max_rain_chance_pct"])))
+        now_lines.append(T("bot.ask.sprayOk", lang, place=place, hours=nc["next_hours_checked"], rain=fmt(nc["max_rain_chance_pct"])))
     else:
-        why = []
-        if nc.get("max_rain_chance_pct") is not None:
-            why.append(T("bot.ask.whyRain", lang, n=fmt(nc["max_rain_chance_pct"])))
-        if nc.get("max_wind_kmh") is not None:
-            why.append(T("bot.ask.whyWind", lang, n=fmt(round(nc["max_wind_kmh"]))))
-        out.append(T("bot.ask.sprayNo", lang, place=place, hours=nc.get("next_hours_checked", 12), why=", ".join(why)))
+        why, tails = [], []   # only the reasons that really stop spraying (rule limits in data/weather_rules.csv)
+        if nc.get("max_rain_chance_pct") is not None and nc["max_rain_chance_pct"] > rule.get("rain_prob_gt", 60):
+            why.append(T("bot.ask.whyRain", lang, n=fmt(nc["max_rain_chance_pct"]))); tails.append(T("bot.wx.washRain", lang))
+        if nc.get("max_wind_kmh") is not None and nc["max_wind_kmh"] > rule.get("wind_kmh_gt", 15):
+            why.append(T("bot.ask.whyWind", lang, n=fmt(round(nc["max_wind_kmh"])))); tails.append(T("bot.wx.driftWind", lang))
+        tail_ = " ".join(tails)
+        now_lines.append(f"{place}: " + T("bot.wx.sprayNo", lang, hours=nc.get("next_hours_checked", 12), why=", ".join(why) or T("bot.wx.badWeather", lang))
+                         + (" " + tail_ if tail_ else ""))
         if w:
-            out.append(T("bot.ask.goodTime", lang, day=day_words(w[0]["date"], lang), time=w[0]["time"]))
+            now_lines.append(T("bot.ask.goodTime", lang, day=day_words(w[0]["date"], lang), time=weather_answer.clock_words(w[0]["time"], lang)))
         else:
-            out.append(T("bot.ask.noGoodTime", lang))
-    out.append(T("bot.ask.sprayWhen", lang))
-    return {}, "", " ".join(out), {"template_only": True}, res["sources"]
+            now_lines.append(T("bot.ask.noGoodTime", lang))
+    when_lines = []
+    stage = crop_stage_pests(s.get("crop"), lang)
+    if stage:
+        when_lines.append(stage)
+    when_lines += [T("bot.wx.sprayEtl", lang), T("bot.wx.sprayHow", lang), T("bot.wx.sprayOffer", lang)]
+    text_ = "\n".join([T("bot.sec.spraynow", lang), *["- " + x for x in now_lines], T("bot.sec.spraywhen", lang), *["- " + x for x in when_lines]])
+    return {}, "", text_, {"template_only": True, "blocks": True}, res["sources"]
+
+
+def crop_stage_pests(crop, lang):
+    """'Your paddy is on day 37 (tillering): watch for stem borer, leaf folder.' from My Farm + pests.csv day windows."""
+    try:
+        from ..services import farm as farm_svc
+        from ..models.tables import FarmCrop
+        from sqlmodel import select
+        with Session(engine) as ses:
+            crops = ses.exec(select(FarmCrop).where(FarmCrop.status == "active")).all()
+        fc = next((c for c in crops if crop and farm_svc.pest_crop(c.crop_id) == farm_svc.pest_crop(crop)), None) or (crops[0] if len(crops) == 1 else None)
+        if not fc:
+            return None
+        day = (clock.today() - fc.sowing_date).days
+        if day < 0:
+            return None
+        pc = farm_svc.pest_crop(fc.crop_id)
+        names = []
+        for p in refdata.rows("pests"):
+            if p.get("crop_id") == pc and p["type"] != "healthy":
+                lo, hi = farm_svc.pest_days(p, fc.crop_id)
+                if lo <= day <= hi:
+                    names.append(p["name_ta"] if lang == "ta" else p["name_en"])
+        c = refdata.one("crops", crop_id=fc.crop_id) or {}
+        stg = refdata.stage_at(fc.crop_id, day) or {}
+        if not names:
+            return None
+        return T("bot.wx.stagePests", lang, crop=c.get("name_ta" if lang == "ta" else "name_en", fc.crop_id), day=day,
+                 stage=stg.get("stage_ta" if lang == "ta" else "stage_en", ""), pests=", ".join(names[:3]))
+    except Exception as e:
+        log.warning("stage pests: %s", e)
+        return None
 
 
 def answer_price(st, lang):
@@ -879,13 +921,13 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
                 pass
             elif new_type == "pesticide":
                 st["type"] = "pesticide"; st["questions"] = 0; st.pop("readback", None)
-            elif new_type in REQUIRED or new_type in ("price",):
+            elif new_type in REQUIRED or new_type in ("price", "weather"):
                 if st.get("type") and new_type != st.get("type") and not aw:
                     st["slots"] = {"crop": st["slots"].get("crop")}
                     st["questions"] = 0
                     st.pop("readback", None)
                 st["type"] = new_type
-            elif (not st.get("type") and st.get("last_type") in ("price", "when_to_spray") and len(text.split()) <= 3
+            elif (not st.get("type") and st.get("last_type") in ("price", "when_to_spray", "weather") and len(text.split()) <= 3
                   and (it.get("place") or it.get("crop"))):
                 st["type"] = st["last_type"]  # "Thanjavur" right after a price answer = same question, new place
                 if it.get("place"):
@@ -1061,6 +1103,9 @@ def _handle(chat_id: int, text: str, image_id: int | None = None, spoke: bool = 
             yield ("step", {"key": "weather"}); result = answer_spray_time(st, lang)
         elif typ == "price":
             yield ("step", {"key": "search"}); result = answer_price(st, lang)
+        elif typ == "weather":
+            from . import weather_answer
+            yield ("step", {"key": "weather"}); result = weather_answer.answer(st, lang, st.get("standard_text") or text)
     except Exception as e:
         log.exception("tool error: %s", e)
         result = None
