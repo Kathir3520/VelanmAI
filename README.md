@@ -1,6 +1,6 @@
 # VelanmAI
 
-**A Tamil-first farming assistant that runs entirely on a laptop.**
+**A Tamil farming assistant that runs entirely on a laptop.**
 
 VelanmAI helps small farmers in Tamil Nadu plan their crop, ask questions by voice in everyday Tamil, diagnose a leaf from a photo, follow the weather, and file a crop-loss claim. Every AI model is free and open, and runs locally. No paid APIs, no accounts.
 
