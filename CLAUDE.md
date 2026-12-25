@@ -1,7 +1,7 @@
 # CLAUDE.md — Tamil Farming Assistant
 
-This file loads automatically in every Claude Code session. The full spec is in `MASTER_PROMPT.md` (originally `MASTER_PROMPT_Claude_Code.md`).
-Before working, read `PROGRESS.md` (what is done + where we stopped) and `NEEDS_FROM_YOU.md` (what only the user can provide).
+This file loads automatically in every Claude Code session. The full spec is in `docs/development/MASTER_PROMPT.md` (originally `MASTER_PROMPT_Claude_Code.md`). Build notes live in `docs/development/` (moved there 26 Dec so the repo root stays clean for GitHub).
+Before working, read `docs/development/PROGRESS.md` (what is done + where we stopped) and `docs/development/NEEDS_FROM_YOU.md` (what only the user can provide). `docs/development/HANDOFF.md` has the Round 3 hand-off.
 
 Quick facts for this machine/project:
 - Run: backend `.venv/bin/uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir backend`, frontend `npm --prefix frontend run dev` (port 5173, proxies `/api` → 8000). Both are in `.claude/launch.json`.
@@ -12,9 +12,9 @@ Quick facts for this machine/project:
 **Owner decisions in Round 4 (19 Dec; these override the copied rules below where they differ):**
 - Free only (no paid APIs, no Sarvam). The Tamil reply voice is the Mac's built-in "Vani" voice (free, offline, not open-source), 85 % speed (`TTS_TA_ENGINE=mac_say` in `.env`; `mms` switches back).
 - Ask answers show no "Source / ஆதாரம்" line (sources are still saved; dose cards keep their source + unverified label).
-- The owner approves each task before work starts; commit after each task, never push. Tracker: `PROGRESS.md` (Round 4 section).
+- The owner approves each task before work starts; commit after each task, never push. Tracker: `docs/development/PROGRESS.md` (Round 4 section).
 
-The rules below are copied word for word from MASTER_PROMPT.md (sections 0, 2, 11, 15, 16).
+The rules below are copied word for word from docs/development/MASTER_PROMPT.md (sections 0, 2, 11, 15, 16).
 
 ---
 
@@ -23,7 +23,7 @@ The rules below are copied word for word from MASTER_PROMPT.md (sections 0, 2, 1
 - I am a beginner. Before each major component, explain in simple words what you are building and why.
 - **Build ALL phases in section 15 continuously, in order, without stopping for my approval.** After each phase: run its tests, fix failures, commit to git, write a 3-line progress note in `PROGRESS.md`, then move straight to the next phase.
 - **Only stop and ask me if you are truly blocked** (e.g., a gated model I have not accepted, a missing password/token, a decision that changes the architecture). Otherwise keep going.
-- **Keep a live file `NEEDS_FROM_YOU.md`** at the project root. The moment you discover something only I can do or provide (accept a model licence, download a dataset that needs login, fill a data template, record voice notes, take test photos, free disk space), add it there as a checkbox with exact simple instructions and where to put the file. Print the current list in chat at the start, and every time you add to it. Continue building with clearly labelled placeholder rows (`verified=no`, "SAMPLE") until my real data arrives; when I drop real files in `/data`, re-run the importer.
+- **Keep a live file `NEEDS_FROM_YOU.md`** (now at `docs/development/NEEDS_FROM_YOU.md`). The moment you discover something only I can do or provide (accept a model licence, download a dataset that needs login, fill a data template, record voice notes, take test photos, free disk space), add it there as a checkbox with exact simple instructions and where to put the file. Print the current list in chat at the start, and every time you add to it. Continue building with clearly labelled placeholder rows (`verified=no`, "SAMPLE") until my real data arrives; when I drop real files in `/data`, re-run the importer.
 - Start with Phase 0: check my machine (chip, RAM, free disk — warn me if free disk < 20 GB), then continue.
 - **Never use paid APIs or paid AI.** Only open-source models running locally, plus the free no-key services listed in section 5.
 - **Never invent facts, doses, prices, scheme rules or deadlines.** Facts come only from the data files in section 7. If a data file is missing, show "data not loaded" — never make values up.

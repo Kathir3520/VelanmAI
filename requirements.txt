@@ -1,0 +1,37 @@
+# VelanmAI backend — Python 3.11. Versions are the ones tested on macOS (Apple Silicon).
+# Install:  python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# Web server and database
+fastapi==0.168.2
+uvicorn[standard]==0.58.0
+sse-starlette==4.0.1
+python-multipart==0.0.36
+python-dotenv==1.2.4
+sqlmodel==0.0.51
+APScheduler==3.11.3
+httpx==0.29.0
+
+# Search and text matching
+rank-bm25==0.2.2
+RapidFuzz==4.0.0
+
+# AI models (speech, voice, photos). torch must stay at 2.8: IndicConformer needs torch.jit.load
+torch==2.8.0
+torchaudio==2.8.0
+transformers==5.27.1
+huggingface_hub==2.8.0
+faster-whisper==1.2.1
+silero-vad==6.3
+edge-tts==7.4.2
+
+# Audio, images, files
+numpy==2.4.6
+scipy==1.17.1
+soundfile==0.14.0
+pillow==13.0.0
+pdfplumber==0.11.11
+pyarrow==26.0.1
+
+# Tests and check scripts
+pytest==9.2.0
+websockets==17.4
